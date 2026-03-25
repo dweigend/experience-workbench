@@ -47,3 +47,10 @@
 - Keep the implementation close to the documented SDK surface.
 - Use fresh per-request sessions unless persistence is explicitly required.
 - For file edits, drive changes through OpenCode prompts and the SDK workflow instead of adding custom abstractions without need.
+
+## Learnings
+
+- `Sidebar.Inset` already renders a `<main>` element. Do not nest another `<main>` inside shared workspace shells, or hydration can fail due to invalid HTML.
+- Keep experience ordering canonical via `src/lib/experiences/catalog.ts`. Discovery helpers for editable experiences must preserve catalog order instead of re-sorting independently.
+- When wrapping Bits UI primitives in Svelte components, import them as runtime values, not `import type`, if they are rendered in markup.
+- Custom sidebar brand content needs explicit collapsed-state handling; hide text containers when `data-collapsible="icon"` is active.

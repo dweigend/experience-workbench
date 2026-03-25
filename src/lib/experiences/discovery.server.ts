@@ -1,5 +1,5 @@
-import { access, readdir } from "node:fs/promises";
 import { constants } from "node:fs";
+import { access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { listExperiences } from "./catalog";
@@ -14,19 +14,36 @@ export interface ExperienceWorkspaceOption {
 export async function listExperienceWorkspaceOptions(): Promise<ExperienceWorkspaceOption[]> {
 	const manifests = listExperiences();
 	const names = new Map(manifests.map((manifest) => [manifest.id, manifest.name]));
-	const entries = await readdir(experienceScaffoldPaths.experiencesDir, { withFileTypes: true });
+	const entries = await readdir(experienceScaffoldPaths.experiencesDir, {
+		withFileTypes: true,
+	});
+	const directoryIds = entries
+		.filter((entry) => entry.isDirectory() && entry.name !== "template")
+		.map((entry) => entry.name);
+	const availableIds = new Set(directoryIds);
 
-	const options = await Promise.all(
-		entries
-			.filter((entry) => entry.isDirectory() && entry.name !== "template")
-			.map(async (entry) => ({
-				id: entry.name,
-				name: names.get(entry.name) ?? entry.name,
-				files: await listExperienceFiles(entry.name),
+	const registeredOptions = await Promise.all(
+		manifests
+			.filter((manifest) => availableIds.has(manifest.id))
+			.map(async (manifest) => ({
+				id: manifest.id,
+				name: manifest.name,
+				files: await listExperienceFiles(manifest.id),
 			})),
 	);
 
-	return options.sort((left, right) => left.name.localeCompare(right.name));
+	const extraIds = directoryIds
+		.filter((id) => !names.has(id))
+		.sort((left, right) => left.localeCompare(right));
+	const extraOptions = await Promise.all(
+		extraIds.map(async (id) => ({
+			id,
+			name: id,
+			files: await listExperienceFiles(id),
+		})),
+	);
+
+	return [...registeredOptions, ...extraOptions];
 }
 
 export async function listExperienceFiles(experienceId: string): Promise<string[]> {

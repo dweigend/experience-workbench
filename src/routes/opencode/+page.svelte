@@ -3,28 +3,44 @@
  * OpenCode workspace for prompt-driven file edits.
  * Lets the user pick an experience, choose one file, and submit an edit prompt.
  */
+import CompassIcon from "@lucide/svelte/icons/compass";
+import FileTextIcon from "@lucide/svelte/icons/file-text";
+import WandSparklesIcon from "@lucide/svelte/icons/wand-sparkles";
+import WorkspaceShell from "$lib/components/workspace-shell.svelte";
 import { Button } from "$lib/components/ui/button";
 import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
 import { Input } from "$lib/components/ui/input";
 import type { ActionData, PageData } from "./$types";
 
-/** Current page data and last submitted form state from the server. */
 let props: { data: PageData; form: ActionData } = $props();
 
-/** Local UI state for the current dropdown selection. */
+const navigationItems = [
+	{
+		title: "Catalog",
+		href: "/",
+		icon: CompassIcon,
+	},
+	{
+		title: "OpenCode",
+		href: "/opencode",
+		icon: WandSparklesIcon,
+		isActive: true,
+	},
+	{
+		title: "Docs",
+		href: "https://shadcn-svelte.com/blocks/sidebar",
+		icon: FileTextIcon,
+	},
+];
+
 let selectedExperienceId = $state("");
 let selectedFileName = $state("");
 let lastServerSelection = $state("");
 
-/** Resolved experience object for the selected experience id. */
 const selectedExperience = $derived(
 	props.data.experiences.find((experience) => experience.id === selectedExperienceId),
 );
 
-/**
- * Sync client-side dropdown state with the latest server response
- * and fall back to the first available file when needed.
- */
 $effect(() => {
 	const nextExperienceId = props.form?.selectedExperienceId ?? props.data.selectedExperienceId;
 	const nextFileName = props.form?.selectedFileName ?? props.data.selectedFileName;
@@ -48,17 +64,23 @@ $effect(() => {
 	<title>OpenCode</title>
 </svelte:head>
 
-<!-- Page shell -->
-<main class="bench-page bench-page--workspace">
-	<!-- Intro -->
+<WorkspaceShell
+	eyebrow="Workspace"
+	title="OpenCode"
+	pageClass="bench-page--workspace"
+	{navigationItems}
+	experiences={props.data.experiences.map((experience) => ({
+		id: experience.id,
+		name: experience.name,
+	}))}
+>
 	<header class="bench-page__header">
-		<h1 class="bench-page__title">OpenCode</h1>
+		<h2 class="bench-page__title">OpenCode</h2>
 		<p class="bench-page__subtitle">
 			Select an experience file and edit it with a prompt.
 		</p>
 	</header>
 
-	<!-- File selection controls -->
 	<section class="bench-controls">
 		<div class="bench-field">
 			<span class="bench-field__label">Experience</span>
@@ -115,12 +137,7 @@ $effect(() => {
 		</div>
 	</section>
 
-	<!-- Prompt form -->
-	<form
-		method="POST"
-		action="?/editFile"
-		class="bench-panel bench-form bench-editor"
-	>
+	<form method="POST" action="?/editFile" class="bench-panel bench-form bench-editor">
 		<input type="hidden" name="experienceId" value={selectedExperienceId} />
 		<input type="hidden" name="fileName" value={selectedFileName} />
 		<Input
@@ -132,7 +149,6 @@ $effect(() => {
 		<Button class="bench-action" type="submit">Edit file</Button>
 	</form>
 
-	<!-- Server response -->
 	<section class="bench-panel bench-response">
 		<h2 class="bench-panel__title">Antwort</h2>
 		<output class="bench-response__body">
@@ -147,4 +163,4 @@ $effect(() => {
 			</ul>
 		{/if}
 	</section>
-</main>
+</WorkspaceShell>

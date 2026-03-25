@@ -132,6 +132,53 @@
 		padding-top: 2rem;
 	}
 
+	.bench-page--catalog {
+		width: min(100%, 70rem);
+	}
+
+	.workspace-shell__header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		min-height: 4rem;
+		align-items: center;
+		border-bottom: 1px solid rgb(255 255 255 / 0.08);
+		background: rgb(20 20 24 / 0.84);
+		backdrop-filter: blur(16px);
+	}
+
+	.workspace-shell__header-inner {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-inline: 1rem;
+	}
+
+	.workspace-shell__separator {
+		height: 1rem;
+	}
+
+	.workspace-shell__heading {
+		display: grid;
+		gap: 0.1rem;
+	}
+
+	.workspace-shell__eyebrow {
+		margin: 0;
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #848497;
+	}
+
+	.workspace-shell__title {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
 	.bench-page__header {
 		margin-bottom: 2rem;
 	}
@@ -256,6 +303,51 @@
 	.bench-card__meta {
 		font-size: 0.75rem;
 		color: #676779;
+	}
+
+	.app-sidebar__brand {
+		height: auto;
+		min-width: 0;
+		padding-block: 0.5rem;
+	}
+
+	.app-sidebar__brand-mark {
+		display: flex;
+		width: 2rem;
+		height: 2rem;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.65rem;
+		background: rgb(255 255 255 / 0.08);
+		color: #fff;
+	}
+
+	.app-sidebar__brand-copy {
+		display: grid;
+		gap: 0.125rem;
+		min-width: 0;
+		text-align: left;
+	}
+
+	.app-sidebar__brand-title {
+		display: block;
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.app-sidebar__brand-subtitle {
+		display: block;
+		font-size: 0.75rem;
+		color: #8f8f99;
+	}
+
+	[data-collapsible="icon"] .app-sidebar__brand {
+		justify-content: center;
+	}
+
+	[data-collapsible="icon"] .app-sidebar__brand-copy {
+		display: none;
 	}
 
 	.bench-response__body {
