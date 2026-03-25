@@ -1,65 +1,83 @@
 <script lang="ts">
-	import { Button } from "$lib/components/ui/button";
-	import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
-	import { Input } from "$lib/components/ui/input";
-	import type { ActionData, PageData } from "./$types";
+/**
+ * OpenCode workspace for prompt-driven file edits.
+ * Lets the user pick an experience, choose one file, and submit an edit prompt.
+ */
+import { Button } from "$lib/components/ui/button";
+import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
+import { Input } from "$lib/components/ui/input";
+import type { ActionData, PageData } from "./$types";
 
-	let props: { data: PageData; form: ActionData } = $props();
-	let selectedExperienceId = $state("");
-	let selectedFileName = $state("");
-	let lastServerSelection = $state("");
+/** Current page data and last submitted form state from the server. */
+let props: { data: PageData; form: ActionData } = $props();
 
-	const selectedExperience = $derived(
-		props.data.experiences.find(
-			(experience) => experience.id === selectedExperienceId,
-		),
-	);
+/** Local UI state for the current dropdown selection. */
+let selectedExperienceId = $state("");
+let selectedFileName = $state("");
+let lastServerSelection = $state("");
 
-	$effect(() => {
-		const nextExperienceId =
-			props.form?.selectedExperienceId ?? props.data.selectedExperienceId;
-		const nextFileName =
-			props.form?.selectedFileName ?? props.data.selectedFileName;
-		const selectionToken = `${nextExperienceId}:${nextFileName}`;
+/** Resolved experience object for the selected experience id. */
+const selectedExperience = $derived(
+	props.data.experiences.find((experience) => experience.id === selectedExperienceId),
+);
 
-		if (selectionToken !== lastServerSelection) {
-			selectedExperienceId = nextExperienceId;
-			selectedFileName = nextFileName;
-			lastServerSelection = selectionToken;
-		}
+/**
+ * Sync client-side dropdown state with the latest server response
+ * and fall back to the first available file when needed.
+ */
+$effect(() => {
+	const nextExperienceId = props.form?.selectedExperienceId ?? props.data.selectedExperienceId;
+	const nextFileName = props.form?.selectedFileName ?? props.data.selectedFileName;
+	const selectionToken = `${nextExperienceId}:${nextFileName}`;
 
-		const fallbackFile = selectedExperience?.files[0] ?? "";
+	if (selectionToken !== lastServerSelection) {
+		selectedExperienceId = nextExperienceId;
+		selectedFileName = nextFileName;
+		lastServerSelection = selectionToken;
+	}
 
-		if (!selectedExperience?.files.includes(selectedFileName)) {
-			selectedFileName = fallbackFile;
-		}
-	});
+	const fallbackFile = selectedExperience?.files[0] ?? "";
+
+	if (!selectedExperience?.files.includes(selectedFileName)) {
+		selectedFileName = fallbackFile;
+	}
+});
 </script>
 
 <svelte:head>
 	<title>OpenCode</title>
 </svelte:head>
 
-<main class="workspace">
-	<header>
-		<h1>OpenCode</h1>
-		<p>Select an experience file and edit it with a prompt.</p>
+<!-- Page shell -->
+<main class="bench-page bench-page--workspace">
+	<!-- Intro -->
+	<header class="bench-page__header">
+		<h1 class="bench-page__title">OpenCode</h1>
+		<p class="bench-page__subtitle">
+			Select an experience file and edit it with a prompt.
+		</p>
 	</header>
 
-	<section class="selectors">
-		<div class="selector">
-			<span>Experience</span>
+	<!-- File selection controls -->
+	<section class="bench-controls">
+		<div class="bench-field">
+			<span class="bench-field__label">Experience</span>
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
-						<Button {...props} type="button" variant="outline">
+						<Button
+							{...props}
+							class="bench-select-trigger"
+							type="button"
+							variant="outline"
+						>
 							{selectedExperience?.name ?? "Select experience"}
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="start">
 					<DropdownMenu.RadioGroup bind:value={selectedExperienceId}>
-						{#each props.data.experiences as experience}
+						{#each props.data.experiences as experience (experience.id)}
 							<DropdownMenu.RadioItem value={experience.id}>
 								{experience.name}
 							</DropdownMenu.RadioItem>
@@ -69,19 +87,24 @@
 			</DropdownMenu.Root>
 		</div>
 
-		<div class="selector">
-			<span>File</span>
+		<div class="bench-field">
+			<span class="bench-field__label">File</span>
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
-						<Button {...props} type="button" variant="outline">
+						<Button
+							{...props}
+							class="bench-select-trigger"
+							type="button"
+							variant="outline"
+						>
 							{selectedFileName || "Select file"}
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="start">
 					<DropdownMenu.RadioGroup bind:value={selectedFileName}>
-						{#each selectedExperience?.files ?? [] as fileName}
+						{#each selectedExperience?.files ?? [] as fileName (fileName)}
 							<DropdownMenu.RadioItem value={fileName}>
 								{fileName}
 							</DropdownMenu.RadioItem>
@@ -92,98 +115,36 @@
 		</div>
 	</section>
 
-	<form method="POST" action="?/editFile" class="editor-form">
+	<!-- Prompt form -->
+	<form
+		method="POST"
+		action="?/editFile"
+		class="bench-panel bench-form bench-editor"
+	>
 		<input type="hidden" name="experienceId" value={selectedExperienceId} />
 		<input type="hidden" name="fileName" value={selectedFileName} />
 		<Input
+			class="bench-input"
 			name="prompt"
 			placeholder="Prompt für die ausgewählte Datei"
 			value={props.form?.prompt ?? ""}
 		/>
-		<Button type="submit">Edit file</Button>
+		<Button class="bench-action" type="submit">Edit file</Button>
 	</form>
 
-	<section class="response">
-		<h2>Antwort</h2>
-		<output>{props.form?.answer ?? props.form?.error ?? ""}</output>
+	<!-- Server response -->
+	<section class="bench-panel bench-response">
+		<h2 class="bench-panel__title">Antwort</h2>
+		<output class="bench-response__body">
+			{props.form?.answer ?? props.form?.error ?? ""}
+		</output>
 
 		{#if props.form?.changedFiles?.length}
-			<ul>
-				{#each props.form.changedFiles as file}
+			<ul class="bench-response__list">
+				{#each props.form.changedFiles as file (file)}
 					<li>{file}</li>
 				{/each}
 			</ul>
 		{/if}
 	</section>
 </main>
-
-<style>
-	.workspace {
-		max-width: 880px;
-		margin: 0 auto;
-		padding: 2rem 1.5rem 3rem;
-	}
-
-	header {
-		margin-bottom: 1.5rem;
-	}
-
-	header h1 {
-		margin: 0 0 0.5rem;
-	}
-
-	header p {
-		margin: 0;
-		color: #666;
-	}
-
-	.selectors {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
-		margin-bottom: 1rem;
-	}
-
-	.selector,
-	.response,
-	.editor-form {
-		display: grid;
-		gap: 0.75rem;
-	}
-
-	.selector span,
-	.response h2 {
-		font-size: 0.95rem;
-		font-weight: 600;
-	}
-
-	.editor-form {
-		margin-bottom: 1.5rem;
-	}
-
-	.response {
-		padding: 1rem;
-		border: 1px solid #ddd;
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.7);
-	}
-
-	.response h2,
-	.response ul {
-		margin: 0;
-	}
-
-	output {
-		white-space: pre-wrap;
-	}
-
-	ul {
-		padding-left: 1.25rem;
-	}
-
-	@media (max-width: 720px) {
-		.selectors {
-			grid-template-columns: 1fr;
-		}
-	}
-</style>
