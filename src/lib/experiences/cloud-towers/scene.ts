@@ -14,7 +14,7 @@ const CHUNK_SIZE = 80;
 const GRID_CELLS = 10;
 const CELL_SIZE = CHUNK_SIZE / GRID_CELLS;
 const VIEW_RADIUS = 2;
-const MAX_POINTS = 300_000;
+const MAX_POINTS = 1_500_000;
 const DENSITY = 0.7;
 const SEED = 7;
 
@@ -22,7 +22,7 @@ const MIN_HEIGHT = 20;
 const MAX_HEIGHT_DEFAULT = 120;
 const MIN_WIDTH = 4;
 const MAX_WIDTH = 12;
-const POINTS_PER_BUILDING_DEFAULT = 200;
+const POINTS_PER_BUILDING_DEFAULT = 2500;
 
 const HIDDEN_Y = -9999;
 const HIDDEN_BIRTH = 99999;
