@@ -46,6 +46,7 @@
 
 - Keep the implementation close to the documented SDK surface.
 - Use fresh per-request sessions unless persistence is explicitly required.
+- This repo now explicitly requires a persistent local OpenCode runtime per app process for the `/opencode` workspace and provider auth reuse.
 - For file edits, drive changes through OpenCode prompts and the SDK workflow instead of adding custom abstractions without need.
 
 ## Learnings
@@ -54,3 +55,5 @@
 - Keep experience ordering canonical via `src/lib/experiences/catalog.ts`. Discovery helpers for editable experiences must preserve catalog order instead of re-sorting independently.
 - When wrapping Bits UI primitives in Svelte components, import them as runtime values, not `import type`, if they are rendered in markup.
 - Custom sidebar brand content needs explicit collapsed-state handling; hide text containers when `data-collapsible="icon"` is active.
+- Keep local OpenCode provider secrets outside the repo under `.local/`; validate OpenRouter keys before storing them and inject them into the runtime server-side.
+- `/opencode` depends on a singleton local OpenCode instance plus a separate OpenRouter smoke test flow. Keep provider auth, validation, storage, and prompt execution in separate server modules.

@@ -1,13 +1,5 @@
-import { createOpencode } from "$lib/opencode/index.server";
-
-const OPENCODE_CONFIG = {
-  permission: {
-    edit: "allow",
-    bash: "allow",
-    webfetch: "deny",
-    external_directory: "deny",
-  },
-} as const;
+import { ensureOpenRouterAccess } from "./openrouter-auth.server";
+import { getLocalOpencodeClient } from "./local-instance.server";
 
 export interface OpencodePromptResult {
   answer: string;
@@ -26,39 +18,34 @@ export async function runOpencodePrompt(
   title: string,
   prompt: string,
 ): Promise<OpencodePromptResult> {
-  const opencode = await createOpencode({
-    config: OPENCODE_CONFIG,
+  await ensureOpenRouterAccess();
+  const client = await getLocalOpencodeClient();
+
+  const session = await client.session.create({
+    body: { title },
   });
 
-  try {
-    const session = await opencode.client.session.create({
-      body: { title },
-    });
-
-    if (!session.data) {
-      throw new Error("OpenCode session could not be created.");
-    }
-
-    const result = await opencode.client.session.prompt({
-      path: { id: session.data.id },
-      body: {
-        parts: [{ type: "text", text: prompt }],
-      },
-    });
-
-    if (!result.data) {
-      throw new Error("OpenCode returned no response.");
-    }
-
-    const diff = await opencode.client.session.diff({
-      path: { id: session.data.id },
-    });
-
-    return {
-      answer: getText(result.data.parts),
-      changedFiles: (diff.data ?? []).map((entry) => entry.file),
-    };
-  } finally {
-    opencode.server.close();
+  if (!session.data) {
+    throw new Error("OpenCode session could not be created.");
   }
+
+  const result = await client.session.prompt({
+    path: { id: session.data.id },
+    body: {
+      parts: [{ type: "text", text: prompt }],
+    },
+  });
+
+  if (!result.data) {
+    throw new Error("OpenCode returned no response.");
+  }
+
+  const diff = await client.session.diff({
+    path: { id: session.data.id },
+  });
+
+  return {
+    answer: getText(result.data.parts),
+    changedFiles: (diff.data ?? []).map((entry) => entry.file),
+  };
 }

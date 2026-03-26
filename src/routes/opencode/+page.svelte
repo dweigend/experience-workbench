@@ -79,7 +79,83 @@ $effect(() => {
 		<p class="bench-page__subtitle">
 			Select an experience file and edit it with a prompt.
 		</p>
+		<p class="bench-page__subtitle">
+			{#if props.data.opencodeStatus.ready}
+				Local instance running at {props.data.opencodeStatus.url} with
+				{props.data.opencodeStatus.sessionCount} active sessions.
+			{:else}
+				Local instance unavailable: {props.data.opencodeStatus.error}
+			{/if}
+		</p>
 	</header>
+
+	<section class="bench-panel bench-section">
+		<h2 class="bench-panel__title">OpenRouter</h2>
+		<p class="bench-feedback">
+			Server-side storage for the local OpenCode instance. The API key never comes back to
+			the browser after submission.
+		</p>
+		<p
+			class={`bench-status bench-status--${props.data.openrouterStatus.state === "valid" ? "ok" : "error"}`}
+		>
+			{props.data.openrouterStatus.message}
+		</p>
+		{#if props.data.openrouterStatus.updatedAt}
+			<p class="bench-feedback">
+				Updated {props.data.openrouterStatus.updatedAt}
+			</p>
+		{/if}
+		<form method="POST" action="?/saveOpenRouterApiKey" class="bench-form">
+			<div class="bench-field">
+				<span class="bench-field__label">API key</span>
+				<Input
+					class="bench-input"
+					name="openrouterApiKey"
+					placeholder="sk-or-v1-..."
+					type="password"
+					value=""
+				/>
+			</div>
+			<div class="bench-inline-actions">
+				<Button class="bench-action" type="submit">Save API key</Button>
+			</div>
+			{#if props.form?.credentialMessage}
+				<p class="bench-status bench-status--ok">{props.form.credentialMessage}</p>
+			{/if}
+			{#if props.form?.credentialError}
+				<p class="bench-status bench-status--error">{props.form.credentialError}</p>
+			{/if}
+		</form>
+		<form method="POST" action="?/testOpenRouter" class="bench-form">
+			<div class="bench-field">
+				<span class="bench-field__label">Connection test</span>
+				<Input
+					class="bench-input"
+					name="testPrompt"
+					placeholder="Say hello from OpenRouter"
+					value={props.form?.testPrompt ?? ""}
+				/>
+			</div>
+			<div class="bench-inline-actions">
+				<Button
+					class="bench-action"
+					disabled={props.data.openrouterStatus.state !== "valid"}
+					type="submit"
+				>
+					Run test
+				</Button>
+			</div>
+			{#if props.form?.testResponse}
+				<output class="bench-response__body">{props.form.testResponse}</output>
+				{#if props.form?.testResponseModel}
+					<p class="bench-feedback">Model: {props.form.testResponseModel}</p>
+				{/if}
+			{/if}
+			{#if props.form?.testResponseError}
+				<p class="bench-status bench-status--error">{props.form.testResponseError}</p>
+			{/if}
+		</form>
+	</section>
 
 	<section class="bench-controls">
 		<div class="bench-field">
@@ -146,7 +222,18 @@ $effect(() => {
 			placeholder="Prompt für die ausgewählte Datei"
 			value={props.form?.prompt ?? ""}
 		/>
-		<Button class="bench-action" type="submit">Edit file</Button>
+		<Button
+			class="bench-action"
+			disabled={props.data.openrouterStatus.state !== "valid"}
+			type="submit"
+		>
+			Edit file
+		</Button>
+		{#if props.data.openrouterStatus.state !== "valid"}
+			<p class="bench-status bench-status--error">
+				OpenCode is blocked until a valid OpenRouter API key is stored.
+			</p>
+		{/if}
 	</form>
 
 	<section class="bench-panel bench-response">

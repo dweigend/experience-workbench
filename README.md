@@ -1,42 +1,92 @@
-# sv
+# Experience Bench v3
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+SvelteKit workspace for building and iterating on local 3D experiences with a project-scoped OpenCode runtime.
 
-## Creating a project
+## What It Does
 
-If you're seeing this, you've probably already done this step. Congrats!
+- Lists and plays curated experiences from `src/lib/experiences`
+- Creates new experiences from the local template scaffold
+- Uses a local OpenCode instance to draft and edit experience files
+- Stores an OpenRouter API key server-side for the local OpenCode runtime
+- Includes an OpenRouter smoke test in `/opencode` to verify provider connectivity
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Stack
 
-To recreate this project with the same configuration:
+- Svelte 5 + SvelteKit 2
+- Bun for scripts and package management
+- Three.js for 3D experiences
+- `@opencode-ai/sdk` for the embedded local OpenCode runtime
+- `shadcn-svelte` + local CSS in `src/app.css`
 
-```sh
-# recreate this project
-bun x sv@0.13.0 create --template minimal --types ts --install bun .
-```
+## Getting Started
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
+### Install
 
 ```sh
-npm run build
+bun install
 ```
 
-You can preview the production build with `npm run preview`.
+### Run
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+bun run dev
+```
+
+Open the app, then go to `/opencode` to:
+
+1. Save a valid OpenRouter API key
+2. Run the OpenRouter connection test
+3. Edit experience files through the local OpenCode runtime
+
+## Commands
+
+```sh
+bun run dev
+bun run check
+bun run build
+bun run preview
+```
+
+## OpenCode Architecture
+
+The repo does not depend on a globally installed OpenCode setup.
+
+- The app starts a local OpenCode runtime via `@opencode-ai/sdk`
+- The runtime is reused as a singleton per server process
+- Provider credentials are pushed into the runtime server-side via `client.auth.set(...)`
+- OpenCode baseline config lives in `opencode.jsonc`
+
+Relevant files:
+
+- `src/lib/opencode/local-instance.server.ts`
+- `src/lib/opencode/run-opencode-prompt.server.ts`
+- `src/lib/opencode/test-openrouter-prompt.server.ts`
+- `opencode.jsonc`
+
+## OpenRouter Credential Handling
+
+OpenRouter is currently the only supported provider in the UI.
+
+- The API key is submitted through `/opencode`
+- The key is validated against the OpenRouter key endpoint before storage
+- The key is stored locally in `.local/opencode/openrouter-auth.json`
+- `.local/` is gitignored and the credential file is written with restrictive permissions
+- The raw key is never returned to the browser after submission
+
+This is a local developer workflow. The key is protected from accidental client exposure, but it is not encrypted at rest.
+
+## Project Structure
+
+```text
+src/lib/experiences/        experience catalog, template, discovery, scaffold
+src/lib/opencode/           local OpenCode runtime, auth, validation, prompts
+src/routes/                 SvelteKit pages and server actions
+opencode.jsonc              committed OpenCode baseline config
+```
+
+## Notes
+
+- Use `bun`, not `npm`
+- Run `bun run check` after changes
+- For larger wiring changes, also run `bun run build`
+- `src/lib/experiences/template` is scaffolding only and should not be listed as a playable experience
