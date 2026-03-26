@@ -2,6 +2,7 @@
 import BotIcon from "@lucide/svelte/icons/bot";
 import ShieldCheckIcon from "@lucide/svelte/icons/shield-check";
 import SparklesIcon from "@lucide/svelte/icons/sparkles";
+import { untrack } from "svelte";
 import { Badge } from "$lib/components/ui/badge";
 import { Button } from "$lib/components/ui/button";
 import { Input } from "$lib/components/ui/input";
@@ -11,39 +12,44 @@ import { Separator } from "$lib/components/ui/separator";
 import { Switch } from "$lib/components/ui/switch";
 import * as Table from "$lib/components/ui/table";
 import { Textarea } from "$lib/components/ui/textarea";
-import OpencodeSurface from "./opencode-surface.svelte";
 import {
 	formatCompactNumber,
 	formatDefaultParameter,
 	formatPerMillionCost,
+	toInputValue,
 } from "$lib/opencode/format";
 import type { ActionData, PageData } from "../../../routes/opencode/$types";
-
-export interface ModelFormState {
-	selectedModelId: string;
-	temperature: string;
-	topP: string;
-	topK: string;
-	maxTokens: string;
-	frequencyPenalty: string;
-	presencePenalty: string;
-	repetitionPenalty: string;
-	seed: string;
-	reasoningMaxTokens: string;
-	jsonSchema: string;
-	responseFormat: string;
-	requireParameters: boolean;
-	toolsEnabled: boolean;
-	reasoningEnabled: boolean;
-}
+import OpencodeSurface from "./opencode-surface.svelte";
 
 interface Props {
+	initialModel: PageData["dashboard"]["settings"]["model"];
 	models: PageData["dashboard"]["models"];
-	model: ModelFormState;
 	form: ActionData;
 }
 
-let { models, model, form }: Props = $props();
+let { initialModel, models, form }: Props = $props();
+
+function createModelFormState(model: Props["initialModel"]) {
+	return {
+		selectedModelId: model.modelId,
+		temperature: toInputValue(model.temperature),
+		topP: toInputValue(model.topP),
+		topK: toInputValue(model.topK),
+		maxTokens: toInputValue(model.maxTokens),
+		frequencyPenalty: toInputValue(model.frequencyPenalty),
+		presencePenalty: toInputValue(model.presencePenalty),
+		repetitionPenalty: toInputValue(model.repetitionPenalty),
+		seed: toInputValue(model.seed),
+		reasoningMaxTokens: toInputValue(model.reasoningMaxTokens),
+		jsonSchema: model.jsonSchema,
+		responseFormat: model.responseFormat,
+		requireParameters: model.requireParameters,
+		toolsEnabled: model.toolsEnabled,
+		reasoningEnabled: model.reasoningEnabled,
+	};
+}
+
+let model = $state(untrack(() => createModelFormState(initialModel)));
 
 const responseFormatOptions = [
 	{ label: "Text", value: "text" },
@@ -118,7 +124,7 @@ const supportedParameterRows = $derived.by(() => {
 });
 </script>
 
-<div class="opencode-settings__split-grid">
+<div class="bench-grid">
 	<OpencodeSurface
 		title="Model catalog"
 		description="Modellauswahl und Provider-Metadaten in kompakter Tabellenform."
@@ -129,63 +135,60 @@ const supportedParameterRows = $derived.by(() => {
 		{#snippet aside()}
 			<Badge variant="secondary">{selectedModel.vendor}</Badge>
 		{/snippet}
-		<div class="opencode-settings__field">
+		<div class="bench-stack">
 			<Label for="selected-model">Default model</Label>
 			<Select.Root type="single" bind:value={model.selectedModelId}>
-				<Select.Trigger id="selected-model" class="opencode-settings__select-trigger">
+				<Select.Trigger id="selected-model" class="bench-select-trigger">
 					{selectedModel.label}
 				</Select.Trigger>
 				<Select.Content>
 					{#each models as m (m.id)}
 						<Select.Item value={m.id} label={`${m.label} ${m.id}`}>
-							<div class="opencode-settings__select-item">
+							<div class="bench-stack">
 								<span>{m.label}</span>
-								<span class="opencode-settings__select-meta">{m.id}</span>
+								<span class="bench-text bench-mono">{m.id}</span>
 							</div>
 						</Select.Item>
 					{/each}
 				</Select.Content>
 			</Select.Root>
 		</div>
-		<div class="opencode-settings__table-wrap">
-			<Table.Root>
+		<Table.Root>
 				<Table.Body>
 					<Table.Row>
-						<Table.Cell class="opencode-settings__cell-label">Model ID</Table.Cell>
-						<Table.Cell class="opencode-settings__cell-value">{selectedModel.id}</Table.Cell>
+						<Table.Cell class="bench-label">Model ID</Table.Cell>
+						<Table.Cell class="bench-mono">{selectedModel.id}</Table.Cell>
 					</Table.Row>
 					<Table.Row>
-						<Table.Cell class="opencode-settings__cell-label">Context</Table.Cell>
-						<Table.Cell class="opencode-settings__cell-value">
+						<Table.Cell class="bench-label">Context</Table.Cell>
+						<Table.Cell class="bench-mono">
 							{selectedModel.contextLength != null
 								? formatCompactNumber(selectedModel.contextLength)
 								: "n/a"}
 						</Table.Cell>
 					</Table.Row>
 					<Table.Row>
-						<Table.Cell class="opencode-settings__cell-label">Prompt cost</Table.Cell>
-						<Table.Cell class="opencode-settings__cell-value">
+						<Table.Cell class="bench-label">Prompt cost</Table.Cell>
+						<Table.Cell class="bench-mono">
 							{formatPerMillionCost(selectedModel.promptCostPerMillion)}
 						</Table.Cell>
 					</Table.Row>
 					<Table.Row>
-						<Table.Cell class="opencode-settings__cell-label">Completion cost</Table.Cell>
-						<Table.Cell class="opencode-settings__cell-value">
+						<Table.Cell class="bench-label">Completion cost</Table.Cell>
+						<Table.Cell class="bench-mono">
 							{formatPerMillionCost(selectedModel.completionCostPerMillion)}
 						</Table.Cell>
 					</Table.Row>
 					<Table.Row>
-						<Table.Cell class="opencode-settings__cell-label">Supported params</Table.Cell>
-						<Table.Cell class="opencode-settings__cell-value">
+						<Table.Cell class="bench-label">Supported params</Table.Cell>
+						<Table.Cell class="bench-mono">
 							{selectedModel.supportedParameters.length}
 						</Table.Cell>
 					</Table.Row>
 				</Table.Body>
 			</Table.Root>
-		</div>
 		<Separator />
-		<div class="opencode-settings__table-wrap">
-			<Table.Root>
+		<Table.Root>
 				<Table.Header>
 					<Table.Row>
 						<Table.Head>Parameter</Table.Head>
@@ -197,7 +200,7 @@ const supportedParameterRows = $derived.by(() => {
 				<Table.Body>
 					{#each supportedParameterRows as row (row.id)}
 						<Table.Row>
-							<Table.Cell class="opencode-settings__cell-label">{row.label}</Table.Cell>
+							<Table.Cell class="bench-label">{row.label}</Table.Cell>
 							<Table.Cell>{row.defaultValue}</Table.Cell>
 							<Table.Cell>
 								<Badge variant={row.isSupported ? "secondary" : "outline"}>
@@ -213,7 +216,6 @@ const supportedParameterRows = $derived.by(() => {
 					{/each}
 				</Table.Body>
 			</Table.Root>
-		</div>
 	</OpencodeSurface>
 
 	<OpencodeSurface
@@ -226,14 +228,14 @@ const supportedParameterRows = $derived.by(() => {
 		{#snippet aside()}
 			<Badge variant="outline">Support varies by provider</Badge>
 		{/snippet}
-		<form method="POST" action="?/saveModelSettings" class="opencode-settings__form">
+		<form method="POST" action="?/saveModelSettings" class="bench-stack">
 			<input type="hidden" name="modelId" value={model.selectedModelId} />
 			<input type="hidden" name="requireParameters" value={String(model.requireParameters)} />
 			<input type="hidden" name="toolsEnabled" value={String(model.toolsEnabled)} />
 			<input type="hidden" name="reasoningEnabled" value={String(model.reasoningEnabled)} />
 
-			<div class="opencode-settings__settings-grid">
-				<div class="opencode-settings__field">
+			<div class="bench-grid">
+				<div class="bench-stack">
 					<Label for="temperature">Temperature</Label>
 					<Input
 						id="temperature"
@@ -244,7 +246,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="top-p">Top P</Label>
 					<Input
 						id="top-p"
@@ -255,7 +257,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="top-k">Top K</Label>
 					<Input
 						id="top-k"
@@ -266,7 +268,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="max-tokens">Max tokens</Label>
 					<Input
 						id="max-tokens"
@@ -277,7 +279,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="frequency-penalty">Frequency penalty</Label>
 					<Input
 						id="frequency-penalty"
@@ -288,7 +290,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="presence-penalty">Presence penalty</Label>
 					<Input
 						id="presence-penalty"
@@ -299,7 +301,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="repetition-penalty">Repetition penalty</Label>
 					<Input
 						id="repetition-penalty"
@@ -310,7 +312,7 @@ const supportedParameterRows = $derived.by(() => {
 						type="number"
 					/>
 				</div>
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="seed">Seed</Label>
 					<Input
 						id="seed"
@@ -325,11 +327,11 @@ const supportedParameterRows = $derived.by(() => {
 
 			<Separator />
 
-			<div class="opencode-settings__field">
+			<div class="bench-stack">
 				<Label for="response-format">Response format</Label>
 				<input type="hidden" name="responseFormat" value={model.responseFormat} />
 				<Select.Root type="single" bind:value={model.responseFormat}>
-					<Select.Trigger id="response-format" class="opencode-settings__select-trigger">
+					<Select.Trigger id="response-format" class="bench-select-trigger">
 						{selectedResponseFormatLabel}
 					</Select.Trigger>
 					<Select.Content>
@@ -344,11 +346,11 @@ const supportedParameterRows = $derived.by(() => {
 				</Select.Root>
 			</div>
 
-			<div class="opencode-settings__switch-list">
-				<div class="opencode-settings__switch-line">
+			<div class="bench-stack">
+				<div class="bench-row">
 					<div>
 						<Label for="require-parameters">provider.require_parameters</Label>
-						<p class="opencode-settings__hint">
+						<p class="bench-text">
 							Erzwingt Provider-Routing nur ueber Kandidaten, die alle gesetzten Parameter
 							unterstuetzen.
 						</p>
@@ -356,10 +358,10 @@ const supportedParameterRows = $derived.by(() => {
 					<Switch id="require-parameters" bind:checked={model.requireParameters} />
 				</div>
 				<Separator />
-				<div class="opencode-settings__switch-line">
+				<div class="bench-row">
 					<div>
 						<Label for="tools-enabled">Tools</Label>
-						<p class="opencode-settings__hint">
+						<p class="bench-text">
 							Expose tool-related request settings for capable models.
 						</p>
 					</div>
@@ -370,10 +372,10 @@ const supportedParameterRows = $derived.by(() => {
 					/>
 				</div>
 				<Separator />
-				<div class="opencode-settings__switch-line">
+				<div class="bench-row">
 					<div>
 						<Label for="reasoning-enabled">Reasoning</Label>
-						<p class="opencode-settings__hint">
+						<p class="bench-text">
 							Only meaningful for model families that support reasoning controls.
 						</p>
 					</div>
@@ -386,7 +388,7 @@ const supportedParameterRows = $derived.by(() => {
 			</div>
 
 			{#if model.reasoningEnabled}
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="reasoning-max-tokens">Reasoning max tokens</Label>
 					<Input
 						id="reasoning-max-tokens"
@@ -400,7 +402,7 @@ const supportedParameterRows = $derived.by(() => {
 			{/if}
 
 			{#if model.responseFormat === "json_schema"}
-				<div class="opencode-settings__field">
+				<div class="bench-stack">
 					<Label for="json-schema">JSON schema</Label>
 					<Textarea
 						id="json-schema"
@@ -412,30 +414,30 @@ const supportedParameterRows = $derived.by(() => {
 				</div>
 			{/if}
 
-			<div class="opencode-settings__button-row">
+			<div class="bench-row">
 				<Button type="submit">Save model settings</Button>
 				<Badge variant="outline">{selectedModel.label}</Badge>
 			</div>
 
 			{#if form?.modelMessage}
-				<p class="opencode-settings__feedback opencode-settings__feedback--success">
+				<p class="bench-text bench-text--success">
 					{form.modelMessage}
 				</p>
 			{/if}
 			{#if form?.modelError}
-				<p class="opencode-settings__feedback opencode-settings__feedback--error">
+				<p class="bench-text bench-text--error">
 					{form.modelError}
 				</p>
 			{/if}
 		</form>
 
 		<Separator />
-		<div class="opencode-settings__note">
-			<div class="opencode-settings__surface-heading">
+		<div class="bench-stack">
+			<div class="bench-row">
 				<ShieldCheckIcon />
 				<div>
-					<h4 class="opencode-settings__section-title">OpenRouter request hygiene</h4>
-					<p class="opencode-settings__section-copy">
+					<h4>OpenRouter request hygiene</h4>
+					<p class="bench-text">
 						Das Dashboard liest `supported_parameters` pro Modell. OpenCode synchronisiert
 						aktuell direkt Modell, `temperature`, `top_p` und MCP-Runtime-Config.
 					</p>

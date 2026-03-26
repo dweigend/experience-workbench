@@ -12,13 +12,11 @@ type ExperienceItem = {
 let {
 	eyebrow,
 	title,
-	pageClass = "",
 	experiences,
 	children,
 }: {
 	eyebrow: string;
 	title: string;
-	pageClass?: string;
 	experiences: ExperienceItem[];
 	children?: Snippet;
 } = $props();
@@ -28,18 +26,18 @@ let {
 	<AppSidebar {experiences} />
 
 	<Sidebar.Inset>
-		<header class="workspace-shell__header">
-			<div class="workspace-shell__header-inner">
+		<header class="bench-bar">
+			<div class="bench-bar__inner">
 				<Sidebar.Trigger />
-				<Separator orientation="vertical" class="workspace-shell__separator" />
-				<div class="workspace-shell__heading">
-					<p class="workspace-shell__eyebrow">{eyebrow}</p>
-					<h1 class="workspace-shell__title">{title}</h1>
+				<Separator orientation="vertical" class="bench-bar__separator" />
+				<div class="bench-stack">
+					<p class="bench-text">{eyebrow}</p>
+					<h1>{title}</h1>
 				</div>
 			</div>
 		</header>
 
-		<div class={`bench-page ${pageClass}`.trim()}>
+		<div class="bench-page">
 			{@render children?.()}
 		</div>
 	</Sidebar.Inset>

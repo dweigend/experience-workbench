@@ -1,13 +1,14 @@
 <script lang="ts">
-  import PlayIcon from "@lucide/svelte/icons/play";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import { Separator } from "$lib/components/ui/separator";
-  import * as Table from "$lib/components/ui/table";
-  import WorkspaceShell from "$lib/components/workspace-shell.svelte";
-  import type { ActionData, PageData } from "./$types";
+import PlayIcon from "@lucide/svelte/icons/play";
+import { Button } from "$lib/components/ui/button";
+import * as Card from "$lib/components/ui/card";
+import { Input } from "$lib/components/ui/input";
+import { Separator } from "$lib/components/ui/separator";
+import * as Table from "$lib/components/ui/table";
+import WorkspaceShell from "$lib/components/workspace-shell.svelte";
+import type { ActionData, PageData } from "./$types";
 
-  let props: { data: PageData; form: ActionData } = $props();
+let props: { data: PageData; form: ActionData } = $props();
 </script>
 
 <svelte:head>
@@ -17,65 +18,64 @@
 <WorkspaceShell
   eyebrow="Workspace"
   title="Experience Catalog"
-  pageClass="bench-page--catalog"
   experiences={props.data.experiences.map((experience) => ({
     id: experience.id,
     name: experience.name,
   }))}
 >
-  <section class="bench-panel bench-section">
-    <div class="bench-panel__header">
+  <Card.Root>
+    <Card.Header>
       <div>
-        <h2 class="bench-panel__title">New Experience</h2>
-        <p class="bench-panel__copy">
+        <Card.Title>New Experience</Card.Title>
+        <Card.Description>
           Scaffold a new experience and let OpenCode extend it afterwards.
-        </p>
+        </Card.Description>
       </div>
-    </div>
+    </Card.Header>
     <Separator />
-    <form method="POST" action="?/createExperience" class="bench-form">
-      <div class="bench-form__grid">
-        <Input
-          class="bench-input"
-          name="title"
-          placeholder="Title"
-          value={props.form?.title ?? ""}
-        />
-        <Input
-          class="bench-input"
-          name="keywords"
-          placeholder="Keywords, comma-separated"
-          value={props.form?.keywords ?? ""}
-        />
-      </div>
-      <div class="bench-inline-actions">
-        <Button class="bench-action" type="submit">Create experience</Button>
-        {#if props.form?.createdExperienceName}
-          <span class="bench-feedback">
-            Created {props.form.createdExperienceName}
-          </span>
-        {/if}
-      </div>
-    </form>
-    <p class="bench-feedback">
-      {props.form?.createExperienceError ??
-        props.form?.createExperienceMessage ??
-        ""}
-    </p>
-  </section>
+    <Card.Content class="bench-stack">
+      <form method="POST" action="?/createExperience" class="bench-stack">
+        <div class="bench-grid">
+          <Input
+            name="title"
+            placeholder="Title"
+            value={props.form?.title ?? ""}
+          />
+          <Input
+            name="keywords"
+            placeholder="Keywords, comma-separated"
+            value={props.form?.keywords ?? ""}
+          />
+        </div>
+        <div class="bench-row">
+          <Button type="submit">Create experience</Button>
+          {#if props.form?.createdExperienceName}
+            <span class="bench-text">
+              Created {props.form.createdExperienceName}
+            </span>
+          {/if}
+        </div>
+      </form>
+      <p class="bench-text">
+        {props.form?.createExperienceError ??
+          props.form?.createExperienceMessage ??
+          ""}
+      </p>
+    </Card.Content>
+  </Card.Root>
 
-  <section class="bench-panel">
-    <div class="bench-panel__header">
+  <Card.Root>
+    <Card.Header>
       <div>
-        <h2 class="bench-panel__title">Catalog</h2>
-        <p class="bench-panel__copy">
+        <Card.Title>Catalog</Card.Title>
+        <Card.Description>
           Canonical experience order from the catalog with dense metadata and
           direct play links.
-        </p>
+        </Card.Description>
       </div>
-    </div>
+    </Card.Header>
     <Separator />
-    <div class="bench-table-wrap">
+    <Card.Content class="bench-stack">
       <Table.Root>
         <Table.Header>
           <Table.Row>
@@ -89,7 +89,7 @@
         <Table.Body>
           {#each props.data.experiences as exp (exp.id)}
             <Table.Row>
-              <Table.Cell class="bench-table__title">{exp.name}</Table.Cell>
+              <Table.Cell class="bench-label">{exp.name}</Table.Cell>
               <Table.Cell>{exp.description}</Table.Cell>
               <Table.Cell>{exp.version}</Table.Cell>
               <Table.Cell>{exp.author}</Table.Cell>
@@ -103,6 +103,6 @@
           {/each}
         </Table.Body>
       </Table.Root>
-    </div>
-  </section>
+    </Card.Content>
+  </Card.Root>
 </WorkspaceShell>

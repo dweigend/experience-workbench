@@ -38,12 +38,12 @@ $effect(() => {
 });
 </script>
 
-<section class="opencode-editor">
-	<header class="opencode-editor__hero">
-		<div class="opencode-editor__copy">
-			<p class="opencode-editor__eyebrow">Experience Editor</p>
-			<h2 class="opencode-editor__title">Prompt-driven file edits</h2>
-			<p class="opencode-editor__subtitle">
+<section class="bench-stack">
+	<header class="bench-hero">
+		<div class="bench-hero__copy">
+			<p class="bench-text">Experience Editor</p>
+			<h2 class="bench-title">Prompt-driven file edits</h2>
+			<p class="bench-text">
 				Der Datei-Editor lebt jetzt getrennt vom Settings-Dashboard, damit Provider- und
 				Modellkonfiguration nicht in derselben Ansicht untergehen.
 			</p>
@@ -54,8 +54,8 @@ $effect(() => {
 		</Button>
 	</header>
 
-	<div class="opencode-editor__status-grid">
-		<Card.Root class="opencode-editor__status-card" size="sm">
+	<div class="bench-grid">
+		<Card.Root size="sm">
 			<Card.Header>
 				<Card.Description>Runtime</Card.Description>
 				<Card.Title>
@@ -63,7 +63,7 @@ $effect(() => {
 				</Card.Title>
 			</Card.Header>
 			<Card.Content>
-				<p class="opencode-editor__meta">
+				<p class="bench-text">
 					{#if data.opencodeStatus.ready}
 						{data.opencodeStatus.url} · {data.opencodeStatus.sessionCount} sessions
 					{:else}
@@ -73,33 +73,33 @@ $effect(() => {
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="opencode-editor__status-card" size="sm">
+		<Card.Root size="sm">
 			<Card.Header>
 				<Card.Description>Provider</Card.Description>
 				<Card.Title>{data.openrouterStatus.state === "valid" ? "Connected" : "Blocked"}</Card.Title>
 			</Card.Header>
 			<Card.Content>
-				<p class="opencode-editor__meta">{data.openrouterStatus.message}</p>
+				<p class="bench-text">{data.openrouterStatus.message}</p>
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="opencode-editor__status-card" size="sm">
+		<Card.Root size="sm">
 			<Card.Header>
 				<Card.Description>Default model</Card.Description>
 				<Card.Title>{data.defaultModelId}</Card.Title>
 			</Card.Header>
 			<Card.Content>
-				<p class="opencode-editor__meta">
+				<p class="bench-text">
 					Der Editor nutzt das im Settings-Dashboard gespeicherte OpenRouter-Modell.
 				</p>
 			</Card.Content>
 		</Card.Root>
 	</div>
 
-	<div class="opencode-editor__grid">
-		<Card.Root class="opencode-editor__card">
-			<Card.Header class="opencode-editor__card-header">
-				<div class="opencode-editor__card-heading">
+	<div class="bench-grid">
+		<Card.Root>
+			<Card.Header>
+				<div class="bench-row">
 					<CompassIcon />
 					<div>
 						<Card.Title>Workspace target</Card.Title>
@@ -109,14 +109,14 @@ $effect(() => {
 					</div>
 				</div>
 			</Card.Header>
-			<Card.Content class="opencode-editor__card-content">
-				<div class="opencode-editor__controls">
-					<div class="opencode-editor__field">
-						<span class="opencode-editor__label">Experience</span>
+			<Card.Content>
+				<div class="bench-grid">
+					<div class="bench-stack">
+						<span class="bench-label">Experience</span>
 						<DropdownMenu.Root>
 							<DropdownMenu.Trigger>
 								{#snippet child({ props })}
-									<Button {...props} class="opencode-editor__trigger" type="button" variant="outline">
+									<Button {...props} class="bench-select-trigger" type="button" variant="outline">
 										{selectedExperience?.name ?? "Select experience"}
 									</Button>
 								{/snippet}
@@ -133,12 +133,12 @@ $effect(() => {
 						</DropdownMenu.Root>
 					</div>
 
-					<div class="opencode-editor__field">
-						<span class="opencode-editor__label">File</span>
+					<div class="bench-stack">
+						<span class="bench-label">File</span>
 						<DropdownMenu.Root>
 							<DropdownMenu.Trigger>
 								{#snippet child({ props })}
-									<Button {...props} class="opencode-editor__trigger" type="button" variant="outline">
+									<Button {...props} class="bench-select-trigger" type="button" variant="outline">
 										{selectedFileName || "Select file"}
 									</Button>
 								{/snippet}
@@ -158,9 +158,9 @@ $effect(() => {
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="opencode-editor__card">
-			<Card.Header class="opencode-editor__card-header">
-				<div class="opencode-editor__card-heading">
+		<Card.Root>
+			<Card.Header>
+				<div class="bench-row">
 					<FileCogIcon />
 					<div>
 						<Card.Title>Edit prompt</Card.Title>
@@ -170,19 +170,19 @@ $effect(() => {
 					</div>
 				</div>
 			</Card.Header>
-			<Card.Content class="opencode-editor__card-content">
-				<form method="POST" action="?/editFile" class="opencode-editor__form">
+			<Card.Content>
+				<form method="POST" action="?/editFile" class="bench-stack">
 					<input type="hidden" name="experienceId" value={selectedExperienceId} />
 					<input type="hidden" name="fileName" value={selectedFileName} />
-					<div class="opencode-editor__field">
-						<span class="opencode-editor__label">Prompt</span>
+					<div class="bench-stack">
+						<span class="bench-label">Prompt</span>
 						<Textarea
 							name="prompt"
 							placeholder="Describe the change you want in the selected file."
 							value={form?.prompt ?? ""}
 						/>
 					</div>
-					<div class="opencode-editor__button-row">
+					<div class="bench-row">
 						<Button
 							disabled={data.openrouterStatus.state !== "valid"}
 							type="submit"
@@ -191,7 +191,7 @@ $effect(() => {
 							Edit file
 						</Button>
 						{#if data.openrouterStatus.state !== "valid"}
-							<p class="opencode-editor__warning">
+							<p class="bench-text">
 								OpenCode is blocked until a valid OpenRouter API key is stored.
 							</p>
 						{/if}
@@ -201,9 +201,9 @@ $effect(() => {
 		</Card.Root>
 	</div>
 
-	<Card.Root class="opencode-editor__card">
-		<Card.Header class="opencode-editor__card-header">
-			<div class="opencode-editor__card-heading">
+	<Card.Root>
+		<Card.Header>
+			<div class="bench-row">
 				<WandSparklesIcon />
 				<div>
 					<Card.Title>Latest response</Card.Title>
@@ -211,13 +211,13 @@ $effect(() => {
 				</div>
 			</div>
 		</Card.Header>
-		<Card.Content class="opencode-editor__card-content">
-			<output class="opencode-editor__response">
+		<Card.Content>
+			<output class="bench-response">
 				{form?.answer ?? form?.error ?? "No edit submitted yet."}
 			</output>
 
 			{#if form?.responseModelID}
-				<p class="opencode-editor__meta">
+				<p class="bench-text">
 					Model {form.responseModelID}
 					{#if form?.responseCost != null}
 						· Cost ${form.responseCost.toFixed(4)}
@@ -226,7 +226,7 @@ $effect(() => {
 			{/if}
 
 			{#if form?.changedFiles?.length}
-				<ul class="opencode-editor__changed-files">
+				<ul class="bench-text">
 					{#each form.changedFiles as file (file)}
 						<li>{file}</li>
 					{/each}

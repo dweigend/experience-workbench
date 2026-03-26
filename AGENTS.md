@@ -27,6 +27,19 @@
 - Do not add Tailwind utility classes directly in route or page markup. Prefer shadcn components and local CSS.
 - For `shadcn-svelte` with Tailwind v4, keep `@tailwindcss/vite` enabled in `vite.config.ts`.
 - Keep `src/app.css` imported from `src/routes/+layout.svelte`.
+- The global design system must stay tiny. Start from the shared primitives in `src/app.css` and reuse them.
+- The allowed shared layout classes are `bench-page`, `bench-stack`, `bench-grid`, `bench-row`, and existing shell-specific classes for the workspace bar and brand. Do not add alias classes with the same behavior.
+- The allowed shared text classes are `bench-title`, `bench-text`, `bench-label`, `bench-mono`, and `bench-response`. Do not create additional text-tone classes.
+- Keep one shared page width and one shared grid primitive. Do not create separate grid classes for forms, cards, tables, or feature areas.
+- Keep one sans font and one mono font only.
+- Keep the color system at ten colors or fewer per theme, including background, foreground, muted, border, primary, destructive, and sidebar values. Reuse exact values instead of creating near-duplicates.
+- Use the shadcn token system as the only color foundation. Do not add parallel custom palettes such as extra `--bench-*` color scales.
+- New global classes, tokens, variants, or utilities require a real missing capability. If you add one, remove or merge an old one in the same change.
+- Page-specific visual variants are banned by default.
+- Custom variants are banned unless required by the underlying component library and there is no simpler native selector.
+- Every design change must start by defining or reusing a shared standard first, then adapting feature code to that standard.
+- Before merging a UI change, check for duplicate classes, duplicate tokens, duplicate colors, and duplicate layout helpers; merge them instead of keeping aliases.
+- When refactoring UI, the success criterion is fewer classes, fewer tokens, fewer variants, and fewer exceptions.
 
 ## Architecture
 

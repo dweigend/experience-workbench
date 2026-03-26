@@ -1,9 +1,9 @@
 <script lang="ts">
 import BoxIcon from "@lucide/svelte/icons/box";
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
-import { page } from "$app/state";
 import SparklesIcon from "@lucide/svelte/icons/sparkles";
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
+import { page } from "$app/state";
 import * as Sidebar from "$lib/components/ui/sidebar";
 import { getWorkspaceNavigation } from "$lib/navigation/workspace";
 
@@ -25,13 +25,13 @@ const navigationItems = $derived(getWorkspaceNavigation(page.url.pathname));
 	<Sidebar.Header>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton size="lg" class="app-sidebar__brand" tooltipContent="Experience Bench">
-					<div class="app-sidebar__brand-mark">
+				<Sidebar.MenuButton size="lg" class="bench-brand" tooltipContent="Experience Bench">
+					<div class="bench-brand__mark">
 						<SparklesIcon />
 					</div>
-					<div class="app-sidebar__brand-copy">
-						<span class="app-sidebar__brand-title">Experience Bench</span>
-						<span class="app-sidebar__brand-subtitle">Creative coding workspace</span>
+					<div class="bench-stack bench-brand__copy">
+						<span>Experience Bench</span>
+						<span>Creative coding workspace</span>
 					</div>
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>

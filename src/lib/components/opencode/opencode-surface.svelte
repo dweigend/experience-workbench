@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import * as Card from "$lib/components/ui/card";
 import { Separator } from "$lib/components/ui/separator";
 
 let {
@@ -17,25 +18,27 @@ let {
 } = $props();
 </script>
 
-<section class="opencode-settings__surface">
-	<div class="opencode-settings__surface-header">
-		<div class="opencode-settings__surface-heading">
+<Card.Root>
+	<Card.Header>
+		<div class="bench-row">
 			{#if icon}
 				{@render icon()}
 			{/if}
 			<div>
-				<h3 class="opencode-settings__section-title">{title}</h3>
+				<Card.Title>{title}</Card.Title>
 				{#if description}
-					<p class="opencode-settings__section-copy">{description}</p>
+					<Card.Description>{description}</Card.Description>
 				{/if}
 			</div>
 		</div>
 		{#if aside}
-			<div class="opencode-settings__surface-aside">
+			<Card.Action>
 				{@render aside()}
-			</div>
+			</Card.Action>
 		{/if}
-	</div>
+	</Card.Header>
 	<Separator />
-	{@render children?.()}
-</section>
+	<Card.Content class="bench-stack">
+		{@render children?.()}
+	</Card.Content>
+</Card.Root>
