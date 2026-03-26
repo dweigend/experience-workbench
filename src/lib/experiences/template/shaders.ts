@@ -77,10 +77,11 @@ function createWebglCheckerGroundMaterial(
         ["#include <common>", "varying vec3 vWorldPosition;"].join("\n"),
       )
       .replace(
-        "#include <worldpos_vertex>",
+        "#include <begin_vertex>",
         [
-          "#include <worldpos_vertex>",
-          "vWorldPosition = worldPosition.xyz;",
+          "#include <begin_vertex>",
+          "vec4 checkerWorldPosition = modelMatrix * vec4( transformed, 1.0 );",
+          "vWorldPosition = checkerWorldPosition.xyz;",
         ].join("\n"),
       );
 
