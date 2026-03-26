@@ -10,7 +10,6 @@
     Container as ChartContainer,
   } from "$lib/components/ui/chart";
   import OpencodeSurface from "./opencode-surface.svelte";
-  import OpencodeTableWrap from "./opencode-table-wrap.svelte";
   import { formatCurrency } from "$lib/opencode/format";
   import type { PageData } from "../../../routes/opencode/$types";
 
@@ -82,7 +81,7 @@
     {#snippet icon()}
       <BadgeDollarSignIcon />
     {/snippet}
-    <OpencodeTableWrap>
+    <div class="opencode-settings__table-wrap">
       <Table.Root>
         <Table.Body>
           <Table.Row>
@@ -119,9 +118,9 @@
           </Table.Row>
         </Table.Body>
       </Table.Root>
-    </OpencodeTableWrap>
+    </div>
     <Separator />
-    <OpencodeTableWrap>
+    <div class="opencode-settings__table-wrap">
       {#if modelCostBreakdown.length}
         <Table.Root>
           <Table.Header>
@@ -153,6 +152,6 @@
           start collecting local spend telemetry.
         </p>
       {/if}
-    </OpencodeTableWrap>
+    </div>
   </OpencodeSurface>
 </div>

@@ -1,0 +1,517 @@
+@layer components {
+	.opencode-settings,
+	.opencode-editor {
+		display: grid;
+		gap: 1.5rem;
+	}
+
+	.opencode-settings__hero,
+	.opencode-editor__hero {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem 1.5rem;
+		align-items: flex-end;
+	}
+
+	.opencode-settings__hero-copy,
+	.opencode-editor__copy {
+		display: grid;
+		gap: 0.5rem;
+		max-width: 44rem;
+	}
+
+	.opencode-settings__eyebrow,
+	.opencode-editor__eyebrow {
+		margin: 0;
+		font-size: 0.78rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #8f94a8;
+	}
+
+	.opencode-settings__title,
+	.opencode-editor__title {
+		margin: 0;
+		color: #fff;
+	}
+
+	.opencode-settings__title {
+		font-size: clamp(2rem, 3vw, 2.8rem);
+		line-height: 1;
+	}
+
+	.opencode-editor__title {
+		font-size: clamp(2rem, 4vw, 3rem);
+	}
+
+	.opencode-settings__subtitle,
+	.opencode-editor__subtitle {
+		margin: 0;
+		color: #a6acbb;
+		line-height: 1.5;
+	}
+
+	.opencode-settings__hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.opencode-settings__surface {
+		display: grid;
+		gap: 1rem;
+		padding: 1.25rem 1.5rem;
+		border: 1px solid rgb(255 255 255 / 0.08);
+		border-radius: calc(var(--radius) + 0.1rem);
+		background: rgb(13 15 21 / 0.88);
+	}
+
+	.opencode-settings__surface-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.opencode-settings__surface-heading {
+		display: flex;
+		gap: 0.8rem;
+		align-items: flex-start;
+	}
+
+	.opencode-settings__surface-heading svg {
+		width: 1rem;
+		height: 1rem;
+		margin-top: 0.15rem;
+		color: #9bc4ff;
+		flex: 0 0 auto;
+	}
+
+	.opencode-settings__section-title {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.opencode-settings__section-copy {
+		margin: 0.35rem 0 0;
+		color: #8a90a1;
+		line-height: 1.45;
+	}
+
+	.opencode-settings__stack {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.opencode-settings__split-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.opencode-settings__table-wrap {
+		overflow-x: auto;
+	}
+
+	.opencode-settings__cell-label {
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.opencode-settings__cell-value {
+		font-family: var(--font-mono);
+		color: #eef2ff;
+	}
+
+	.opencode-settings__select-trigger {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.opencode-settings__select-item {
+		display: grid;
+		gap: 0.2rem;
+	}
+
+	.opencode-settings__select-meta {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: #8a90a1;
+	}
+
+	.opencode-settings__switch-list {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.opencode-settings__switch-line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.opencode-settings__note {
+		padding-top: 0.25rem;
+	}
+
+	.opencode-settings__summary-grid,
+	.opencode-settings__overview-grid,
+	.opencode-settings__model-grid,
+	.opencode-settings__integration-grid,
+	.opencode-settings__cost-grid,
+	.opencode-editor__status-grid,
+	.opencode-editor__grid {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.opencode-settings__summary-grid {
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+	}
+
+	.opencode-settings__overview-grid,
+	.opencode-settings__model-grid,
+	.opencode-settings__integration-grid,
+	.opencode-settings__cost-grid,
+	.opencode-editor__status-grid,
+	.opencode-editor__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.opencode-settings__summary-card,
+	.opencode-settings__card,
+	.opencode-editor__status-card,
+	.opencode-editor__card {
+		border-color: rgb(255 255 255 / 0.08);
+		background: linear-gradient(180deg, rgb(20 24 34 / 0.92), rgb(11 14 21 / 0.96));
+		box-shadow: 0 20px 48px rgb(0 0 0 / 0.22);
+	}
+
+	.opencode-settings__summary-header,
+	.opencode-settings__card-header,
+	.opencode-editor__card-header {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		align-items: flex-start;
+	}
+
+	.opencode-settings__card-heading,
+	.opencode-editor__card-heading {
+		display: flex;
+		gap: 0.8rem;
+		align-items: flex-start;
+	}
+
+	.opencode-settings__card-heading svg,
+	.opencode-settings__info-callout svg,
+	.opencode-editor__card-heading svg {
+		width: 1rem;
+		height: 1rem;
+	}
+
+	.opencode-settings__card-heading svg,
+	.opencode-editor__card-heading svg {
+		margin-top: 0.1rem;
+		color: #9bc4ff;
+	}
+
+	.opencode-settings__info-callout svg {
+		color: #82dab0;
+		flex: 0 0 auto;
+	}
+
+	.opencode-settings__card-content,
+	.opencode-settings__form,
+	.opencode-settings__field,
+	.opencode-editor__card-content,
+	.opencode-editor__form,
+	.opencode-editor__field {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.opencode-settings__summary-copy,
+	.opencode-settings__status-copy,
+	.opencode-settings__meta,
+	.opencode-settings__hint,
+	.opencode-editor__meta,
+	.opencode-editor__warning {
+		margin: 0;
+	}
+
+	.opencode-settings__summary-card [data-slot="card-title"] {
+		font-family: var(--font-mono);
+		font-size: 1.1rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.opencode-settings__summary-copy,
+	.opencode-settings__status-copy {
+		color: #c2c8d4;
+		line-height: 1.5;
+	}
+
+	.opencode-settings__meta,
+	.opencode-settings__hint,
+	.opencode-editor__meta,
+	.opencode-editor__warning {
+		color: #8a90a1;
+		font-size: 0.92rem;
+		line-height: 1.45;
+	}
+
+	.opencode-settings__tabs {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.opencode-settings__toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.opencode-settings__tab-list {
+		width: fit-content;
+		padding: 0.2rem;
+		background: rgb(255 255 255 / 0.05);
+		border: 1px solid rgb(255 255 255 / 0.08);
+		border-radius: calc(var(--radius) + 0.1rem);
+	}
+
+	.opencode-settings__tab-panel {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.opencode-settings__button-row,
+	.opencode-settings__choice-row,
+	.opencode-editor__button-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.opencode-settings__feedback {
+		margin: 0;
+		font-size: 0.95rem;
+	}
+
+	.opencode-settings__feedback--success {
+		color: #7dd6a9;
+	}
+
+	.opencode-settings__feedback--error {
+		color: #ff8e8e;
+	}
+
+	.opencode-settings__response,
+	.opencode-editor__response {
+		display: block;
+		padding: 1rem;
+		border-radius: 0.75rem;
+		background: rgb(255 255 255 / 0.03);
+		font-family: var(--font-mono);
+		font-size: 0.88rem;
+		color: #eef2ff;
+		line-height: 1.6;
+	}
+
+	.opencode-settings__metric-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.9rem;
+	}
+
+	.opencode-settings__metric {
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid rgb(255 255 255 / 0.06);
+		border-radius: 0.9rem;
+		background: rgb(255 255 255 / 0.03);
+	}
+
+	.opencode-settings__metric strong {
+		font-family: var(--font-mono);
+		font-size: 1.15rem;
+		letter-spacing: -0.02em;
+		color: #fff;
+	}
+
+	.opencode-settings__metric-label {
+		font-size: 0.82rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: #8a90a1;
+	}
+
+	.opencode-settings__model-list,
+	.opencode-settings__integration-list,
+	.opencode-settings__plugin-list,
+	.opencode-settings__cost-list,
+	.opencode-settings__parameter-list {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.opencode-settings__model-option {
+		display: grid;
+		justify-items: start;
+		gap: 0.28rem;
+		width: 100%;
+		height: auto;
+		padding: 0.95rem 1rem;
+		text-align: left;
+		border-radius: 1rem;
+		background: rgb(255 255 255 / 0.03);
+		transition:
+			border-color 0.18s ease,
+			background-color 0.18s ease,
+			transform 0.18s ease;
+	}
+
+	.opencode-settings__model-option:hover,
+	.opencode-settings__model-option.is-selected {
+		border-color: rgb(144 198 255 / 0.45);
+		background: rgb(111 177 255 / 0.11);
+		transform: translateY(-1px);
+	}
+
+	.opencode-settings__model-label {
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.opencode-settings__model-id {
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+		color: #9ca4b7;
+		word-break: break-all;
+		text-align: left;
+	}
+
+	.opencode-settings__settings-grid,
+	.opencode-editor__controls {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.opencode-settings__choice-group {
+		display: grid;
+		gap: 0.6rem;
+	}
+
+	.opencode-settings__switch-grid {
+		display: grid;
+		gap: 0.85rem;
+	}
+
+	.opencode-settings__switch-row,
+	.opencode-settings__integration-item,
+	.opencode-settings__cost-item,
+	.opencode-settings__parameter-item {
+		display: flex;
+		gap: 1rem;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.9rem 1rem;
+		border: 1px solid rgb(255 255 255 / 0.06);
+		border-radius: 0.9rem;
+		background: rgb(255 255 255 / 0.03);
+	}
+
+	.opencode-settings__integration-title {
+		margin: 0 0 0.2rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.opencode-settings__info-callout {
+		display: flex;
+		gap: 0.85rem;
+		padding: 1rem;
+		border: 1px solid rgb(115 190 155 / 0.25);
+		border-radius: 1rem;
+		background: rgb(71 132 106 / 0.12);
+	}
+
+	.opencode-settings__info-callout strong,
+	.opencode-settings__cost-values strong {
+		color: #fff;
+	}
+
+	.opencode-settings__info-callout p {
+		margin: 0.25rem 0 0;
+		color: #c2c8d4;
+		line-height: 1.5;
+	}
+
+	.opencode-settings__chart {
+		min-height: 19rem;
+	}
+
+	.opencode-settings__chart--empty {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 1rem 0;
+		border-bottom: 1px solid rgb(255 255 255 / 0.08);
+	}
+
+	.opencode-settings__chart-zero {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.95rem;
+		color: #eef2ff;
+	}
+
+	.opencode-settings__cost-values {
+		display: grid;
+		justify-items: end;
+		gap: 0.15rem;
+		font-family: var(--font-mono);
+		font-size: 0.9rem;
+		color: #9ca4b7;
+	}
+
+	.opencode-settings__parameter-meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.opencode-settings code {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+		color: #dce7ff;
+	}
+
+	.opencode-editor__label {
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: #fff;
+	}
+
+	.opencode-editor__trigger {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.opencode-editor__changed-files {
+		margin: 0;
+		padding-left: 1.25rem;
+		color: #c7cede;
+	}
+}

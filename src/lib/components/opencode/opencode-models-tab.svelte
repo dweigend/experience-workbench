@@ -12,7 +12,6 @@ import { Switch } from "$lib/components/ui/switch";
 import * as Table from "$lib/components/ui/table";
 import { Textarea } from "$lib/components/ui/textarea";
 import OpencodeSurface from "./opencode-surface.svelte";
-import OpencodeTableWrap from "./opencode-table-wrap.svelte";
 import {
 	formatCompactNumber,
 	formatDefaultParameter,
@@ -148,7 +147,7 @@ const supportedParameterRows = $derived.by(() => {
 				</Select.Content>
 			</Select.Root>
 		</div>
-		<OpencodeTableWrap>
+		<div class="opencode-settings__table-wrap">
 			<Table.Root>
 				<Table.Body>
 					<Table.Row>
@@ -183,9 +182,9 @@ const supportedParameterRows = $derived.by(() => {
 					</Table.Row>
 				</Table.Body>
 			</Table.Root>
-		</OpencodeTableWrap>
+		</div>
 		<Separator />
-		<OpencodeTableWrap>
+		<div class="opencode-settings__table-wrap">
 			<Table.Root>
 				<Table.Header>
 					<Table.Row>
@@ -214,7 +213,7 @@ const supportedParameterRows = $derived.by(() => {
 					{/each}
 				</Table.Body>
 			</Table.Root>
-		</OpencodeTableWrap>
+		</div>
 	</OpencodeSurface>
 
 	<OpencodeSurface

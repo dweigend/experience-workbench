@@ -11,8 +11,7 @@ export async function draftExperienceWithOpencode(input: {
 }) {
 	const experienceDirectory = resolveExperienceDirectory(input.experienceId);
 	const relativeDirectory = relative(process.cwd(), experienceDirectory);
-	const keywordList =
-		input.keywords.length > 0 ? input.keywords.join(", ") : "none provided";
+	const keywordList = input.keywords.length > 0 ? input.keywords.join(", ") : "none provided";
 
 	const prompt = [
 		`Refine the new 3D experience scaffold in "${relativeDirectory}".`,

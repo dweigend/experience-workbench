@@ -9,10 +9,7 @@ export async function editExperienceFileWithOpencode(input: {
 	fileName: string;
 	prompt: string;
 }) {
-	const filePath = await resolveExperienceFilePath(
-		input.experienceId,
-		input.fileName,
-	);
+	const filePath = await resolveExperienceFilePath(input.experienceId, input.fileName);
 	const relativeFilePath = relative(process.cwd(), filePath);
 
 	const prompt = [

@@ -8,10 +8,8 @@
   import { Separator } from "$lib/components/ui/separator";
   import * as Table from "$lib/components/ui/table";
   import OpencodeSurface from "./opencode-surface.svelte";
-  import OpencodeTableWrap from "./opencode-table-wrap.svelte";
   import { formatCurrency } from "$lib/opencode/format";
   import type { ActionData, PageData } from "../../../routes/opencode/$types";
-  import type { BadgeVariant } from "$lib/components/ui/badge";
 
   interface Props {
     openrouterStatus: PageData["openrouterStatus"];
@@ -31,29 +29,44 @@
     return "Smoke test available";
   });
 
-  function getProviderBadgeVariant(
-    state: PageData["openrouterStatus"]["state"],
-  ): BadgeVariant {
-    if (state === "valid") return "success";
-    if (state === "missing" || state === "unreachable") return "warning";
-    return "danger";
-  }
+  const providerBadgeVariant = $derived.by(() => {
+    switch (openrouterStatus.state) {
+      case "valid":
+        return "success";
+      case "missing":
+      case "unreachable":
+        return "warning";
+      default:
+        return "danger";
+    }
+  });
 
-  function getProviderLabel(state: PageData["openrouterStatus"]["state"]) {
-    if (state === "valid") return "Connected";
-    if (state === "missing") return "Missing key";
-    if (state === "unreachable") return "Validation blocked";
-    return "Needs attention";
-  }
+  const providerLabel = $derived.by(() => {
+    switch (openrouterStatus.state) {
+      case "valid":
+        return "Connected";
+      case "missing":
+        return "Missing key";
+      case "unreachable":
+        return "Validation blocked";
+      default:
+        return "Needs attention";
+    }
+  });
 
-  function formatRuntimeStatus(): string {
-    if (opencodeStatus.ready) return `Runtime on ${opencodeStatus.url}`;
-    return `Runtime unavailable: ${opencodeStatus.error}`;
-  }
+  const runtimeBadgeVariant = $derived(
+    opencodeStatus.ready ? "success" : "danger",
+  );
 
-  function getRuntimeBadgeVariant(): BadgeVariant {
-    return opencodeStatus.ready ? "success" : "danger";
-  }
+  const runtimeLabel = $derived(
+    opencodeStatus.ready ? "Runtime ready" : "Runtime error",
+  );
+
+  const runtimeStatusText = $derived(
+    opencodeStatus.ready && opencodeStatus.url
+      ? `Runtime on ${opencodeStatus.url}`
+      : `Runtime unavailable: ${opencodeStatus.error ?? "Unknown error."}`,
+  );
 </script>
 
 <div class="opencode-settings__split-grid">
@@ -65,9 +78,7 @@
       <KeyRoundIcon />
     {/snippet}
     {#snippet aside()}
-      <Badge variant={getProviderBadgeVariant(openrouterStatus.state)}>
-        {getProviderLabel(openrouterStatus.state)}
-      </Badge>
+      <Badge variant={providerBadgeVariant}>{providerLabel}</Badge>
     {/snippet}
     <div class="opencode-settings__stack">
       <p class="opencode-settings__status-copy">{openrouterStatus.message}</p>
@@ -122,12 +133,10 @@
       <ActivityIcon />
     {/snippet}
     {#snippet aside()}
-      <Badge variant={getRuntimeBadgeVariant()}>
-        {opencodeStatus.ready ? "Runtime ready" : "Runtime error"}
-      </Badge>
+      <Badge variant={runtimeBadgeVariant}>{runtimeLabel}</Badge>
     {/snippet}
-    <p class="opencode-settings__status-copy">{formatRuntimeStatus()}</p>
-    <OpencodeTableWrap>
+    <p class="opencode-settings__status-copy">{runtimeStatusText}</p>
+    <div class="opencode-settings__table-wrap">
       <Table.Root>
         <Table.Body>
           <Table.Row>
@@ -146,7 +155,7 @@
           </Table.Row>
         </Table.Body>
       </Table.Root>
-    </OpencodeTableWrap>
+    </div>
     <Separator />
     <form
       method="POST"

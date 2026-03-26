@@ -10,7 +10,6 @@ import { Switch } from "$lib/components/ui/switch";
 import * as Table from "$lib/components/ui/table";
 import { Textarea } from "$lib/components/ui/textarea";
 import OpencodeSurface from "./opencode-surface.svelte";
-import OpencodeTableWrap from "./opencode-table-wrap.svelte";
 import type { ActionData, PageData } from "../../../routes/opencode/$types";
 
 export interface McpFormState {
@@ -40,10 +39,19 @@ interface Props {
 
 let { integrations, plugins, mcp, plugin, form }: Props = $props();
 
-function getIntegrationBadgeVariant(status: string) {
-	if (status === "embedded" || status === "connected") return "default";
-	if (status === "ready") return "secondary";
-	return "outline";
+function getIntegrationBadgeVariant(status: Props["integrations"][number]["status"]) {
+	switch (status) {
+		case "embedded":
+		case "connected":
+			return "success";
+		case "ready":
+			return "secondary";
+		case "disabled":
+		case "planned":
+			return "warning";
+		default:
+			return "danger";
+	}
 }
 </script>
 
@@ -55,7 +63,7 @@ function getIntegrationBadgeVariant(status: string) {
 		{#snippet icon()}
 			<CableIcon />
 		{/snippet}
-		<OpencodeTableWrap>
+		<div class="opencode-settings__table-wrap">
 			<Table.Root>
 				<Table.Header>
 					<Table.Row>
@@ -80,7 +88,7 @@ function getIntegrationBadgeVariant(status: string) {
 					{/each}
 				</Table.Body>
 			</Table.Root>
-		</OpencodeTableWrap>
+		</div>
 	</OpencodeSurface>
 
 	<div class="opencode-settings__split-grid">
