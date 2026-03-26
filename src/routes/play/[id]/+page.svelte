@@ -29,8 +29,8 @@
         (keys.KeyW || keys.ArrowUp ? -S : 0) +
         (keys.KeyS || keys.ArrowDown ? S : 0),
       roll:
-        (keys.KeyA || keys.ArrowLeft ? S : 0) +
-        (keys.KeyD || keys.ArrowRight ? -S : 0),
+        (keys.KeyA || keys.ArrowLeft ? -S : 0) +
+        (keys.KeyD || keys.ArrowRight ? S : 0),
       accelerate: !!keys.Space,
       brake: !!keys.ShiftLeft || !!keys.ShiftRight,
     };
