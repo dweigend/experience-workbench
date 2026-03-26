@@ -1,43 +1,64 @@
+// Responsibility:
+// Map parameter ids to focused runtime updates.
+// Keep this file as a router layer; push real world/environment logic into their own files.
+
 import * as THREE from "three";
 import type { ExperienceState } from "../types";
 import type { TemplateState } from "./state";
 
-export function applySettings(
-  id: string,
-  value: number | boolean | string,
-  state: ExperienceState,
-  scene: THREE.Scene,
-): void {
-  const s = state as TemplateState;
-  const sun = scene.children.find(
+function findSunLight(scene: THREE.Scene): THREE.DirectionalLight | undefined {
+  return scene.children.find(
     (child): child is THREE.DirectionalLight =>
       child instanceof THREE.DirectionalLight,
   );
+}
 
-  switch (id) {
+function findAmbientLight(scene: THREE.Scene): THREE.AmbientLight | undefined {
+  return scene.children.find(
+    (child): child is THREE.AmbientLight => child instanceof THREE.AmbientLight,
+  );
+}
+
+function rebuildTerrain(templateState: TemplateState): void {
+  templateState.terrain.rebuildAllChunks();
+  templateState.terrain.update(templateState.player.rig.position);
+  templateState.syncGroundMaterial();
+}
+
+export function applySettings(
+  parameterId: string,
+  value: number | boolean | string,
+  experienceState: ExperienceState,
+  scene: THREE.Scene,
+): void {
+  const templateState = experienceState as TemplateState;
+  const sunLight = findSunLight(scene);
+  const ambientLight = findAmbientLight(scene);
+
+  switch (parameterId) {
     case "baseSpeed":
-      s.runtime.baseSpeed = value as number;
-      s.player.baseSpeed = value as number;
+      templateState.runtime.baseSpeed = value as number;
+      templateState.player.baseSpeed = value as number;
       break;
 
     case "lerpAlpha":
-      s.runtime.lerpAlpha = value as number;
-      s.player.lerpAlpha = value as number;
+      templateState.runtime.lerpAlpha = value as number;
+      templateState.player.lerpAlpha = value as number;
       break;
 
     case "rollYawMultiplier":
-      s.runtime.rollYawMultiplier = value as number;
-      s.player.rollYawMultiplier = value as number;
+      templateState.runtime.rollYawMultiplier = value as number;
+      templateState.player.rollYawMultiplier = value as number;
       break;
 
     case "terrainAmplitude":
-      s.runtime.terrainAmplitude = value as number;
-      s.terrain.rebuildAllChunks();
+      templateState.runtime.terrainAmplitude = value as number;
+      rebuildTerrain(templateState);
       break;
 
     case "terrainFrequency":
-      s.runtime.terrainFrequency = value as number;
-      s.terrain.rebuildAllChunks();
+      templateState.runtime.terrainFrequency = value as number;
+      rebuildTerrain(templateState);
       break;
 
     case "fogFar":
@@ -46,23 +67,21 @@ export function applySettings(
       }
       break;
 
-    case "ambientIntensity": {
-      const ambient = scene.children.find(
-        (child): child is THREE.AmbientLight =>
-          child instanceof THREE.AmbientLight,
-      );
-
-      if (ambient) ambient.intensity = value as number;
+    case "ambientIntensity":
+      if (ambientLight) {
+        ambientLight.intensity = value as number;
+      }
       break;
-    }
 
     case "sunIntensity":
-      if (sun) sun.intensity = value as number;
+      if (sunLight) {
+        sunLight.intensity = value as number;
+      }
       break;
 
     case "skyTint":
-      if (s.skyMesh.material instanceof THREE.MeshBasicMaterial) {
-        s.skyMesh.material.color.set(value as string);
+      if (templateState.skyMesh.material instanceof THREE.MeshBasicMaterial) {
+        templateState.skyMesh.material.color.set(value as string);
       }
       break;
 

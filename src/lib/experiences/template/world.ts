@@ -1,3 +1,7 @@
+// Responsibility:
+// Build and update the terrain, chunk streaming, and ground material application.
+// Do not move player input, sky setup, or scene-wide lighting logic into this file.
+
 import * as THREE from "three";
 import { TerrainManager } from "$lib/three/terrain/manager";
 import type { SetupContext } from "../types";
@@ -7,15 +11,39 @@ import {
   createCheckerGroundMaterial,
 } from "./shaders";
 
-export async function createWorld(ctx: SetupContext) {
-  const terrain = new TerrainManager({
+const TEMPLATE_TERRAIN_COLORS = {
+  grass: 0x4fa24f,
+  yellow: 0x5aad55,
+  orange: 0x63b55d,
+  rock: 0x6ec16a,
+  snow: 0x8ed08b,
+  bands: [8, 18, 28, 42] as [number, number, number, number],
+};
+
+const TEMPLATE_TERRAIN_HEIGHTMAP = {
+  octaves: 4,
+  amplitude: 18,
+  frequency: 0.0035,
+  persistence: 0.5,
+} as const;
+
+const TEMPLATE_WORLD_RUNTIME = {
+  baseSpeed: 18,
+  lerpAlpha: 0.14,
+  rollYawMultiplier: 1.5,
+  terrainAmplitude: TEMPLATE_TERRAIN_HEIGHTMAP.amplitude,
+  terrainFrequency: TEMPLATE_TERRAIN_HEIGHTMAP.frequency,
+} as const;
+
+export async function createWorld(setupContext: SetupContext) {
+  const terrainManager = new TerrainManager({
     chunkSize: 128,
     maxPool: 24,
     getHeightmapConfig: () => ({
-      octaves: 4,
-      amplitude: 18,
-      frequency: 0.0035,
-      persistence: 0.5,
+      octaves: TEMPLATE_TERRAIN_HEIGHTMAP.octaves,
+      amplitude: TEMPLATE_TERRAIN_HEIGHTMAP.amplitude,
+      frequency: TEMPLATE_TERRAIN_HEIGHTMAP.frequency,
+      persistence: TEMPLATE_TERRAIN_HEIGHTMAP.persistence,
     }),
     getRuntimeConfig: () => ({
       viewRadius: 2,
@@ -28,47 +56,51 @@ export async function createWorld(ctx: SetupContext) {
     },
     geometryConfig: {
       segments: 32,
-      colors: {
-        grass: 0x4fa24f,
-        yellow: 0x5aad55,
-        orange: 0x63b55d,
-        rock: 0x6ec16a,
-        snow: 0x8ed08b,
-        bands: [8, 18, 28, 42],
-      },
+      colors: TEMPLATE_TERRAIN_COLORS,
     },
   });
-  ctx.scene.add(terrain.group);
-  ctx.scene.add(terrain.ringGroup);
-  const groundMaterial = await createCheckerGroundMaterial(ctx.renderer);
+
+  setupContext.scene.add(terrainManager.group);
+  setupContext.scene.add(terrainManager.ringGroup);
+
+  const checkerGroundMaterial = await createCheckerGroundMaterial(
+    setupContext.renderer,
+  );
+
   const syncGroundMaterial = () => {
-    applyCheckerGroundMaterial(terrain.group, groundMaterial);
+    applyCheckerGroundMaterial(terrainManager.group, checkerGroundMaterial);
   };
 
   return {
-    groundMaterial,
-    terrain,
+    groundMaterial: checkerGroundMaterial,
+    terrain: terrainManager,
     runtime: {
-      baseSpeed: 18,
-      lerpAlpha: 0.14,
-      rollYawMultiplier: 1.5,
-      terrainAmplitude: 18,
-      terrainFrequency: 0.0035,
+      baseSpeed: TEMPLATE_WORLD_RUNTIME.baseSpeed,
+      lerpAlpha: TEMPLATE_WORLD_RUNTIME.lerpAlpha,
+      rollYawMultiplier: TEMPLATE_WORLD_RUNTIME.rollYawMultiplier,
+      terrainAmplitude: TEMPLATE_WORLD_RUNTIME.terrainAmplitude,
+      terrainFrequency: TEMPLATE_WORLD_RUNTIME.terrainFrequency,
     },
     syncGroundMaterial,
   };
 }
 
-export function updateWorld(state: TemplateState, delta: number): void {
-  state.player.tick(delta);
-  state.terrain.update(state.player.rig.position);
-  state.syncGroundMaterial();
+export function updateWorld(
+  templateState: TemplateState,
+  deltaSeconds: number,
+): void {
+  templateState.player.tick(deltaSeconds);
+  templateState.terrain.update(templateState.player.rig.position);
+  templateState.syncGroundMaterial();
 }
 
-export function disposeWorld(state: TemplateState, scene: THREE.Scene): void {
-  state.terrain.dispose();
-  scene.remove(state.terrain.group);
-  scene.remove(state.terrain.ringGroup);
-  scene.remove(state.player.rig);
-  state.groundMaterial.dispose();
+export function disposeWorld(
+  templateState: TemplateState,
+  scene: THREE.Scene,
+): void {
+  templateState.terrain.dispose();
+  scene.remove(templateState.terrain.group);
+  scene.remove(templateState.terrain.ringGroup);
+  scene.remove(templateState.player.rig);
+  templateState.groundMaterial.dispose();
 }

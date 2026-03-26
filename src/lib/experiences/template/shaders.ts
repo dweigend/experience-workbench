@@ -1,3 +1,7 @@
+// Responsibility:
+// Own material creation only.
+// Prefer TSL node materials here and keep scene orchestration out of this file.
+
 import * as THREE from "three";
 
 export interface CheckerGroundMaterialConfig {
@@ -15,7 +19,7 @@ const DEFAULTS: Required<CheckerGroundMaterialConfig> = {
   lightColor: 0x7fd067,
 };
 
-function isNodeRenderer(renderer: unknown): boolean {
+function supportsNodeMaterials(renderer: unknown): boolean {
   return (
     typeof renderer === "object" &&
     renderer !== null &&
@@ -23,47 +27,49 @@ function isNodeRenderer(renderer: unknown): boolean {
   );
 }
 
-async function createCheckerGroundMaterialTSL(
-  config?: CheckerGroundMaterialConfig,
+async function createTslCheckerGroundMaterial(
+  materialConfig?: CheckerGroundMaterialConfig,
 ): Promise<THREE.Material> {
   const { checker, float, mix, positionWorld, vec3 } = await import(
     "three/tsl"
   );
   const { MeshStandardNodeMaterial } = await import("three/webgpu");
 
-  const c = { ...DEFAULTS, ...config };
-  const dark = new THREE.Color(c.darkColor);
-  const light = new THREE.Color(c.lightColor);
-  const pattern = checker(positionWorld.xz.mul(float(c.checkerScale)));
-
-  const material = new MeshStandardNodeMaterial();
-  material.colorNode = mix(
-    vec3(dark.r, dark.g, dark.b),
-    vec3(light.r, light.g, light.b),
-    pattern,
+  const resolvedConfig = { ...DEFAULTS, ...materialConfig };
+  const darkCheckerColor = new THREE.Color(resolvedConfig.darkColor);
+  const lightCheckerColor = new THREE.Color(resolvedConfig.lightColor);
+  const checkerPattern = checker(
+    positionWorld.xz.mul(float(resolvedConfig.checkerScale)),
   );
-  material.roughnessNode = float(0.98);
-  material.metalnessNode = float(0.0);
-  material.flatShading = true;
 
-  return material as unknown as THREE.Material;
+  const checkerGroundMaterial = new MeshStandardNodeMaterial();
+  checkerGroundMaterial.colorNode = mix(
+    vec3(darkCheckerColor.r, darkCheckerColor.g, darkCheckerColor.b),
+    vec3(lightCheckerColor.r, lightCheckerColor.g, lightCheckerColor.b),
+    checkerPattern,
+  );
+  checkerGroundMaterial.roughnessNode = float(0.98);
+  checkerGroundMaterial.metalnessNode = float(0.0);
+  checkerGroundMaterial.flatShading = true;
+
+  return checkerGroundMaterial as unknown as THREE.Material;
 }
 
-function createCheckerGroundMaterialFallback(
-  config?: CheckerGroundMaterialConfig,
+function createWebglCheckerGroundMaterial(
+  materialConfig?: CheckerGroundMaterialConfig,
 ): THREE.MeshStandardMaterial {
-  const c = { ...DEFAULTS, ...config };
-  const dark = new THREE.Color(c.darkColor);
-  const light = new THREE.Color(c.lightColor);
-  const material = new THREE.MeshStandardMaterial({
-    color: light,
+  const resolvedConfig = { ...DEFAULTS, ...materialConfig };
+  const darkCheckerColor = new THREE.Color(resolvedConfig.darkColor);
+  const lightCheckerColor = new THREE.Color(resolvedConfig.lightColor);
+  const checkerGroundMaterial = new THREE.MeshStandardMaterial({
+    color: lightCheckerColor,
     flatShading: true,
   });
 
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uCheckerScale = { value: c.checkerScale };
-    shader.uniforms.uCheckerDark = { value: dark };
-    shader.uniforms.uCheckerLight = { value: light };
+  checkerGroundMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uCheckerScale = { value: resolvedConfig.checkerScale };
+    shader.uniforms.uCheckerDark = { value: darkCheckerColor };
+    shader.uniforms.uCheckerLight = { value: lightCheckerColor };
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -100,30 +106,30 @@ function createCheckerGroundMaterialFallback(
       );
   };
 
-  material.customProgramCacheKey = () =>
-    `${c.checkerScale}:${dark.getHexString()}:${light.getHexString()}`;
+  checkerGroundMaterial.customProgramCacheKey = () =>
+    `${resolvedConfig.checkerScale}:${darkCheckerColor.getHexString()}:${lightCheckerColor.getHexString()}`;
 
-  return material;
+  return checkerGroundMaterial;
 }
 
 export async function createCheckerGroundMaterial(
   renderer: unknown,
-  config?: CheckerGroundMaterialConfig,
+  materialConfig?: CheckerGroundMaterialConfig,
 ): Promise<THREE.Material> {
-  if (isNodeRenderer(renderer)) {
-    return createCheckerGroundMaterialTSL(config);
+  if (supportsNodeMaterials(renderer)) {
+    return createTslCheckerGroundMaterial(materialConfig);
   }
 
-  return createCheckerGroundMaterialFallback(config);
+  return createWebglCheckerGroundMaterial(materialConfig);
 }
 
 export function applyCheckerGroundMaterial(
-  group: THREE.Group,
-  material: THREE.Material,
+  terrainGroup: THREE.Group,
+  groundMaterial: THREE.Material,
 ): void {
-  for (const child of group.children) {
-    if (child instanceof THREE.Mesh && child.material !== material) {
-      child.material = material;
+  for (const child of terrainGroup.children) {
+    if (child instanceof THREE.Mesh && child.material !== groundMaterial) {
+      child.material = groundMaterial;
     }
   }
 }

@@ -1,6 +1,12 @@
+// Responsibility:
+// Define the editable parameter contract for the builder and runtime UI.
+// Keep this file declarative: metadata only, no scene mutations or runtime logic.
+
 import type { ParameterDef } from "../types";
 
+// Order matters: the builder presents parameters in the order they appear here.
 export const parameters: ParameterDef[] = [
+  // Player
   {
     id: "baseSpeed",
     label: "Base Speed",
@@ -32,6 +38,8 @@ export const parameters: ParameterDef[] = [
     step: 0.1,
     icon: "RotateCw",
   },
+
+  // World
   {
     id: "terrainAmplitude",
     label: "Terrain Height",
@@ -52,6 +60,8 @@ export const parameters: ParameterDef[] = [
     step: 0.0005,
     icon: "Waves",
   },
+
+  // Environment
   {
     id: "fogFar",
     label: "Fog Far",

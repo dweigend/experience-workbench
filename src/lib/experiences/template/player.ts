@@ -1,44 +1,66 @@
+// Responsibility:
+// Create and update the flight player only.
+// Do not add terrain generation, sky, fog, shaders, or post-processing logic here.
+
 import { FlightPlayer } from "$lib/three/player";
 import { getHeight } from "$lib/three/terrain/heightmap";
 import type { ExperienceState } from "../types";
 import type { TemplateState } from "./state";
 
+const TEMPLATE_PLAYER_CAMERA = {
+  fov: 75,
+  near: 0.1,
+  far: 1200,
+} as const;
+
+const TEMPLATE_PLAYER_SPAWN = {
+  x: 0,
+  y: 28,
+  z: 0,
+} as const;
+
+const TEMPLATE_TERRAIN_NOISE = {
+  octaves: 4,
+  persistence: 0.5,
+} as const;
+
 export function createTemplatePlayer(
-  runtime: TemplateState["runtime"],
+  runtimeConfig: TemplateState["runtime"],
 ): FlightPlayer {
   return new FlightPlayer({
-    fov: 75,
-    near: 0.1,
-    far: 1200,
-    spawnPosition: { x: 0, y: 28, z: 0 },
-    baseSpeed: runtime.baseSpeed,
+    fov: TEMPLATE_PLAYER_CAMERA.fov,
+    near: TEMPLATE_PLAYER_CAMERA.near,
+    far: TEMPLATE_PLAYER_CAMERA.far,
+    spawnPosition: TEMPLATE_PLAYER_SPAWN,
+    baseSpeed: runtimeConfig.baseSpeed,
     terrainSlowdown: 0.72,
-    getTerrainHeight: (x, z) =>
-      getHeight(x, z, {
-        octaves: 4,
-        amplitude: runtime.terrainAmplitude,
-        frequency: runtime.terrainFrequency,
-        persistence: 0.5,
+    getTerrainHeight: (worldX, worldZ) =>
+      getHeight(worldX, worldZ, {
+        octaves: TEMPLATE_TERRAIN_NOISE.octaves,
+        amplitude: runtimeConfig.terrainAmplitude,
+        frequency: runtimeConfig.terrainFrequency,
+        persistence: TEMPLATE_TERRAIN_NOISE.persistence,
       }),
   });
 }
 
-export function createInitialPlayerState(player: FlightPlayer) {
+export function createInitialPlayerState(flightPlayer: FlightPlayer) {
   return {
-    player,
-    camera: player.camera,
+    player: flightPlayer,
+    camera: flightPlayer.camera,
   };
 }
 
 export function updatePlayer(
   orientation: { pitch: number; roll: number },
   speed: { accelerate: boolean; brake: boolean },
-  state: ExperienceState,
+  experienceState: ExperienceState,
   _delta: number,
 ): void {
-  const s = state as TemplateState;
+  const templateState = experienceState as TemplateState;
 
-  s.player.updateOrientation({
+  // Forward orientation exactly once per frame. Keep the input mapping simple.
+  templateState.player.updateOrientation({
     type: "orientation",
     pitch: orientation.pitch,
     roll: orientation.roll,
@@ -46,27 +68,27 @@ export function updatePlayer(
   });
 
   if (speed.accelerate) {
-    s.player.updateSpeed({
+    templateState.player.updateSpeed({
       type: "speed",
       action: "accelerate",
       active: true,
       timestamp: 0,
     });
   } else if (speed.brake) {
-    s.player.updateSpeed({
+    templateState.player.updateSpeed({
       type: "speed",
       action: "brake",
       active: true,
       timestamp: 0,
     });
   } else {
-    s.player.updateSpeed({
+    templateState.player.updateSpeed({
       type: "speed",
       action: "accelerate",
       active: false,
       timestamp: 0,
     });
-    s.player.updateSpeed({
+    templateState.player.updateSpeed({
       type: "speed",
       action: "brake",
       active: false,
