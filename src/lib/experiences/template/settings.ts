@@ -15,21 +15,29 @@ export function applySettings(
   );
 
   switch (id) {
-    case "moveSpeed":
-      s.moveSpeed = value as number;
+    case "baseSpeed":
+      s.runtime.baseSpeed = value as number;
+      s.player.baseSpeed = value as number;
       break;
 
-    case "worldRotationSpeed":
-      s.worldRotationSpeed = value as number;
+    case "lerpAlpha":
+      s.runtime.lerpAlpha = value as number;
+      s.player.lerpAlpha = value as number;
       break;
 
-    case "worldScale":
-      s.worldScale = value as number;
-      s.worldRoot.scale.setScalar(s.worldScale);
+    case "rollYawMultiplier":
+      s.runtime.rollYawMultiplier = value as number;
+      s.player.rollYawMultiplier = value as number;
       break;
 
-    case "skyDrift":
-      s.skyDrift = value as number;
+    case "terrainAmplitude":
+      s.runtime.terrainAmplitude = value as number;
+      s.terrain.rebuildAllChunks();
+      break;
+
+    case "terrainFrequency":
+      s.runtime.terrainFrequency = value as number;
+      s.terrain.rebuildAllChunks();
       break;
 
     case "fogFar":

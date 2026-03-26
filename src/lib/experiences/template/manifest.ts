@@ -4,7 +4,11 @@ import {
   disposeEnvironment,
   updateEnvironment,
 } from "./environment";
-import { createInitialPlayerState, updatePlayer } from "./player";
+import {
+  createInitialPlayerState,
+  createTemplatePlayer,
+  updatePlayer,
+} from "./player";
 import { parameters } from "./parameters";
 import { applySettings } from "./settings";
 import type { TemplateState } from "./state";
@@ -18,25 +22,31 @@ export const manifest: ExperienceManifest = {
   author: "TODO: Dein Name",
   parameters,
   outputs: [],
-  interfaces: { orientation: true, speed: false },
-  camera: { fov: 70, near: 0.1, far: 500 },
+  interfaces: { orientation: true, speed: true },
+  camera: { fov: 75, near: 0.1, far: 1200 },
   scene: {
-    background: "#0f1720",
-    fogNear: 30,
-    fogFar: 180,
-    fogColor: "#0f1720",
-    ambientIntensity: 0.5,
+    background: "#79b8ff",
+    fogNear: 80,
+    fogFar: 260,
+    fogColor: "#79b8ff",
+    ambientIntensity: 0.45,
     sunIntensity: 1.4,
-    sunColor: "#ffffff",
-    sunPosition: { x: 50, y: 80, z: 30 },
+    sunColor: "#fff2c2",
+    sunPosition: { x: 120, y: 180, z: 40 },
   },
-  spawn: { position: { x: 0, y: 2, z: 0 } },
+  spawn: { position: { x: 0, y: 28, z: 0 } },
   setup: async (ctx) => {
     const world = createWorld(ctx);
+    const player = createTemplatePlayer(world.runtime);
+    player.lerpAlpha = world.runtime.lerpAlpha;
+    player.rollYawMultiplier = world.runtime.rollYawMultiplier;
+    player.minClearance = 10;
+    ctx.scene.add(player.rig);
+    world.terrain.update(player.rig.position);
     const environment = createEnvironment(ctx);
 
     return {
-      ...createInitialPlayerState(ctx.camera),
+      ...createInitialPlayerState(player),
       ...world,
       ...environment,
     } satisfies TemplateState;
