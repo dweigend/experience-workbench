@@ -26,52 +26,7 @@ let props: { data: PageData; form: ActionData } = $props();
   <Card.Root>
     <Card.Header>
       <div>
-        <Card.Title>New Experience</Card.Title>
-        <Card.Description>
-          Scaffold a new experience and let OpenCode extend it afterwards.
-        </Card.Description>
-      </div>
-    </Card.Header>
-    <Separator />
-    <Card.Content class="bench-stack">
-      <form method="POST" action="?/createExperience" class="bench-stack">
-        <div class="bench-grid">
-          <Input
-            name="title"
-            placeholder="Title"
-            value={props.form?.title ?? ""}
-          />
-          <Input
-            name="keywords"
-            placeholder="Keywords, comma-separated"
-            value={props.form?.keywords ?? ""}
-          />
-        </div>
-        <div class="bench-row">
-          <Button type="submit">Create experience</Button>
-          {#if props.form?.createdExperienceName}
-            <span class="bench-text">
-              Created {props.form.createdExperienceName}
-            </span>
-          {/if}
-        </div>
-      </form>
-      <p class="bench-text">
-        {props.form?.createExperienceError ??
-          props.form?.createExperienceMessage ??
-          ""}
-      </p>
-    </Card.Content>
-  </Card.Root>
-
-  <Card.Root>
-    <Card.Header>
-      <div>
         <Card.Title>Catalog</Card.Title>
-        <Card.Description>
-          Canonical experience order from the catalog with dense metadata and
-          direct play links.
-        </Card.Description>
       </div>
     </Card.Header>
     <Separator />

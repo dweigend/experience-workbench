@@ -132,9 +132,7 @@ const supportedParameterRows = $derived.by(() => {
 		{#snippet icon()}
 			<BotIcon />
 		{/snippet}
-		{#snippet aside()}
-			<Badge variant="secondary">{selectedModel.vendor}</Badge>
-		{/snippet}
+
 		<div class="bench-stack">
 			<Label for="selected-model">Default model</Label>
 			<Select.Root type="single" bind:value={model.selectedModelId}>
@@ -225,9 +223,7 @@ const supportedParameterRows = $derived.by(() => {
 		{#snippet icon()}
 			<SparklesIcon />
 		{/snippet}
-		{#snippet aside()}
-			<Badge variant="outline">Support varies by provider</Badge>
-		{/snippet}
+
 		<form method="POST" action="?/saveModelSettings" class="bench-stack">
 			<input type="hidden" name="modelId" value={model.selectedModelId} />
 			<input type="hidden" name="requireParameters" value={String(model.requireParameters)} />
