@@ -182,14 +182,10 @@ function createDefaults(): RuntimeConfig {
 
 export let runtimeConfig: RuntimeConfig = createDefaults();
 
-export function applySettings(
-	settings: Record<string, number | boolean | string>,
-): void {
+export function applySettings(settings: Record<string, number | boolean | string>): void {
 	for (const [key, value] of Object.entries(settings)) {
 		if (key in runtimeConfig) {
-			(runtimeConfig as unknown as Record<string, number | boolean | string>)[
-				key
-			] = value;
+			(runtimeConfig as unknown as Record<string, number | boolean | string>)[key] = value;
 		}
 	}
 }

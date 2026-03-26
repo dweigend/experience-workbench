@@ -15,12 +15,7 @@ export class TerrainChunk {
 	gridX: number;
 	gridZ: number;
 
-	constructor(
-		gridX: number,
-		gridZ: number,
-		size: number,
-		config: HeightmapConfig,
-	) {
+	constructor(gridX: number, gridZ: number, size: number, config: HeightmapConfig) {
 		this.gridX = gridX;
 		this.gridZ = gridZ;
 
@@ -31,12 +26,7 @@ export class TerrainChunk {
 	}
 
 	/** Rebuild geometry for a new grid position. */
-	rebuild(
-		gridX: number,
-		gridZ: number,
-		size: number,
-		config: HeightmapConfig,
-	): void {
+	rebuild(gridX: number, gridZ: number, size: number, config: HeightmapConfig): void {
 		this.gridX = gridX;
 		this.gridZ = gridZ;
 		this.mesh.geometry.dispose();

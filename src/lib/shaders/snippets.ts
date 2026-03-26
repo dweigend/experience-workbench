@@ -17,7 +17,10 @@ const snippetModules = import.meta.glob("./common/*.glsl", {
 
 export function registerAllSnippets(): void {
 	for (const [path, source] of Object.entries(snippetModules)) {
-		const name = path.split("/").pop()!.replace(".glsl", "");
+		const fileName = path.split("/").pop();
+		if (!fileName) continue;
+
+		const name = fileName.replace(".glsl", "");
 		registerSnippet(name, source);
 	}
 }

@@ -22,18 +22,19 @@ let {
 } = $props();
 </script>
 
-<Sidebar.Provider class="dark">
+<Sidebar.Provider>
 	<AppSidebar {experiences} />
 
 	<Sidebar.Inset>
 		<header class="bench-bar">
 			<div class="bench-bar__inner">
-				<Sidebar.Trigger />
-				<Separator orientation="vertical" class="bench-bar__separator" />
-				<div class="bench-stack">
-					<p class="bench-text">{eyebrow}</p>
-					<h1>{title}</h1>
-				</div>
+				<Sidebar.Trigger class="-ml-1" />
+				<Separator orientation="vertical" class="mr-2 h-4" />
+				<nav class="bench-breadcrumb">
+					<span>{eyebrow}</span>
+					<span aria-hidden="true">/</span>
+					<span class="bench-breadcrumb__current">{title}</span>
+				</nav>
 			</div>
 		</header>
 

@@ -187,8 +187,7 @@ export function createPostFXPipeline(
 
 	// Depth of Field (Bokeh)
 	if (config?.depthOfField !== false && config?.depthOfField) {
-		const dc =
-			typeof config.depthOfField === "object" ? config.depthOfField : {};
+		const dc = typeof config.depthOfField === "object" ? config.depthOfField : {};
 		bokehEffect = new BokehEffect({
 			focus: dc.focusDistance ?? 0.35,
 			dof: dc.focalLength ?? 0.08,

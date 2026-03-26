@@ -62,10 +62,7 @@ export function applySettings(
 	}
 }
 
-function createCrystalFormationFromState(
-	count: number,
-	s: CristalCaveState,
-): THREE.Group {
+function createCrystalFormationFromState(count: number, s: CristalCaveState): THREE.Group {
 	const group = new THREE.Group();
 	const crystalGeo = new THREE.IcosahedronGeometry(1, 0);
 
@@ -96,11 +93,7 @@ function createCrystalFormationFromState(
 		const scale = 0.5 + Math.random() * 2.5;
 		mesh.scale.set(scale, scale * (1 + Math.random() * 0.5), scale);
 
-		mesh.rotation.set(
-			Math.random() * Math.PI,
-			Math.random() * Math.PI,
-			Math.random() * Math.PI,
-		);
+		mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
 
 		mesh.castShadow = true;
 		mesh.receiveShadow = true;

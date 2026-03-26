@@ -4,245 +4,219 @@ import { listExperienceWorkspaceOptions } from "$lib/experiences/discovery.serve
 import { getLocalOpencodeStatus } from "$lib/opencode/local-instance.server";
 import { syncOpencodeRuntimeSettings } from "$lib/opencode/opencode-runtime-settings.server";
 import {
-  parseMcpSettingsFormData,
-  parseModelSettingsFormData,
-  parsePluginSettingsFormData,
+	parseMcpSettingsFormData,
+	parseModelSettingsFormData,
+	parsePluginSettingsFormData,
 } from "$lib/opencode/opencode-settings-form.server";
 import {
-  readOpencodeSettings,
-  writeOpencodeSettings,
+	readOpencodeSettings,
+	writeOpencodeSettings,
 } from "$lib/opencode/opencode-settings-store.server";
-import {
-  getOpenRouterStatus,
-  saveOpenRouterApiKey,
-} from "$lib/opencode/openrouter-auth.server";
+import { getOpenRouterStatus, saveOpenRouterApiKey } from "$lib/opencode/openrouter-auth.server";
 import { isOpenRouterCredentialError } from "$lib/opencode/openrouter-errors.server";
 import {
-  getOpencodeSettingsDashboardData,
-  isCuratedOpenRouterModelId,
+	getOpencodeSettingsDashboardData,
+	isCuratedOpenRouterModelId,
 } from "$lib/opencode/settings-dashboard.server";
 import { runOpenRouterTestPrompt } from "$lib/opencode/test-openrouter-prompt.server";
 import type { Actions } from "./$types";
 
 async function loadOpencodePageData() {
-  const [experiences, opencodeStatus, openrouterStatus, settings] =
-    await Promise.all([
-      listExperienceWorkspaceOptions(),
-      getLocalOpencodeStatus(),
-      getOpenRouterStatus(),
-      readOpencodeSettings(),
-    ]);
-  const dashboard = await getOpencodeSettingsDashboardData({
-    openrouterStatus,
-    settings,
-  });
+	const [experiences, opencodeStatus, openrouterStatus, settings] = await Promise.all([
+		listExperienceWorkspaceOptions(),
+		getLocalOpencodeStatus(),
+		getOpenRouterStatus(),
+		readOpencodeSettings(),
+	]);
+	const dashboard = await getOpencodeSettingsDashboardData({ settings });
 
-  return {
-    dashboard,
-    experiences: experiences.map((experience) => ({
-      id: experience.id,
-      name: experience.name,
-    })),
-    opencodeStatus,
-    openrouterStatus,
-    selectedModelId: settings.model.modelId,
-  };
+	return {
+		dashboard,
+		experiences: experiences.map((experience) => ({
+			id: experience.id,
+			name: experience.name,
+		})),
+		opencodeStatus,
+		openrouterStatus,
+		selectedModelId: settings.model.modelId,
+	};
 }
 
 async function persistSettingsWithRuntimeSync(
-  settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
+	settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
 ) {
-  const savedSettings = await writeOpencodeSettings(settings);
+	const savedSettings = await writeOpencodeSettings(settings);
 
-  return {
-    savedSettings,
-    syncMessage: await syncRuntimeSettingsMessage(savedSettings),
-  };
+	return {
+		savedSettings,
+		syncMessage: await syncRuntimeSettingsMessage(savedSettings),
+	};
 }
 
 async function syncRuntimeSettingsMessage(
-  settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
+	settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
 ) {
-  try {
-    await syncOpencodeRuntimeSettings(settings);
-    return "Runtime synced.";
-  } catch (error) {
-    return error instanceof Error
-      ? `Saved locally. Runtime sync failed: ${error.message}`
-      : "Saved locally. Runtime sync failed.";
-  }
+	try {
+		await syncOpencodeRuntimeSettings(settings);
+		return "Runtime synced.";
+	} catch (error) {
+		return error instanceof Error
+			? `Saved locally. Runtime sync failed: ${error.message}`
+			: "Saved locally. Runtime sync failed.";
+	}
 }
 
 export async function load() {
-  return loadOpencodePageData();
+	return loadOpencodePageData();
 }
 
 export const actions: Actions = {
-  saveOpenRouterApiKey: async ({ request }) => {
-    const formData = await request.formData();
-    const apiKey = String(formData.get("openrouterApiKey") ?? "").trim();
+	saveOpenRouterApiKey: async ({ request }) => {
+		const formData = await request.formData();
+		const apiKey = String(formData.get("openrouterApiKey") ?? "").trim();
 
-    if (!apiKey) {
-      return fail(400, {
-        credentialError: "Please enter an OpenRouter API key.",
-      });
-    }
+		if (!apiKey) {
+			return fail(400, {
+				credentialError: "Please enter an OpenRouter API key.",
+			});
+		}
 
-    try {
-      const status = await saveOpenRouterApiKey(apiKey);
-      const settings = await readOpencodeSettings();
-      const syncMessage = await syncRuntimeSettingsMessage(settings);
+		try {
+			const status = await saveOpenRouterApiKey(apiKey);
+			const settings = await readOpencodeSettings();
+			const syncMessage = await syncRuntimeSettingsMessage(settings);
 
-      return {
-        activeTab: "overview",
-        credentialMessage:
-          status.limitRemaining != null
-            ? `OpenRouter connected. Remaining credits: ${status.limitRemaining}. ${syncMessage}`
-            : `OpenRouter connected. ${syncMessage}`,
-      };
-    } catch (error) {
-      return fail(400, {
-        activeTab: "overview",
-        credentialError: isOpenRouterCredentialError(error)
-          ? error.message
-          : error instanceof Error
-            ? error.message
-            : "The OpenRouter API key could not be stored.",
-      });
-    }
-  },
-  saveModelSettings: async ({ request }) => {
-    const formData = await request.formData();
-    const currentSettings = await readOpencodeSettings();
+			return {
+				activeTab: "overview",
+				credentialMessage:
+					status.limitRemaining != null
+						? `OpenRouter connected. Remaining credits: ${status.limitRemaining}. ${syncMessage}`
+						: `OpenRouter connected. ${syncMessage}`,
+			};
+		} catch (error) {
+			return fail(400, {
+				activeTab: "overview",
+				credentialError: isOpenRouterCredentialError(error)
+					? error.message
+					: error instanceof Error
+						? error.message
+						: "The OpenRouter API key could not be stored.",
+			});
+		}
+	},
+	saveModelSettings: async ({ request }) => {
+		const formData = await request.formData();
+		const currentSettings = await readOpencodeSettings();
 
-    try {
-      const modelSettings = parseModelSettingsFormData(
-        formData,
-        currentSettings.model,
-      );
-      const { savedSettings, syncMessage } =
-        await persistSettingsWithRuntimeSync({
-          ...currentSettings,
-          model: modelSettings,
-        });
+		try {
+			const modelSettings = parseModelSettingsFormData(formData, currentSettings.model);
+			const { savedSettings, syncMessage } = await persistSettingsWithRuntimeSync({
+				...currentSettings,
+				model: modelSettings,
+			});
 
-      return {
-        activeTab: "models",
-        modelDraft: savedSettings.model,
-        modelMessage: `Model settings saved. ${syncMessage}`,
-        selectedModelId: savedSettings.model.modelId,
-      };
-    } catch (error) {
-      const fallbackModelId = String(formData.get("modelId") ?? "").trim();
+			return {
+				activeTab: "models",
+				modelDraft: savedSettings.model,
+				modelMessage: `Model settings saved. ${syncMessage}`,
+				selectedModelId: savedSettings.model.modelId,
+			};
+		} catch (error) {
+			const fallbackModelId = String(formData.get("modelId") ?? "").trim();
 
-      return fail(400, {
-        activeTab: "models",
-        modelDraft: {
-          ...currentSettings.model,
-          modelId: fallbackModelId || currentSettings.model.modelId,
-        },
-        modelError:
-          error instanceof Error
-            ? error.message
-            : "Model settings are invalid.",
-        selectedModelId: fallbackModelId || currentSettings.model.modelId,
-      });
-    }
-  },
-  saveMcpSettings: async ({ request }) => {
-    const formData = await request.formData();
-    const currentSettings = await readOpencodeSettings();
+			return fail(400, {
+				activeTab: "models",
+				modelDraft: {
+					...currentSettings.model,
+					modelId: fallbackModelId || currentSettings.model.modelId,
+				},
+				modelError: error instanceof Error ? error.message : "Model settings are invalid.",
+				selectedModelId: fallbackModelId || currentSettings.model.modelId,
+			});
+		}
+	},
+	saveMcpSettings: async ({ request }) => {
+		const formData = await request.formData();
+		const currentSettings = await readOpencodeSettings();
 
-    try {
-      const mcpSettings = parseMcpSettingsFormData(
-        formData,
-        currentSettings.mcp,
-      );
-      const { savedSettings, syncMessage } =
-        await persistSettingsWithRuntimeSync({
-          ...currentSettings,
-          mcp: mcpSettings,
-        });
+		try {
+			const mcpSettings = parseMcpSettingsFormData(formData, currentSettings.mcp);
+			const { savedSettings, syncMessage } = await persistSettingsWithRuntimeSync({
+				...currentSettings,
+				mcp: mcpSettings,
+			});
 
-      return {
-        activeTab: "integrations",
-        mcpDraft: savedSettings.mcp,
-        mcpMessage: `MCP settings saved. ${syncMessage}`,
-      };
-    } catch (error) {
-      return fail(400, {
-        activeTab: "integrations",
-        mcpError:
-          error instanceof Error ? error.message : "MCP settings are invalid.",
-      });
-    }
-  },
-  savePluginSettings: async ({ request }) => {
-    const formData = await request.formData();
-    const currentSettings = await readOpencodeSettings();
+			return {
+				activeTab: "integrations",
+				mcpDraft: savedSettings.mcp,
+				mcpMessage: `MCP settings saved. ${syncMessage}`,
+			};
+		} catch (error) {
+			return fail(400, {
+				activeTab: "integrations",
+				mcpError: error instanceof Error ? error.message : "MCP settings are invalid.",
+			});
+		}
+	},
+	savePluginSettings: async ({ request }) => {
+		const formData = await request.formData();
+		const currentSettings = await readOpencodeSettings();
 
-    try {
-      const plugins = parsePluginSettingsFormData(
-        formData,
-        currentSettings.plugins,
-      );
-      const savedSettings = await writeOpencodeSettings({
-        ...currentSettings,
-        plugins,
-      });
+		try {
+			const plugins = parsePluginSettingsFormData(formData, currentSettings.plugins);
+			const savedSettings = await writeOpencodeSettings({
+				...currentSettings,
+				plugins,
+			});
 
-      return {
-        activeTab: "integrations",
-        pluginDraft: savedSettings.plugins,
-        pluginMessage: "Plugin settings saved locally.",
-      };
-    } catch (error) {
-      return fail(400, {
-        activeTab: "integrations",
-        pluginError:
-          error instanceof Error
-            ? error.message
-            : "Plugin settings are invalid.",
-      });
-    }
-  },
-  testOpenRouter: async ({ request }) => {
-    const formData = await request.formData();
-    const testPrompt = String(formData.get("testPrompt") ?? "").trim();
-    const settings = await readOpencodeSettings();
-    const submittedModelId = String(formData.get("modelId") ?? "").trim();
-    const modelId = isCuratedOpenRouterModelId(submittedModelId)
-      ? submittedModelId
-      : settings.model.modelId;
+			return {
+				activeTab: "integrations",
+				pluginDraft: savedSettings.plugins,
+				pluginMessage: "Plugin settings saved locally.",
+			};
+		} catch (error) {
+			return fail(400, {
+				activeTab: "integrations",
+				pluginError: error instanceof Error ? error.message : "Plugin settings are invalid.",
+			});
+		}
+	},
+	testOpenRouter: async ({ request }) => {
+		const formData = await request.formData();
+		const testPrompt = String(formData.get("testPrompt") ?? "").trim();
+		const settings = await readOpencodeSettings();
+		const submittedModelId = String(formData.get("modelId") ?? "").trim();
+		const modelId = isCuratedOpenRouterModelId(submittedModelId)
+			? submittedModelId
+			: settings.model.modelId;
 
-    if (!testPrompt) {
-      return fail(400, {
-        activeTab: "overview",
-        selectedModelId: modelId,
-        testPrompt,
-        testResponseError: "Please enter a test prompt.",
-      });
-    }
+		if (!testPrompt) {
+			return fail(400, {
+				activeTab: "overview",
+				selectedModelId: modelId,
+				testPrompt,
+				testResponseError: "Please enter a test prompt.",
+			});
+		}
 
-    try {
-      const result = await runOpenRouterTestPrompt(testPrompt, modelId);
+		try {
+			const result = await runOpenRouterTestPrompt(testPrompt, modelId);
 
-      return {
-        activeTab: "overview",
-        selectedModelId: modelId,
-        testPrompt,
-        testResponseCost: result.cost,
-        testResponse: result.answer,
-        testResponseModel: result.modelID,
-      };
-    } catch (error) {
-      return fail(isOpenRouterCredentialError(error) ? 400 : 500, {
-        activeTab: "overview",
-        selectedModelId: modelId,
-        testPrompt,
-        testResponseError:
-          error instanceof Error ? error.message : "OpenRouter test failed.",
-      });
-    }
-  },
+			return {
+				activeTab: "overview",
+				selectedModelId: modelId,
+				testPrompt,
+				testResponseCost: result.cost,
+				testResponse: result.answer,
+				testResponseModel: result.modelID,
+			};
+		} catch (error) {
+			return fail(isOpenRouterCredentialError(error) ? 400 : 500, {
+				activeTab: "overview",
+				selectedModelId: modelId,
+				testPrompt,
+				testResponseError: error instanceof Error ? error.message : "OpenRouter test failed.",
+			});
+		}
+	},
 };

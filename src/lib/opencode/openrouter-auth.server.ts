@@ -33,7 +33,7 @@ function mapValidationToStatus(
 }
 
 export async function getOpenRouterStatus(): Promise<OpenRouterStatus> {
-	let storedCredential;
+	let storedCredential: Awaited<ReturnType<typeof readOpenRouterCredentialSecret>>;
 
 	try {
 		storedCredential = await readOpenRouterCredentialSecret();

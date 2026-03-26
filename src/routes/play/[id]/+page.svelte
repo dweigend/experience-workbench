@@ -1,119 +1,119 @@
 <script lang="ts">
-	import { onMount } from "svelte";
-	import * as THREE from "three";
-	import { CONTROLS } from "$lib/config/flight";
-	import { loadExperience, unloadExperience, setActiveExperienceId } from "$lib/experiences/loader";
-	import type { ActiveExperience } from "$lib/experiences/loader";
-	import type { FlightPlayer } from "$lib/three/player";
+import { onMount } from "svelte";
+import * as THREE from "three";
+import { CONTROLS } from "$lib/config/flight";
+import type { ActiveExperience } from "$lib/experiences/loader";
+import { loadExperience, setActiveExperienceId, unloadExperience } from "$lib/experiences/loader";
+import type { FlightPlayer } from "$lib/three/player";
 
-	interface ExperienceStateWithPlayer {
-		player?: FlightPlayer;
-		camera?: THREE.PerspectiveCamera;
+interface ExperienceStateWithPlayer {
+	player?: FlightPlayer;
+	camera?: THREE.PerspectiveCamera;
+}
+
+const S = CONTROLS.STEP_DEGREES;
+
+let { data } = $props();
+
+let canvas: HTMLCanvasElement;
+let loadError = $state<string | null>(null);
+let loaded = $state(false);
+
+function readInput(keys: Record<string, boolean>) {
+	return {
+		pitch: (keys.KeyW || keys.ArrowUp ? -S : 0) + (keys.KeyS || keys.ArrowDown ? S : 0),
+		roll: (keys.KeyA || keys.ArrowLeft ? S : 0) + (keys.KeyD || keys.ArrowRight ? -S : 0),
+		accelerate: !!keys.Space,
+		brake: !!keys.ShiftLeft || !!keys.ShiftRight,
+	};
+}
+
+onMount(() => {
+	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+	renderer.setSize(window.innerWidth, window.innerHeight);
+	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+	renderer.shadowMap.enabled = true;
+
+	const scene = new THREE.Scene();
+	const fallbackCamera = new THREE.PerspectiveCamera(
+		75,
+		window.innerWidth / window.innerHeight,
+		0.1,
+		1000,
+	);
+
+	let active: ActiveExperience | null = null;
+	let animationId = 0;
+	const clock = new THREE.Clock();
+	const keys: Record<string, boolean> = {};
+
+	function onKeyDown(e: KeyboardEvent) {
+		keys[e.code] = true;
+	}
+	function onKeyUp(e: KeyboardEvent) {
+		keys[e.code] = false;
+	}
+	window.addEventListener("keydown", onKeyDown);
+	window.addEventListener("keyup", onKeyUp);
+
+	function onResize() {
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		fallbackCamera.aspect = w / h;
+		fallbackCamera.updateProjectionMatrix();
+		renderer.setSize(w, h);
+	}
+	window.addEventListener("resize", onResize);
+
+	function animate() {
+		animationId = requestAnimationFrame(animate);
+		if (!active) return;
+
+		const delta = Math.min(clock.getDelta(), 0.1);
+		const input = readInput(keys);
+		const { pitch, roll, accelerate, brake } = input;
+
+		active.manifest.updatePlayer({ pitch, roll }, { accelerate, brake }, active.state, delta);
+
+		const s = active.state as ExperienceStateWithPlayer;
+		const result = active.manifest.tick(active.state, {
+			delta,
+			elapsed: clock.getElapsedTime(),
+			camera: fallbackCamera,
+			playerPosition: s.player?.rig.position ?? new THREE.Vector3(),
+			playerRotation: s.player?.rig.rotation ?? new THREE.Euler(),
+		});
+		active.state = result.state;
+
+		const rs = result.state as ExperienceStateWithPlayer;
+		const renderCamera = rs.camera ?? fallbackCamera;
+		renderCamera.aspect = window.innerWidth / window.innerHeight;
+		renderCamera.updateProjectionMatrix();
+
+		renderer.render(scene, renderCamera);
 	}
 
-	const S = CONTROLS.STEP_DEGREES;
+	loadExperience(data.experienceId, { scene, camera: fallbackCamera, renderer })
+		.then((exp) => {
+			active = exp;
+			loaded = true;
+			setActiveExperienceId(data.experienceId);
+			clock.start();
+			animate();
+		})
+		.catch((err) => {
+			loadError = err instanceof Error ? err.message : String(err);
+		});
 
-	let { data } = $props();
-
-	let canvas: HTMLCanvasElement;
-	let loadError = $state<string | null>(null);
-	let loaded = $state(false);
-
-	function readInput(keys: Record<string, boolean>) {
-		return {
-			pitch: (keys.KeyW || keys.ArrowUp ? -S : 0) + (keys.KeyS || keys.ArrowDown ? S : 0),
-			roll: (keys.KeyA || keys.ArrowLeft ? S : 0) + (keys.KeyD || keys.ArrowRight ? -S : 0),
-			accelerate: !!keys.Space,
-			brake: !!keys.ShiftLeft || !!keys.ShiftRight,
-		};
-	}
-
-	onMount(() => {
-		const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-		renderer.setSize(window.innerWidth, window.innerHeight);
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-		renderer.shadowMap.enabled = true;
-
-		const scene = new THREE.Scene();
-		const fallbackCamera = new THREE.PerspectiveCamera(
-			75,
-			window.innerWidth / window.innerHeight,
-			0.1,
-			1000,
-		);
-
-		let active: ActiveExperience | null = null;
-		let animationId = 0;
-		const clock = new THREE.Clock();
-		const keys: Record<string, boolean> = {};
-
-		function onKeyDown(e: KeyboardEvent) {
-			keys[e.code] = true;
-		}
-		function onKeyUp(e: KeyboardEvent) {
-			keys[e.code] = false;
-		}
-		window.addEventListener("keydown", onKeyDown);
-		window.addEventListener("keyup", onKeyUp);
-
-		function onResize() {
-			const w = window.innerWidth;
-			const h = window.innerHeight;
-			fallbackCamera.aspect = w / h;
-			fallbackCamera.updateProjectionMatrix();
-			renderer.setSize(w, h);
-		}
-		window.addEventListener("resize", onResize);
-
-		function animate() {
-			animationId = requestAnimationFrame(animate);
-			if (!active) return;
-
-			const delta = Math.min(clock.getDelta(), 0.1);
-			const input = readInput(keys);
-			const { pitch, roll, accelerate, brake } = input;
-
-			active.manifest.updatePlayer({ pitch, roll }, { accelerate, brake }, active.state, delta);
-
-			const s = active.state as ExperienceStateWithPlayer;
-			const result = active.manifest.tick(active.state, {
-				delta,
-				elapsed: clock.getElapsedTime(),
-				camera: fallbackCamera,
-				playerPosition: s.player?.rig.position ?? new THREE.Vector3(),
-				playerRotation: s.player?.rig.rotation ?? new THREE.Euler(),
-			});
-			active.state = result.state;
-
-			const rs = result.state as ExperienceStateWithPlayer;
-			const renderCamera = rs.camera ?? fallbackCamera;
-			renderCamera.aspect = window.innerWidth / window.innerHeight;
-			renderCamera.updateProjectionMatrix();
-
-			renderer.render(scene, renderCamera);
-		}
-
-		loadExperience(data.experienceId, { scene, camera: fallbackCamera, renderer })
-			.then((exp) => {
-				active = exp;
-				loaded = true;
-				setActiveExperienceId(data.experienceId);
-				clock.start();
-				animate();
-			})
-			.catch((err) => {
-				loadError = err instanceof Error ? err.message : String(err);
-			});
-
-		return () => {
-			cancelAnimationFrame(animationId);
-			window.removeEventListener("keydown", onKeyDown);
-			window.removeEventListener("keyup", onKeyUp);
-			window.removeEventListener("resize", onResize);
-			unloadExperience(scene);
-			renderer.dispose();
-		};
-	});
+	return () => {
+		cancelAnimationFrame(animationId);
+		window.removeEventListener("keydown", onKeyDown);
+		window.removeEventListener("keyup", onKeyUp);
+		window.removeEventListener("resize", onResize);
+		unloadExperience(scene);
+		renderer.dispose();
+	};
+});
 </script>
 
 <svelte:head>

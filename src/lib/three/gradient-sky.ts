@@ -103,9 +103,7 @@ export function updateGradientSky(mesh: THREE.Mesh, elapsed: number): void {
  * TSL `time` auto-updates, no manual updateGradientSky() needed.
  * Dynamic imports keep TSL deps lazy for WebGLRenderer consumers.
  */
-export async function createGradientSkyTSL(
-	config?: GradientSkyConfig,
-): Promise<THREE.Mesh> {
+export async function createGradientSkyTSL(config?: GradientSkyConfig): Promise<THREE.Mesh> {
 	const { vec3, positionWorld } = await import("three/tsl");
 	const { MeshBasicNodeMaterial } = await import("three/webgpu");
 	const { nStopGradient } = await import("$lib/tsl");

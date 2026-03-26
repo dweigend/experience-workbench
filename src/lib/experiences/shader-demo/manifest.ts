@@ -167,8 +167,7 @@ export const manifest: ExperienceManifest = {
 	// Identity
 	id: "shader-demo",
 	name: "Shader Landscape",
-	description:
-		"Psychedelic flythrough landscape — terrain, water, sky, particles, all GPU-shaded",
+	description: "Psychedelic flythrough landscape — terrain, water, sky, particles, all GPU-shaded",
 	version: "3.0.0",
 	author: "ICAROS Lab",
 	thumbnail: "/experiences/shader-demo/preview.webp",

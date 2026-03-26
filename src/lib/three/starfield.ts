@@ -112,23 +112,10 @@ export function updateStarfield(stars: THREE.Points, elapsed: number): void {
  * TSL version — PointsNodeMaterial with sizeNode (twinkle) + colorNode (soft circle).
  * TSL `time` auto-updates, no manual updateStarfield() needed.
  */
-export async function createStarfieldTSL(
-	config?: StarfieldConfig,
-): Promise<THREE.Points> {
-	const {
-		attribute,
-		buffer,
-		float,
-		instanceIndex,
-		sin,
-		time,
-		uniform,
-		vec3,
-		vec4,
-		smoothstep,
-		length,
-		pointUV,
-	} = await import("three/tsl");
+export async function createStarfieldTSL(config?: StarfieldConfig): Promise<THREE.Points> {
+	const { attribute, float, sin, time, uniform, vec4, smoothstep, length, pointUV } = await import(
+		"three/tsl"
+	);
 	const { PointsNodeMaterial } = await import("three/webgpu");
 
 	const c = { ...DEFAULTS, ...config };

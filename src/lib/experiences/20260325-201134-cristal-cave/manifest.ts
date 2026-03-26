@@ -81,8 +81,7 @@ const parameters: ParameterDef[] = [
 export const manifest: ExperienceManifest = {
 	id: "20260325-201134-cristal-cave",
 	name: "Cristal Cave",
-	description:
-		"Crystal Cave with shiny reflecting crystal glass walls and fractal geometries",
+	description: "Crystal Cave with shiny reflecting crystal glass walls and fractal geometries",
 	version: "0.1.0",
 	author: "OpenCode",
 	parameters,

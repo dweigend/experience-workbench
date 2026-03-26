@@ -1,0 +1,137 @@
+# Design System Reference
+
+Source of truth: `src/app.css`. This document explains the design decisions.
+
+## Theme architecture
+
+Dark mode is set on `<html class="dark">` in `src/app.html`. This ensures all
+portaled content (select dropdowns, tooltips, sheets) inherits dark-mode tokens.
+Never scope `.dark` to individual component wrappers.
+
+The `@custom-variant dark` directive targets `&:is(.dark *)`. Token overrides
+live in the `.dark {}` block in `app.css`.
+
+## Color tokens (max 10 per theme)
+
+| Token       | Light                    | Dark                     | Purpose                        |
+|-------------|--------------------------|--------------------------|--------------------------------|
+| `--bg`      | oklch(0.98 0.002 260)    | oklch(0.14 0.01 255)     | Page / content background      |
+| `--fg`      | oklch(0.21 0.01 260)     | oklch(0.95 0.003 255)    | Primary text                   |
+| `--surface`  | oklch(1 0 0)             | oklch(0.2 0.01 255)      | Cards, sidebar, popover        |
+| `--muted`   | oklch(0.95 0.004 255)    | oklch(0.27 0.01 255)     | Subtle backgrounds             |
+| `--muted-fg`| oklch(0.55 0.015 255)    | oklch(0.72 0.015 255)    | Secondary text                 |
+| `--line`    | oklch(0.89 0.005 255)    | oklch(1 0 0 / 0.1)       | Borders, separators            |
+| `--brand`   | oklch(0.28 0.015 255)    | oklch(0.92 0.004 255)    | Primary actions                |
+| `--danger`  | oklch(0.62 0.2 27)       | oklch(0.7 0.17 24)       | Errors, destructive            |
+| `--success` | oklch(0.52 0.14 155)     | oklch(0.65 0.17 155)     | Success states                 |
+| `--focus`   | oklch(0.68 0.015 245)    | oklch(0.58 0.015 245)    | Focus rings                    |
+
+### Contrast rule
+
+The dark-mode lightness gap between `--bg` (0.14) and `--surface` (0.2) must be
+at least 0.06. The sidebar inset layout depends on this difference to render
+visible rounded corners and the frame effect.
+
+### shadcn token mapping
+
+The `@theme inline` block maps custom tokens to shadcn's token system:
+
+- `--color-background` -> `--bg`
+- `--color-sidebar` -> `--surface`
+- `--color-primary` -> `--brand`
+- `--color-destructive` -> `--danger`
+
+Do not add parallel color scales. Extend the existing 10 tokens only if a
+genuinely new semantic color is needed, and remove one in exchange.
+
+## Typography
+
+- Sans: Inter Variable (`@fontsource-variable/inter`)
+- Mono: system monospace stack
+- No additional fonts.
+
+## Layout classes
+
+| Class           | Purpose                                      |
+|-----------------|----------------------------------------------|
+| `bench-page`    | Centered content container, max 78rem        |
+| `bench-stack`   | Vertical grid, gap 0.75rem                   |
+| `bench-grid`    | Auto-fit responsive grid, min 18rem columns  |
+| `bench-row`     | Horizontal flex, centered, wrapping          |
+| `bench-hero`    | Hero section: flex, space-between            |
+
+Do not create page-specific layout aliases. Use these five primitives.
+
+## Text classes
+
+| Class            | Purpose                         |
+|------------------|---------------------------------|
+| `bench-title`    | Page heading, clamp 1.9-2.5rem  |
+| `bench-text`     | Body text, 0.9rem, muted-fg     |
+| `bench-label`    | Inline label, bold, fg           |
+| `bench-mono`     | Monospace text                   |
+| `bench-response` | Code block output                |
+
+Modifiers: `bench-text--success` (brand color), `bench-text--error` (danger).
+
+## Shell classes (workspace bar and brand)
+
+| Class                    | Purpose                                   |
+|--------------------------|-------------------------------------------|
+| `bench-bar`              | Inset header, flex h-16, border-bottom    |
+| `bench-bar__inner`       | Inner flex container with padding         |
+| `bench-breadcrumb`       | Breadcrumb nav in the bar                 |
+| `bench-breadcrumb__current` | Current breadcrumb item (bold, fg)     |
+| `bench-brand`            | Sidebar brand button overrides            |
+| `bench-brand__mark`      | Icon container (2rem square)              |
+| `bench-brand__copy`      | Title + subtitle grid                     |
+
+## Sidebar layout
+
+Reference: shadcn-svelte sidebar-07 block.
+
+```
+Sidebar.Provider
+  Sidebar.Root variant="inset" collapsible="icon"
+    Sidebar.Header (brand)
+    Sidebar.Content (nav groups)
+    Sidebar.Rail
+  Sidebar.Inset
+    header.bench-bar (trigger + breadcrumb)
+    div.bench-page (page content)
+```
+
+The `variant="inset"` gives the content area rounded corners (`rounded-xl`),
+margin (`m-2 ml-0`), and shadow. The provider wrapper gets `bg-sidebar` via the
+`:has([data-variant=inset])` selector, creating the frame effect.
+
+## Badge variants
+
+| Variant       | Visual                              | Use for              |
+|---------------|-------------------------------------|----------------------|
+| `default`     | Primary bg, primary foreground      | Default state        |
+| `secondary`   | Muted bg                            | Neutral info         |
+| `outline`     | Border only                         | Metadata, tags       |
+| `success`     | Green bg (`--success`), white text  | Connected, ready     |
+| `danger`      | Red bg (`--danger`), white text     | Error, offline       |
+| `warning`     | Amber bg (subtle), amber text       | Missing, degraded    |
+| `destructive` | Subtle red bg, red text             | Destructive actions  |
+
+## Component conventions
+
+- Install shadcn components via `bunx shadcn-svelte@latest add <name>`.
+- For custom elements, use Bits UI primitives. Import as runtime values
+  (`import { X }` not `import type { X }`) when rendered in templates.
+- Biome `organizeImports` is disabled for `.svelte` files to prevent
+  Biome from converting runtime imports to `import type`.
+- After reinstalling shadcn components with `--overwrite`, re-check any
+  manual patches (e.g. sidebar-trigger `text-foreground` class).
+
+## Anti-patterns
+
+- Do not scope `.dark` to component wrappers (breaks portals).
+- Do not create page-specific CSS classes or color variants.
+- Do not add Tailwind utilities directly in route/page markup.
+- Do not duplicate layout classes with different names.
+- Do not create near-duplicate colors; reuse exact token values.
+- Do not use `import type` for Bits UI primitives rendered in Svelte templates.

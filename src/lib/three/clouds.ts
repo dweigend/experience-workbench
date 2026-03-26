@@ -65,22 +65,17 @@ export function createClouds(config?: CloudConfig): THREE.Group {
 	for (let i = 0; i < c.count; i++) {
 		const cx = (seededRandom(i * 7) - 0.5) * c.spread * 2;
 		const cz = (seededRandom(i * 7 + 1) - 0.5) * c.spread * 2;
-		const cy =
-			c.heightMin + seededRandom(i * 7 + 2) * (c.heightMax - c.heightMin);
+		const cy = c.heightMin + seededRandom(i * 7 + 2) * (c.heightMax - c.heightMin);
 
 		const blobCount =
-			c.blobCount[0] +
-			Math.floor(
-				seededRandom(i * 7 + 3) * (c.blobCount[1] - c.blobCount[0] + 1),
-			);
+			c.blobCount[0] + Math.floor(seededRandom(i * 7 + 3) * (c.blobCount[1] - c.blobCount[0] + 1));
 
 		const cloudGroup = new THREE.Group();
 		cloudGroup.position.set(cx, cy, cz);
 
 		for (let b = 0; b < blobCount; b++) {
 			const radius =
-				c.blobRadius[0] +
-				seededRandom(i * 100 + b) * (c.blobRadius[1] - c.blobRadius[0]);
+				c.blobRadius[0] + seededRandom(i * 100 + b) * (c.blobRadius[1] - c.blobRadius[0]);
 			const geo = new THREE.DodecahedronGeometry(radius, 1);
 			const blob = new THREE.Mesh(geo, mat);
 
@@ -127,8 +122,7 @@ export function updateClouds(
 			x: number;
 			z: number;
 		}) ?? DEFAULTS.driftDirection;
-	const speed =
-		driftSpeed ?? (clouds.userData.driftSpeed as number) ?? DEFAULTS.driftSpeed;
+	const speed = driftSpeed ?? (clouds.userData.driftSpeed as number) ?? DEFAULTS.driftSpeed;
 
 	const dirLen = Math.hypot(direction.x, direction.z);
 	const dx = (direction.x / dirLen) * speed * delta;
@@ -139,10 +133,8 @@ export function updateClouds(
 		cloud.position.z += dz;
 
 		if (cloud.position.x - playerPos.x > spread) cloud.position.x -= spread * 2;
-		if (cloud.position.x - playerPos.x < -spread)
-			cloud.position.x += spread * 2;
+		if (cloud.position.x - playerPos.x < -spread) cloud.position.x += spread * 2;
 		if (cloud.position.z - playerPos.z > spread) cloud.position.z -= spread * 2;
-		if (cloud.position.z - playerPos.z < -spread)
-			cloud.position.z += spread * 2;
+		if (cloud.position.z - playerPos.z < -spread) cloud.position.z += spread * 2;
 	}
 }

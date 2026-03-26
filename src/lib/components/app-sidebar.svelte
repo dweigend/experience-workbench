@@ -21,7 +21,7 @@ let {
 const navigationItems = $derived(getWorkspaceNavigation(page.url.pathname));
 </script>
 
-<Sidebar.Root collapsible="icon">
+<Sidebar.Root variant="inset" collapsible="icon">
 	<Sidebar.Header>
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
@@ -29,7 +29,7 @@ const navigationItems = $derived(getWorkspaceNavigation(page.url.pathname));
 					<div class="bench-brand__mark">
 						<SparklesIcon />
 					</div>
-					<div class="bench-stack bench-brand__copy">
+					<div class="bench-brand__copy">
 						<span>Experience Bench</span>
 						<span>Creative coding workspace</span>
 					</div>

@@ -104,10 +104,8 @@ function initBumps(): ShaderDemoState["bumps"] {
 		centers[i * 2] = Math.cos(angle) * dist;
 		centers[i * 2 + 1] = Math.sin(angle) * dist;
 		phases[i] = Math.random() * 0.3;
-		radii[i] =
-			BUMP_MIN_RADIUS + Math.random() * (BUMP_MAX_RADIUS - BUMP_MIN_RADIUS);
-		speeds[i] =
-			BUMP_MIN_SPEED + Math.random() * (BUMP_MAX_SPEED - BUMP_MIN_SPEED);
+		radii[i] = BUMP_MIN_RADIUS + Math.random() * (BUMP_MAX_RADIUS - BUMP_MIN_RADIUS);
+		speeds[i] = BUMP_MIN_SPEED + Math.random() * (BUMP_MAX_SPEED - BUMP_MIN_SPEED);
 	}
 	return { centers, phases, radii, speeds };
 }
@@ -166,8 +164,7 @@ function activateBubbleAtBump(
 	// Start small, grow to target — emergence effect
 	bubbles.scales[idx] = 0.3;
 	bubbles.targetScales[idx] =
-		BUBBLE_MIN_SCALE +
-		Math.random() * (BUBBLE_MAX_SCALE - BUBBLE_MIN_SCALE) * 1.3;
+		BUBBLE_MIN_SCALE + Math.random() * (BUBBLE_MAX_SCALE - BUBBLE_MIN_SCALE) * 1.3;
 }
 
 // ── Helper: Reset bump to new random position ────────────────────────────
@@ -183,10 +180,8 @@ function resetBump(
 	bumps.centers[i * 2] = playerX + Math.cos(angle) * dist;
 	bumps.centers[i * 2 + 1] = playerZ + Math.sin(angle) * dist;
 	bumps.phases[i] = 0;
-	bumps.radii[i] =
-		BUMP_MIN_RADIUS + Math.random() * (BUMP_MAX_RADIUS - BUMP_MIN_RADIUS);
-	bumps.speeds[i] =
-		BUMP_MIN_SPEED + Math.random() * (BUMP_MAX_SPEED - BUMP_MIN_SPEED);
+	bumps.radii[i] = BUMP_MIN_RADIUS + Math.random() * (BUMP_MAX_RADIUS - BUMP_MIN_RADIUS);
+	bumps.speeds[i] = BUMP_MIN_SPEED + Math.random() * (BUMP_MAX_SPEED - BUMP_MIN_SPEED);
 }
 
 // ── Helper: Create particle field ────────────────────────────────────────
@@ -245,11 +240,7 @@ export async function setup(ctx: SetupContext): Promise<ShaderDemoState> {
 	// ── Lava Lamp Bubbles — smooth icosahedron (detail=3 → 320 faces) ──
 	const bubbleGeo = new THREE.IcosahedronGeometry(1, 3);
 	const bubbleMat = createBubbleMaterial();
-	const bubbleMesh = new THREE.InstancedMesh(
-		bubbleGeo,
-		bubbleMat,
-		BUBBLE_COUNT,
-	);
+	const bubbleMesh = new THREE.InstancedMesh(bubbleGeo, bubbleMat, BUBBLE_COUNT);
 	bubbleMesh.frustumCulled = false;
 	ctx.scene.add(bubbleMesh);
 
@@ -321,8 +312,7 @@ export function tick(
 	s.sky.position.z = pz;
 
 	// ── Bump lifecycle: grow → pinch-off → spawn blob → reset ──
-	const bumpUniform = s.terrain.material.uniforms.uBumpData
-		.value as THREE.Vector4[];
+	const bumpUniform = s.terrain.material.uniforms.uBumpData.value as THREE.Vector4[];
 	const { bumps } = s;
 	const terrainH = s.terrain.material.uniforms.uTerrainHeight.value as number;
 

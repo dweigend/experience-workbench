@@ -53,21 +53,14 @@ export function registerSnippet(name: string, glsl: string): void {
  */
 export function resolveIncludes(glsl: string): string {
 	// Auto-dependency: noise requires math
-	if (
-		glsl.includes("#pragma") &&
-		glsl.includes("<noise>") &&
-		!glsl.includes("<math>")
-	) {
+	if (glsl.includes("#pragma") && glsl.includes("<noise>") && !glsl.includes("<math>")) {
 		glsl = `#pragma include <math>\n${glsl}`;
 	}
-	return glsl.replace(
-		/#pragma\s+include\s+<(\w+)>/g,
-		(_match, name: string) => {
-			const snippet = snippetCache.get(name);
-			if (!snippet) throw new Error(`Unknown snippet: "${name}"`);
-			return snippet;
-		},
-	);
+	return glsl.replace(/#pragma\s+include\s+<(\w+)>/g, (_match, name: string) => {
+		const snippet = snippetCache.get(name);
+		if (!snippet) throw new Error(`Unknown snippet: "${name}"`);
+		return snippet;
+	});
 }
 
 // ── Material Factory ──
@@ -97,9 +90,7 @@ interface ShaderMaterialConfig {
  * @param config - Shader configuration (fragment source, optional vertex, uniforms, etc.)
  * @returns Ready-to-use Three.js ShaderMaterial
  */
-export function createShaderMaterial(
-	config: ShaderMaterialConfig,
-): THREE.ShaderMaterial {
+export function createShaderMaterial(config: ShaderMaterialConfig): THREE.ShaderMaterial {
 	const uniforms = { ...createSystemUniforms(), ...config.uniforms };
 	let fragmentShader = config.fragmentShader;
 
@@ -127,9 +118,6 @@ export function createShaderMaterial(
  * @param material - ShaderMaterial created by this module
  * @param elapsed - Time in seconds since animation start
  */
-export function updateTime(
-	material: THREE.ShaderMaterial,
-	elapsed: number,
-): void {
+export function updateTime(material: THREE.ShaderMaterial, elapsed: number): void {
 	material.uniforms.uTime.value = elapsed;
 }

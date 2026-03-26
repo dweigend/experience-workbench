@@ -65,11 +65,7 @@ export function applySettings(
 				// on a circular arc at distance 170 units. x=80 offsets the sun sideways.
 				const elevRad = ((value as number) * Math.PI) / 180;
 				const dist = 170;
-				sun.position.set(
-					80,
-					Math.sin(elevRad) * dist,
-					Math.cos(elevRad) * dist,
-				);
+				sun.position.set(80, Math.sin(elevRad) * dist, Math.cos(elevRad) * dist);
 			}
 			break;
 
@@ -116,10 +112,7 @@ export function applySettings(
 		// ── Cloud opacity ───────────────────────────────
 		case "cloudOpacity":
 			s.clouds.traverse((child) => {
-				if (
-					child instanceof THREE.Mesh &&
-					child.material instanceof THREE.MeshStandardMaterial
-				) {
+				if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
 					child.material.opacity = value as number;
 				}
 			});

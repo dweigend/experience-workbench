@@ -15,7 +15,9 @@ const keywords = getArg("--keywords");
 const author = getArg("--author");
 
 if (!title) {
-	console.error('Usage: bun scripts/create-experience.ts --title "My Experience" [--keywords "fog, neon"] [--author "Name"]');
+	console.error(
+		'Usage: bun scripts/create-experience.ts --title "My Experience" [--keywords "fog, neon"] [--author "Name"]',
+	);
 	process.exit(1);
 }
 

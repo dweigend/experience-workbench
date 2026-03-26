@@ -17,8 +17,7 @@ type TslNode = any;
  * @param t - Scalar node in [0, 1] range (e.g. normalized UV.y)
  */
 export function nStopGradient(colors: TslNode[], t: TslNode): TslNode {
-	if (colors.length === 0)
-		throw new Error("nStopGradient: need at least 1 color");
+	if (colors.length === 0) throw new Error("nStopGradient: need at least 1 color");
 	if (colors.length === 1) return colors[0];
 
 	const n = colors.length;

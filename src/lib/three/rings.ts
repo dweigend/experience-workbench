@@ -7,11 +7,7 @@
  */
 import * as THREE from "three";
 import { seededRandom2D as seededRandom } from "./random";
-import {
-	DEFAULT_HEIGHTMAP,
-	getHeight,
-	type HeightmapConfig,
-} from "./terrain/heightmap";
+import { DEFAULT_HEIGHTMAP, getHeight, type HeightmapConfig } from "./terrain/heightmap";
 
 export interface RingConfig {
 	perChunk?: number;
@@ -65,12 +61,7 @@ function getRingGeometry(c: Required<RingConfig>): THREE.TorusGeometry {
 	const key = `${c.radius}_${c.tubeRadius}_${c.segments[0]}_${c.segments[1]}`;
 	let geo = geoCache.get(key);
 	if (!geo) {
-		geo = new THREE.TorusGeometry(
-			c.radius,
-			c.tubeRadius,
-			c.segments[0],
-			c.segments[1],
-		);
+		geo = new THREE.TorusGeometry(c.radius, c.tubeRadius, c.segments[0], c.segments[1]);
 		geoCache.set(key, geo);
 	}
 	return geo;
@@ -97,8 +88,7 @@ export function createChunkRings(
 		const wx = lx + worldX;
 		const wz = lz + worldZ;
 		const terrainY = getHeight(wx, wz, heightConfig);
-		const y =
-			terrainY + c.heightBase + seededRandom(seed + i, 12) * c.heightVariation;
+		const y = terrainY + c.heightBase + seededRandom(seed + i, 12) * c.heightVariation;
 
 		const mat = new THREE.MeshStandardMaterial({
 			color: c.color,
@@ -142,10 +132,7 @@ export function recolorRings(rings: RingState[], hexColor: string): void {
 }
 
 /** Check if the player is close enough to collect any uncollected ring. */
-export function updateRings(
-	rings: RingState[],
-	playerPos: THREE.Vector3,
-): number {
+export function updateRings(rings: RingState[], playerPos: THREE.Vector3): number {
 	let collected = 0;
 
 	for (const ring of rings) {

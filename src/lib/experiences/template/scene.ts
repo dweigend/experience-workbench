@@ -24,10 +24,7 @@ export interface TemplateState extends ExperienceState {
 // ── Helpers ────────────────────────────────────────────────────
 
 /** Erstellt N zufällig verteilte Blöcke und gibt sie als Group zurück */
-function createBlocks(
-	count: number,
-	material: THREE.MeshStandardMaterial,
-): THREE.Group {
+function createBlocks(count: number, material: THREE.MeshStandardMaterial): THREE.Group {
 	const group = new THREE.Group();
 	const geometry = new THREE.BoxGeometry(1, 1, 1);
 

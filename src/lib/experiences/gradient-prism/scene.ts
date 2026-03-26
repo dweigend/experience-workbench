@@ -1,10 +1,7 @@
 import * as THREE from "three";
 import { createGradientSky, updateGradientSky } from "$lib/three/gradient-sky";
 import { FlightPlayer } from "$lib/three/player";
-import {
-	createPostFXPipeline,
-	type PostFXPipeline,
-} from "$lib/three/postfx-pipeline";
+import { createPostFXPipeline, type PostFXPipeline } from "$lib/three/postfx-pipeline";
 import { seededRandom } from "$lib/three/random";
 import { createReflectiveGround } from "$lib/three/reflective-ground";
 import type { ExperienceState, SetupContext, TickContext } from "../types";
@@ -77,11 +74,7 @@ const _scale = new THREE.Vector3();
 // ── Gyroid Function ────────────────────────────────────────────────────
 
 function gyroid(x: number, y: number, z: number): number {
-	return (
-		Math.cos(x) * Math.sin(z) +
-		Math.cos(y) * Math.sin(x) +
-		Math.cos(z) * Math.sin(y)
-	);
+	return Math.cos(x) * Math.sin(z) + Math.cos(y) * Math.sin(x) + Math.cos(z) * Math.sin(y);
 }
 
 function wallPresent(
@@ -98,12 +91,7 @@ function wallPresent(
 	return g1 > thresh1 && g2 > thresh2;
 }
 
-function gyroidCoverage(
-	wx: number,
-	wy: number,
-	wz: number,
-	freq1: number,
-): number {
+function gyroidCoverage(wx: number, wy: number, wz: number, freq1: number): number {
 	const g1 = gyroid(wx * freq1, wy * freq1, wz * freq1);
 	return Math.min(Math.max(g1 * 2.5, 0.3), 1.0);
 }
@@ -283,11 +271,7 @@ function generateChunk(
 
 					// Deterministic gradient/dark decision
 					const wallSeed =
-						SEED +
-						Math.floor(wx * 7.3) +
-						Math.floor(wy * 13.7) +
-						Math.floor(wz * 19.1) +
-						axis * 37;
+						SEED + Math.floor(wx * 7.3) + Math.floor(wy * 13.7) + Math.floor(wz * 19.1) + axis * 37;
 					const r = seededRandom(wallSeed);
 
 					if (r > 0.6) {
@@ -355,12 +339,7 @@ function createChunkManager(
 	};
 }
 
-function updateChunks(
-	mgr: ChunkManager,
-	playerX: number,
-	playerY: number,
-	playerZ: number,
-): void {
+function updateChunks(mgr: ChunkManager, playerX: number, playerY: number, playerZ: number): void {
 	const cx = Math.floor(playerX / CHUNK_SIZE);
 	const cz = Math.floor(playerZ / CHUNK_SIZE);
 	const cy = Math.floor(playerY / mgr.cellSize);
@@ -434,7 +413,6 @@ function rebuildBuffers(
 		gradIdx += chunk.grad.cubes.length;
 	}
 
-	const totalDark = Math.min(darkIdx, MAX_INSTANCES);
 	const totalGrad = Math.min(gradIdx, MAX_INSTANCES);
 
 	const colorAArr = new Float32Array(totalGrad * 3);
@@ -484,22 +462,10 @@ function rebuildBuffers(
 	gradMesh.count = gradIdx;
 	gradMesh.instanceMatrix.needsUpdate = true;
 
-	gradGeo.setAttribute(
-		"aColorA",
-		new THREE.InstancedBufferAttribute(colorAArr, 3),
-	);
-	gradGeo.setAttribute(
-		"aColorB",
-		new THREE.InstancedBufferAttribute(colorBArr, 3),
-	);
-	gradGeo.setAttribute(
-		"aGradientAngle",
-		new THREE.InstancedBufferAttribute(angleArr, 1),
-	);
-	gradGeo.setAttribute(
-		"aBrightness",
-		new THREE.InstancedBufferAttribute(brightnessArr, 1),
-	);
+	gradGeo.setAttribute("aColorA", new THREE.InstancedBufferAttribute(colorAArr, 3));
+	gradGeo.setAttribute("aColorB", new THREE.InstancedBufferAttribute(colorBArr, 3));
+	gradGeo.setAttribute("aGradientAngle", new THREE.InstancedBufferAttribute(angleArr, 1));
+	gradGeo.setAttribute("aBrightness", new THREE.InstancedBufferAttribute(brightnessArr, 1));
 }
 
 // ── Setup ───────────────────────────────────────────────────────────────
@@ -544,29 +510,15 @@ export async function setup(ctx: SetupContext): Promise<GradientPrismState> {
 	const darkGeo = new THREE.BoxGeometry(1, 1, 1);
 	const gradGeo = new THREE.BoxGeometry(1, 1, 1);
 
-	const darkMesh = new THREE.InstancedMesh(
-		darkGeo,
-		darkMaterial,
-		MAX_INSTANCES,
-	);
+	const darkMesh = new THREE.InstancedMesh(darkGeo, darkMaterial, MAX_INSTANCES);
 	darkMesh.count = 0;
-	const gradMesh = new THREE.InstancedMesh(
-		gradGeo,
-		gradMaterial,
-		MAX_INSTANCES,
-	);
+	const gradMesh = new THREE.InstancedMesh(gradGeo, gradMaterial, MAX_INSTANCES);
 	gradMesh.count = 0;
 
 	ctx.scene.add(darkMesh);
 	ctx.scene.add(gradMesh);
 
-	const chunks = createChunkManager(
-		FREQ_1,
-		FREQ_2,
-		THRESHOLD_1,
-		THRESHOLD_2,
-		CELL_SIZE,
-	);
+	const chunks = createChunkManager(FREQ_1, FREQ_2, THRESHOLD_1, THRESHOLD_2, CELL_SIZE);
 	updateChunks(chunks, 0, 10, 0);
 	rebuildBuffers(chunks, darkMesh, gradMesh, gradGeo);
 
@@ -649,8 +601,7 @@ export function tick(
 		const angle = ctx.elapsed * orb.orbitSpeed + orb.phaseOffset;
 		orb.light.position.set(
 			pos.x + Math.cos(angle) * orb.orbitRadius,
-			pos.y +
-				Math.sin(ctx.elapsed * orb.ySpeed + orb.phaseOffset) * orb.yAmplitude,
+			pos.y + Math.sin(ctx.elapsed * orb.ySpeed + orb.phaseOffset) * orb.yAmplitude,
 			pos.z + Math.sin(angle) * orb.orbitRadius,
 		);
 	}

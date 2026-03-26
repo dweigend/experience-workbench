@@ -26,11 +26,21 @@
 	"overrides": [
 		{
 			"includes": ["**/*.svelte"],
+			"assist": {
+				"actions": {
+					"source": {
+						"organizeImports": "off"
+					}
+				}
+			},
 			"linter": {
 				"rules": {
 					"correctness": {
 						"noUnusedImports": "off",
 						"noUnusedVariables": "off"
+					},
+					"style": {
+						"useImportType": "off"
 					}
 				}
 			}

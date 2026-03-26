@@ -79,11 +79,7 @@ export function applySettings(
 			if (sun) {
 				const elevRad = ((value as number) * Math.PI) / 180;
 				const dist = 100;
-				sun.position.set(
-					60,
-					Math.sin(elevRad) * dist,
-					Math.cos(elevRad) * dist * -0.3,
-				);
+				sun.position.set(60, Math.sin(elevRad) * dist, Math.cos(elevRad) * dist * -0.3);
 			}
 			break;
 		}

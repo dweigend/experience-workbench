@@ -44,10 +44,7 @@ function createCrystalGeometry(): THREE.BufferGeometry {
 	return geo;
 }
 
-function createCrystalMaterial(
-	color: string,
-	transmission: number,
-): THREE.MeshPhysicalMaterial {
+function createCrystalMaterial(color: string, transmission: number): THREE.MeshPhysicalMaterial {
 	return new THREE.MeshPhysicalMaterial({
 		color: new THREE.Color(color),
 		metalness: 0.0,
@@ -87,11 +84,7 @@ function createCrystalFormation(
 		const scale = 0.5 + Math.random() * 2.5;
 		mesh.scale.set(scale, scale * (1 + Math.random() * 0.5), scale);
 
-		mesh.rotation.set(
-			Math.random() * Math.PI,
-			Math.random() * Math.PI,
-			Math.random() * Math.PI,
-		);
+		mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
 
 		mesh.castShadow = true;
 		mesh.receiveShadow = true;

@@ -35,7 +35,6 @@ $effect(() => {
             <Tabs.Trigger value="costs">Costs</Tabs.Trigger>
           </Tabs.List>
         </div>
-        <Separator />
 
         <Tabs.Content value="overview" class="bench-stack">
           <OpencodeOverviewTab

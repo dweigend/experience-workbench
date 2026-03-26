@@ -66,12 +66,7 @@ export class TerrainManager {
 				if (!this.active.has(key)) {
 					const config = getHeightmapConfig();
 					const terrain = this.acquireTerrain(gx, gz, config);
-					const decorations = createChunkDecorations(
-						gx,
-						gz,
-						config,
-						runtimeConfig.treeDensity,
-					);
+					const decorations = createChunkDecorations(gx, gz, config, runtimeConfig.treeDensity);
 					const rings = createChunkRings(gx, gz, config, {
 						perChunk: runtimeConfig.ringCountPerChunk,
 						chunkSize: this.chunkSize,
@@ -142,11 +137,7 @@ export class TerrainManager {
 		return all;
 	}
 
-	private acquireTerrain(
-		gx: number,
-		gz: number,
-		config: HeightmapConfig,
-	): TerrainChunk {
+	private acquireTerrain(gx: number, gz: number, config: HeightmapConfig): TerrainChunk {
 		const recycled = this.pool.pop();
 		if (recycled) {
 			recycled.rebuild(gx, gz, this.chunkSize, config);

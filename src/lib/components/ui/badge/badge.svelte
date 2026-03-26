@@ -1,5 +1,5 @@
 <script lang="ts" module>
-import { tv, type VariantProps } from "tailwind-variants";
+import { type VariantProps, tv } from "tailwind-variants";
 
 export const badgeVariants = tv({
 	base: "h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap transition-colors focus-visible:ring-[3px] [&>svg]:pointer-events-none",
@@ -7,15 +7,12 @@ export const badgeVariants = tv({
 		variant: {
 			default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
 			secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-			success:
-				"border-emerald-500/30 bg-emerald-950 text-emerald-100 [a]:hover:bg-emerald-900/80",
-			warning:
-				"border-amber-500/30 bg-amber-950 text-amber-100 [a]:hover:bg-amber-900/80",
-			danger:
-				"border-rose-500/30 bg-rose-950 text-rose-100 [a]:hover:bg-rose-900/80",
 			destructive:
 				"bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20",
 			outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+			success: "bg-[var(--success)] text-white",
+			danger: "bg-[var(--danger)] text-white",
+			warning: "bg-amber-500/20 text-amber-400 dark:bg-amber-500/20 dark:text-amber-300",
 			ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
 			link: "text-primary underline-offset-4 hover:underline",
 		},

@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import { FlightPlayer } from "$lib/three/player";
-import {
-	createPostFXPipeline,
-	type PostFXPipeline,
-} from "$lib/three/postfx-pipeline";
+import { createPostFXPipeline, type PostFXPipeline } from "$lib/three/postfx-pipeline";
 import { seededRandom } from "$lib/three/random";
 import { createStarfield, updateStarfield } from "$lib/three/starfield";
 import type { ExperienceState, SetupContext, TickContext } from "../types";
@@ -156,8 +153,10 @@ function generateChunkBuildings(
 			const hf = seededRandom(cellSeed + 3);
 
 			buildings.push({
-				x: baseX + (gx + 0.5) * CELL_SIZE + (seededRandom(cellSeed + 4) - 0.5) * (CELL_SIZE - width),
-				z: baseZ + (gz + 0.5) * CELL_SIZE + (seededRandom(cellSeed + 5) - 0.5) * (CELL_SIZE - depth),
+				x:
+					baseX + (gx + 0.5) * CELL_SIZE + (seededRandom(cellSeed + 4) - 0.5) * (CELL_SIZE - width),
+				z:
+					baseZ + (gz + 0.5) * CELL_SIZE + (seededRandom(cellSeed + 5) - 0.5) * (CELL_SIZE - depth),
 				width,
 				depth,
 				height: MIN_HEIGHT + hf * hf * (maxHeight - MIN_HEIGHT),
@@ -194,8 +193,8 @@ function generateBuildingPoints(
 
 		const u = seededRandom(seedOffset + i * 3 + 1);
 		const v = seededRandom(seedOffset + i * 3 + 2);
-		const eu = Math.pow(u, 0.5) * (seededRandom(seedOffset + i * 5) > 0.5 ? 1 : -1) * 0.5 + 0.5;
-		const ev = Math.pow(v, 0.5) * (seededRandom(seedOffset + i * 5 + 1) > 0.5 ? 1 : -1) * 0.5 + 0.5;
+		const eu = u ** 0.5 * (seededRandom(seedOffset + i * 5) > 0.5 ? 1 : -1) * 0.5 + 0.5;
+		const ev = v ** 0.5 * (seededRandom(seedOffset + i * 5 + 1) > 0.5 ? 1 : -1) * 0.5 + 0.5;
 		const py = ev * b.height;
 
 		if (area < wallFront) {
@@ -255,7 +254,10 @@ function updateCityChunks(
 	}
 
 	for (const key of mgr.active.keys()) {
-		if (!needed.has(key)) { mgr.active.delete(key); mgr.dirty = true; }
+		if (!needed.has(key)) {
+			mgr.active.delete(key);
+			mgr.dirty = true;
+		}
 	}
 
 	for (let dx = -VIEW_RADIUS; dx <= VIEW_RADIUS; dx++) {
@@ -291,8 +293,12 @@ function rebuildPointBuffer(
 
 		for (let b = 0; b < chunk.buildings.length && offset < MAX_POINTS; b++) {
 			const count = generateBuildingPoints(
-				chunk.buildings[b], Math.round(pointDensity), chunkSeed + b * 500,
-				positions, finalY, offset,
+				chunk.buildings[b],
+				Math.round(pointDensity),
+				chunkSeed + b * 500,
+				positions,
+				finalY,
+				offset,
 			);
 			for (let i = 0; i < count; i++) birthTimes[offset + i] = chunk.birthTime;
 			offset += count;
@@ -321,7 +327,9 @@ export async function setup(ctx: SetupContext): Promise<CloudTowersState> {
 	const fogColor = new THREE.Color(0x0a0a1a);
 
 	const player = new FlightPlayer({
-		fov: 75, near: 0.1, far: 800,
+		fov: 75,
+		near: 0.1,
+		far: 800,
 		spawnPosition: { x: 0, y: 90, z: 0 },
 		baseSpeed: 10,
 	});
@@ -361,9 +369,12 @@ export async function setup(ctx: SetupContext): Promise<CloudTowersState> {
 	ctx.scene.add(points);
 
 	const starfield = createStarfield({
-		count: 2000, radius: 500,
-		minSize: 0.3, maxSize: 1.5,
-		color: 0xffffff, twinkleSpeed: 0.5,
+		count: 2000,
+		radius: 500,
+		minSize: 0.3,
+		maxSize: 1.5,
+		color: 0xffffff,
+		twinkleSpeed: 0.5,
 	});
 	ctx.scene.add(starfield);
 
@@ -378,8 +389,14 @@ export async function setup(ctx: SetupContext): Promise<CloudTowersState> {
 	const activePointCount = rebuildPointBuffer(chunks, geometry, POINTS_PER_BUILDING_DEFAULT);
 
 	return {
-		player, camera: player.camera,
-		points, geometry, material, starfield, postfx, chunks,
+		player,
+		camera: player.camera,
+		points,
+		geometry,
+		material,
+		starfield,
+		postfx,
+		chunks,
 		activePointCount: Math.max(activePointCount, 0),
 		growthSpeed: 0.8,
 		pointDensity: POINTS_PER_BUILDING_DEFAULT,

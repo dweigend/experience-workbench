@@ -57,11 +57,7 @@ export class FlightPlayer {
 
 		this.camera = new THREE.PerspectiveCamera(c.fov, 1, c.near, c.far);
 		this.rig = new THREE.Group();
-		this.rig.position.set(
-			c.spawnPosition.x,
-			c.spawnPosition.y,
-			c.spawnPosition.z,
-		);
+		this.rig.position.set(c.spawnPosition.x, c.spawnPosition.y, c.spawnPosition.z);
 		this.rig.add(this.camera);
 	}
 
@@ -76,8 +72,7 @@ export class FlightPlayer {
 	}
 
 	tick(delta: number): void {
-		this.currentPitch +=
-			(this.targetPitch - this.currentPitch) * this.lerpAlpha;
+		this.currentPitch += (this.targetPitch - this.currentPitch) * this.lerpAlpha;
 		this.currentRoll += (this.targetRoll - this.currentRoll) * this.lerpAlpha;
 
 		this.updateVelocity();
@@ -114,11 +109,7 @@ export class FlightPlayer {
 	}
 
 	private clampToTerrain(): void {
-		const terrainY = getHeight(
-			this.rig.position.x,
-			this.rig.position.z,
-			DEFAULT_HEIGHTMAP,
-		);
+		const terrainY = getHeight(this.rig.position.x, this.rig.position.z, DEFAULT_HEIGHTMAP);
 		const minY = terrainY + this.minClearance;
 		if (this.rig.position.y < minY) {
 			this.rig.position.y = minY;
