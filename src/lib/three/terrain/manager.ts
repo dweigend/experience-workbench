@@ -1,29 +1,47 @@
-/**
- * ⚠️ TEMPORARY DEFAULTS — Will move to experience manifest (Step 2).
- * These values currently mirror config/flight.ts TERRAIN constants.
- * After migration: each experience passes its own config, no defaults here.
- */
 import * as THREE from "three";
-import { runtimeConfig } from "$lib/config/flight";
 import {
 	type ChunkRings,
 	createChunkRings,
+	type RingConfig,
 	type RingState,
 	recolorRings,
 	updateRings,
 } from "../rings";
 import { TerrainChunk } from "./chunk";
-import { type ChunkDecorations, createChunkDecorations } from "./decorations";
-import { getHeightmapConfig, type HeightmapConfig } from "./heightmap";
+import {
+	type ChunkDecorations,
+	createChunkDecorations,
+	type TerrainDecorationsConfig,
+} from "./decorations";
+import type { TerrainGeometryConfig } from "./geometry";
+import { DEFAULT_HEIGHTMAP, type HeightmapConfig } from "./heightmap";
 
 export interface TerrainManagerConfig {
 	chunkSize?: number;
 	maxPool?: number;
+	getHeightmapConfig?: () => HeightmapConfig;
+	getRuntimeConfig?: () => {
+		viewRadius: number;
+		treeDensity: number;
+		ringCountPerChunk: number;
+	};
+	decorationsConfig?: TerrainDecorationsConfig;
+	geometryConfig?: TerrainGeometryConfig;
+	ringConfig?: Omit<RingConfig, "perChunk" | "chunkSize">;
 }
 
 const DEFAULTS: Required<TerrainManagerConfig> = {
 	chunkSize: 128,
 	maxPool: 30,
+	getHeightmapConfig: () => DEFAULT_HEIGHTMAP,
+	getRuntimeConfig: () => ({
+		viewRadius: 2,
+		treeDensity: 25,
+		ringCountPerChunk: 2,
+	}),
+	decorationsConfig: {},
+	geometryConfig: {},
+	ringConfig: {},
 };
 
 interface ChunkEntry {
@@ -39,6 +57,11 @@ export class TerrainManager {
 
 	private readonly chunkSize: number;
 	private readonly maxPool: number;
+	private readonly getHeightmapConfig: () => HeightmapConfig;
+	private readonly getRuntimeConfig: NonNullable<TerrainManagerConfig["getRuntimeConfig"]>;
+	private readonly decorationsConfig: TerrainDecorationsConfig;
+	private readonly geometryConfig: TerrainGeometryConfig;
+	private readonly ringConfig: Omit<RingConfig, "perChunk" | "chunkSize">;
 	private readonly active = new Map<string, ChunkEntry>();
 	private readonly pool: TerrainChunk[] = [];
 
@@ -46,6 +69,11 @@ export class TerrainManager {
 		const c = { ...DEFAULTS, ...config };
 		this.chunkSize = c.chunkSize;
 		this.maxPool = c.maxPool;
+		this.getHeightmapConfig = c.getHeightmapConfig;
+		this.getRuntimeConfig = c.getRuntimeConfig;
+		this.decorationsConfig = c.decorationsConfig;
+		this.geometryConfig = c.geometryConfig;
+		this.ringConfig = c.ringConfig;
 	}
 
 	/** Call each frame with the player's world position. Returns collected rings count. */
@@ -55,7 +83,8 @@ export class TerrainManager {
 
 		const needed = new Set<string>();
 
-		const viewRadius = runtimeConfig.viewRadius;
+		const runtime = this.getRuntimeConfig();
+		const viewRadius = runtime.viewRadius;
 		for (let dx = -viewRadius; dx <= viewRadius; dx++) {
 			for (let dz = -viewRadius; dz <= viewRadius; dz++) {
 				const gx = cx + dx;
@@ -64,11 +93,16 @@ export class TerrainManager {
 				needed.add(key);
 
 				if (!this.active.has(key)) {
-					const config = getHeightmapConfig();
+					const config = this.getHeightmapConfig();
 					const terrain = this.acquireTerrain(gx, gz, config);
-					const decorations = createChunkDecorations(gx, gz, config, runtimeConfig.treeDensity);
+					const decorations = createChunkDecorations(gx, gz, config, {
+						...this.decorationsConfig,
+						chunkSize: this.chunkSize,
+						treesPerChunk: runtime.treeDensity,
+					});
 					const rings = createChunkRings(gx, gz, config, {
-						perChunk: runtimeConfig.ringCountPerChunk,
+						...this.ringConfig,
+						perChunk: runtime.ringCountPerChunk,
 						chunkSize: this.chunkSize,
 					});
 
@@ -143,7 +177,7 @@ export class TerrainManager {
 			recycled.rebuild(gx, gz, this.chunkSize, config);
 			return recycled;
 		}
-		return new TerrainChunk(gx, gz, this.chunkSize, config);
+		return new TerrainChunk(gx, gz, this.chunkSize, config, this.geometryConfig);
 	}
 
 	private recycleTerrain(chunk: TerrainChunk): void {

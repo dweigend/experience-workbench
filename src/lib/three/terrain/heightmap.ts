@@ -1,5 +1,4 @@
 import { createNoise2D } from "simplex-noise";
-import { runtimeConfig, TERRAIN } from "$lib/config/flight";
 
 export interface HeightmapConfig {
 	/** Number of noise octaves layered together. */
@@ -12,18 +11,12 @@ export interface HeightmapConfig {
 	persistence: number;
 }
 
-/** Get current heightmap config with dynamic amplitude/frequency from runtimeConfig. */
-export function getHeightmapConfig(): HeightmapConfig {
-	return {
-		octaves: TERRAIN.NOISE.octaves,
-		amplitude: runtimeConfig.terrainAmplitude,
-		frequency: runtimeConfig.terrainFrequency,
-		persistence: TERRAIN.NOISE.persistence,
-	};
-}
-
-/** @deprecated Use getHeightmapConfig() for dynamic values */
-export const DEFAULT_HEIGHTMAP: HeightmapConfig = { ...TERRAIN.NOISE };
+export const DEFAULT_HEIGHTMAP: HeightmapConfig = {
+	octaves: 5,
+	amplitude: 60,
+	frequency: 0.005,
+	persistence: 0.45,
+};
 
 const noise2D = createNoise2D();
 

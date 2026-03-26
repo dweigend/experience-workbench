@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createTerrainGeometry } from "./geometry";
+import { createTerrainGeometry, type TerrainGeometryConfig } from "./geometry";
 import type { HeightmapConfig } from "./heightmap";
 
 // Singleton material shared by all terrain chunks — saves GPU memory.
@@ -12,14 +12,22 @@ const MATERIAL = new THREE.MeshStandardMaterial({
 /** A single terrain tile owning its mesh and grid position. */
 export class TerrainChunk {
 	readonly mesh: THREE.Mesh;
+	private readonly geometryConfig?: TerrainGeometryConfig;
 	gridX: number;
 	gridZ: number;
 
-	constructor(gridX: number, gridZ: number, size: number, config: HeightmapConfig) {
+	constructor(
+		gridX: number,
+		gridZ: number,
+		size: number,
+		config: HeightmapConfig,
+		geometryConfig?: TerrainGeometryConfig,
+	) {
 		this.gridX = gridX;
 		this.gridZ = gridZ;
+		this.geometryConfig = geometryConfig;
 
-		const geo = createTerrainGeometry(gridX, gridZ, size, config);
+		const geo = createTerrainGeometry(gridX, gridZ, size, config, geometryConfig);
 		this.mesh = new THREE.Mesh(geo, MATERIAL);
 		this.mesh.receiveShadow = true;
 		this.mesh.position.set(gridX * size, 0, gridZ * size);
@@ -30,7 +38,7 @@ export class TerrainChunk {
 		this.gridX = gridX;
 		this.gridZ = gridZ;
 		this.mesh.geometry.dispose();
-		this.mesh.geometry = createTerrainGeometry(gridX, gridZ, size, config);
+		this.mesh.geometry = createTerrainGeometry(gridX, gridZ, size, config, this.geometryConfig);
 		this.mesh.position.set(gridX * size, 0, gridZ * size);
 	}
 

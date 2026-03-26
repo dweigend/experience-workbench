@@ -1,8 +1,3 @@
-/**
- * ⚠️ TEMPORARY DEFAULTS — Will move to experience manifest (Step 2).
- * These values currently mirror config/flight.ts TERRAIN.WATER_* constants.
- * After migration: each experience passes its own config, no defaults here.
- */
 import * as THREE from "three";
 
 export interface WaterConfig {

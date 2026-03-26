@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import * as THREE from "three";
-import { CONTROLS } from "$lib/config/flight";
+import { KEYBOARD_STEP_DEGREES } from "$lib/experiences/controls";
 import type { ActiveExperience } from "$lib/experiences/loader";
 import { loadExperience, setActiveExperienceId, unloadExperience } from "$lib/experiences/loader";
 import type { FlightPlayer } from "$lib/three/player";
@@ -11,7 +11,7 @@ interface ExperienceStateWithPlayer {
 	camera?: THREE.PerspectiveCamera;
 }
 
-const S = CONTROLS.STEP_DEGREES;
+const S = KEYBOARD_STEP_DEGREES;
 
 let { data } = $props();
 
@@ -93,7 +93,11 @@ onMount(() => {
 		renderer.render(scene, renderCamera);
 	}
 
-	loadExperience(data.experienceId, { scene, camera: fallbackCamera, renderer })
+	loadExperience(data.experienceId, {
+		scene,
+		camera: fallbackCamera,
+		renderer,
+	})
 		.then((exp) => {
 			active = exp;
 			loaded = true;
@@ -117,103 +121,106 @@ onMount(() => {
 </script>
 
 <svelte:head>
-	<title>{data.name} | Experience Bench</title>
+  <title>{data.name} | Experience Bench</title>
 </svelte:head>
 
 <div class="player">
-	<canvas bind:this={canvas}></canvas>
+  <canvas bind:this={canvas}></canvas>
 
-	<a href="/" class="back">← Back</a>
+  <a href="/" class="back">← Back</a>
 
-	{#if !loaded && !loadError}
-		<div class="overlay">
-			<p>Loading {data.name}...</p>
-		</div>
-	{/if}
+  {#if !loaded && !loadError}
+    <div class="overlay">
+      <p>Loading {data.name}...</p>
+    </div>
+  {/if}
 
-	{#if loadError}
-		<div class="overlay error">
-			<p>Failed to load experience</p>
-			<p class="detail">{loadError}</p>
-			<a href="/" class="btn">Back to catalog</a>
-		</div>
-	{/if}
+  {#if loadError}
+    <div class="overlay error">
+      <p>Failed to load experience</p>
+      <p class="detail">{loadError}</p>
+      <a href="/" class="btn">Back to catalog</a>
+    </div>
+  {/if}
 </div>
 
 <style>
-	:global(body) {
-		margin: 0;
-		overflow: hidden;
-		background: #000;
-	}
+  :global(body) {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+  }
 
-	.player {
-		position: fixed;
-		inset: 0;
-	}
+  .player {
+    position: fixed;
+    inset: 0;
+  }
 
-	canvas {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 
-	.back {
-		position: fixed;
-		top: 1rem;
-		left: 1rem;
-		z-index: 10;
-		padding: 0.5rem 1rem;
-		background: rgba(0, 0, 0, 0.6);
-		color: #fff;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		border-radius: 8px;
-		text-decoration: none;
-		font-size: 0.85rem;
-		backdrop-filter: blur(8px);
-		transition: background 0.2s;
-	}
+  .back {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s;
+  }
 
-	.back:hover {
-		background: rgba(0, 0, 0, 0.8);
-	}
+  .back:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
 
-	.overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 5;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		background: rgba(0, 0, 0, 0.85);
-		color: #fff;
-		font-family: system-ui, -apple-system, sans-serif;
-	}
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-family:
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
 
-	.overlay p {
-		margin: 0.5rem 0;
-	}
+  .overlay p {
+    margin: 0.5rem 0;
+  }
 
-	.error .detail {
-		color: #f66;
-		font-size: 0.85rem;
-		max-width: 400px;
-		text-align: center;
-	}
+  .error .detail {
+    color: #f66;
+    font-size: 0.85rem;
+    max-width: 400px;
+    text-align: center;
+  }
 
-	.btn {
-		margin-top: 1rem;
-		padding: 0.6rem 1.2rem;
-		background: #222;
-		color: #fff;
-		border: 1px solid #444;
-		border-radius: 8px;
-		text-decoration: none;
-		font-size: 0.85rem;
-	}
+  .btn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.2rem;
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+  }
 
-	.btn:hover {
-		background: #333;
-	}
+  .btn:hover {
+    background: #333;
+  }
 </style>

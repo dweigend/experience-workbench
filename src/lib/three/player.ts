@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { DEFAULT_HEIGHTMAP, getHeight } from "$lib/three/terrain/heightmap";
 import type { OrientationData, SpeedCommand } from "$lib/types/orientation";
 
 const DEG2RAD = Math.PI / 180;
@@ -11,6 +10,7 @@ export interface FlightPlayerConfig {
 	spawnPosition?: { x: number; y: number; z: number };
 	baseSpeed?: number;
 	terrainSlowdown?: number;
+	getTerrainHeight?: ((x: number, z: number) => number) | null;
 }
 
 const DEFAULTS: Required<FlightPlayerConfig> = {
@@ -20,6 +20,7 @@ const DEFAULTS: Required<FlightPlayerConfig> = {
 	spawnPosition: { x: 0, y: 50, z: 0 },
 	baseSpeed: 20,
 	terrainSlowdown: 0.7,
+	getTerrainHeight: null,
 };
 
 /**
@@ -34,6 +35,7 @@ export class FlightPlayer {
 
 	velocity: number;
 	private readonly terrainSlowdown: number;
+	private readonly getTerrainHeight: ((x: number, z: number) => number) | null;
 	private targetPitch = 0;
 	private targetRoll = 0;
 	private currentPitch = 0;
@@ -54,6 +56,7 @@ export class FlightPlayer {
 		this.baseSpeed = c.baseSpeed;
 		this.velocity = c.baseSpeed;
 		this.terrainSlowdown = c.terrainSlowdown;
+		this.getTerrainHeight = c.getTerrainHeight;
 
 		this.camera = new THREE.PerspectiveCamera(c.fov, 1, c.near, c.far);
 		this.rig = new THREE.Group();
@@ -109,7 +112,8 @@ export class FlightPlayer {
 	}
 
 	private clampToTerrain(): void {
-		const terrainY = getHeight(this.rig.position.x, this.rig.position.z, DEFAULT_HEIGHTMAP);
+		if (!this.getTerrainHeight) return;
+		const terrainY = this.getTerrainHeight(this.rig.position.x, this.rig.position.z);
 		const minY = terrainY + this.minClearance;
 		if (this.rig.position.y < minY) {
 			this.rig.position.y = minY;

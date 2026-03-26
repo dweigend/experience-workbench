@@ -1,23 +1,47 @@
 import * as THREE from "three";
-import { TERRAIN, TERRAIN_COLORS } from "$lib/config/flight";
 import { getHeight, type HeightmapConfig } from "./heightmap";
 
-const COLOR_GRASS = new THREE.Color(TERRAIN_COLORS.GRASS);
-const COLOR_YELLOW = new THREE.Color(TERRAIN_COLORS.YELLOW);
-const COLOR_ORANGE = new THREE.Color(TERRAIN_COLORS.ORANGE);
-const COLOR_ROCK = new THREE.Color(TERRAIN_COLORS.ROCK);
-const COLOR_SNOW = new THREE.Color(TERRAIN_COLORS.SNOW);
+export interface TerrainGeometryConfig {
+	segments?: number;
+	colors?: {
+		grass: number;
+		yellow: number;
+		orange: number;
+		rock: number;
+		snow: number;
+		bands: [number, number, number, number];
+	};
+}
 
-const [BAND_1, BAND_2, BAND_3, BAND_4] = TERRAIN_COLORS.BANDS;
+const DEFAULTS: Required<TerrainGeometryConfig> = {
+	segments: 32,
+	colors: {
+		grass: 0x4caf50,
+		yellow: 0xe8c840,
+		orange: 0xe07030,
+		rock: 0x9e9e9e,
+		snow: 0xfafafa,
+		bands: [10, 25, 40, 50],
+	},
+};
 
-function heightColor(y: number, temp: THREE.Color): THREE.Color {
-	if (y < BAND_1) return temp.copy(COLOR_GRASS);
-	if (y < BAND_2)
-		return temp.copy(COLOR_GRASS).lerp(COLOR_YELLOW, (y - BAND_1) / (BAND_2 - BAND_1));
-	if (y < BAND_3)
-		return temp.copy(COLOR_YELLOW).lerp(COLOR_ORANGE, (y - BAND_2) / (BAND_3 - BAND_2));
-	if (y < BAND_4) return temp.copy(COLOR_ORANGE).lerp(COLOR_ROCK, (y - BAND_3) / (BAND_4 - BAND_3));
-	return temp.copy(COLOR_ROCK).lerp(COLOR_SNOW, Math.min((y - BAND_4) / 15, 1));
+function heightColor(
+	y: number,
+	temp: THREE.Color,
+	colors: Required<TerrainGeometryConfig>["colors"],
+): THREE.Color {
+	const colorGrass = new THREE.Color(colors.grass);
+	const colorYellow = new THREE.Color(colors.yellow);
+	const colorOrange = new THREE.Color(colors.orange);
+	const colorRock = new THREE.Color(colors.rock);
+	const colorSnow = new THREE.Color(colors.snow);
+	const [band1, band2, band3, band4] = colors.bands;
+
+	if (y < band1) return temp.copy(colorGrass);
+	if (y < band2) return temp.copy(colorGrass).lerp(colorYellow, (y - band1) / (band2 - band1));
+	if (y < band3) return temp.copy(colorYellow).lerp(colorOrange, (y - band2) / (band3 - band2));
+	if (y < band4) return temp.copy(colorOrange).lerp(colorRock, (y - band3) / (band4 - band3));
+	return temp.copy(colorRock).lerp(colorSnow, Math.min((y - band4) / 15, 1));
 }
 
 /**
@@ -33,8 +57,14 @@ export function createTerrainGeometry(
 	chunkZ: number,
 	size: number,
 	config: HeightmapConfig,
+	geometryConfig?: TerrainGeometryConfig,
 ): THREE.BufferGeometry {
-	const geo = new THREE.PlaneGeometry(size, size, TERRAIN.SEGMENTS, TERRAIN.SEGMENTS);
+	const c = {
+		...DEFAULTS,
+		...geometryConfig,
+		colors: { ...DEFAULTS.colors, ...geometryConfig?.colors },
+	};
+	const geo = new THREE.PlaneGeometry(size, size, c.segments, c.segments);
 	geo.rotateX(-Math.PI / 2);
 
 	const pos = geo.attributes.position;
@@ -49,7 +79,7 @@ export function createTerrainGeometry(
 		const h = getHeight(wx, wz, config);
 		pos.setY(i, h);
 
-		heightColor(h, temp);
+		heightColor(h, temp, c.colors);
 		colors[i * 3] = temp.r;
 		colors[i * 3 + 1] = temp.g;
 		colors[i * 3 + 2] = temp.b;

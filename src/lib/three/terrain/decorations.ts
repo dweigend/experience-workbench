@@ -1,7 +1,27 @@
 import * as THREE from "three";
-import { DECORATIONS, TERRAIN } from "$lib/config/flight";
 import { seededRandom2D as seededRandom } from "../random";
 import { DEFAULT_HEIGHTMAP, getHeight, type HeightmapConfig } from "./heightmap";
+
+export interface TerrainDecorationsConfig {
+	chunkSize?: number;
+	treesPerChunk?: number;
+	rocksPerChunk?: number;
+	crownColors?: number[];
+	trunkColor?: number;
+	rockColor?: number;
+}
+
+const DEFAULTS: Required<TerrainDecorationsConfig> = {
+	chunkSize: 128,
+	treesPerChunk: 25,
+	rocksPerChunk: 10,
+	crownColors: [
+		0xc0392b, 0xe74c3c, 0xe67e22, 0xf39c12, 0x8e44ad, 0x9b59b6, 0xd63384, 0xff6b9d, 0x27ae60,
+		0x2ecc71,
+	],
+	trunkColor: 0x5d4037,
+	rockColor: 0x7f8c8d,
+};
 
 export interface ChunkDecorations {
 	group: THREE.Group;
@@ -16,10 +36,10 @@ const rockGeo = new THREE.DodecahedronGeometry(1.5, 0);
 
 const crownMat = new THREE.MeshStandardMaterial({ flatShading: true });
 const trunkMat = new THREE.MeshStandardMaterial({
-	color: DECORATIONS.TRUNK_COLOR,
+	color: DEFAULTS.trunkColor,
 });
 const rockMat = new THREE.MeshStandardMaterial({
-	color: DECORATIONS.ROCK_COLOR,
+	color: DEFAULTS.rockColor,
 	flatShading: true,
 });
 
@@ -28,24 +48,28 @@ export function createChunkDecorations(
 	chunkX: number,
 	chunkZ: number,
 	config: HeightmapConfig = DEFAULT_HEIGHTMAP,
-	treesPerChunk: number = DECORATIONS.TREES_PER_CHUNK,
+	decorationsConfig?: TerrainDecorationsConfig,
 ): ChunkDecorations {
+	const c = { ...DEFAULTS, ...decorationsConfig };
 	const group = new THREE.Group();
 	const dummy = new THREE.Object3D();
 	const color = new THREE.Color();
-	const size = TERRAIN.CHUNK_SIZE;
+	const size = c.chunkSize;
 	const worldX = chunkX * size;
 	const worldZ = chunkZ * size;
+
+	trunkMat.color.setHex(c.trunkColor);
+	rockMat.color.setHex(c.rockColor);
 
 	// Unique seed offset per chunk
 	const seed = chunkX * 73856093 + chunkZ * 19349663;
 
 	// ── Trees ──
-	const crownMesh = new THREE.InstancedMesh(crownGeo, crownMat, treesPerChunk);
-	const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, treesPerChunk);
+	const crownMesh = new THREE.InstancedMesh(crownGeo, crownMat, c.treesPerChunk);
+	const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, c.treesPerChunk);
 	let treeIdx = 0;
 
-	for (let i = 0; i < treesPerChunk * 2 && treeIdx < treesPerChunk; i++) {
+	for (let i = 0; i < c.treesPerChunk * 2 && treeIdx < c.treesPerChunk; i++) {
 		const lx = (seededRandom(seed + i, 0) - 0.5) * size;
 		const lz = (seededRandom(seed + i, 1) - 0.5) * size;
 		const wx = lx + worldX;
@@ -61,10 +85,7 @@ export function createChunkDecorations(
 		dummy.scale.setScalar(scale);
 		dummy.updateMatrix();
 		crownMesh.setMatrixAt(treeIdx, dummy.matrix);
-		crownMesh.setColorAt(
-			treeIdx,
-			color.setHex(DECORATIONS.CROWN_COLORS[(seed + i) % DECORATIONS.CROWN_COLORS.length]),
-		);
+		crownMesh.setColorAt(treeIdx, color.setHex(c.crownColors[(seed + i) % c.crownColors.length]));
 
 		dummy.position.set(lx, h + 0.5 * scale, lz);
 		dummy.updateMatrix();
@@ -80,14 +101,10 @@ export function createChunkDecorations(
 	if (crownMesh.instanceColor) crownMesh.instanceColor.needsUpdate = true;
 
 	// ── Rocks ──
-	const rockMesh = new THREE.InstancedMesh(rockGeo, rockMat, DECORATIONS.ROCKS_PER_CHUNK);
+	const rockMesh = new THREE.InstancedMesh(rockGeo, rockMat, c.rocksPerChunk);
 	let rockIdx = 0;
 
-	for (
-		let i = 0;
-		i < DECORATIONS.ROCKS_PER_CHUNK * 2 && rockIdx < DECORATIONS.ROCKS_PER_CHUNK;
-		i++
-	) {
+	for (let i = 0; i < c.rocksPerChunk * 2 && rockIdx < c.rocksPerChunk; i++) {
 		const lx = (seededRandom(seed + i + 5000, 0) - 0.5) * size;
 		const lz = (seededRandom(seed + i + 5000, 1) - 0.5) * size;
 		const wx = lx + worldX;

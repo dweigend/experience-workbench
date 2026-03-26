@@ -1,0 +1,1 @@
+export const KEYBOARD_STEP_DEGREES = 30;

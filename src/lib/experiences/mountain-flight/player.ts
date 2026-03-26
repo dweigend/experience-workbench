@@ -1,5 +1,26 @@
+import { FlightPlayer } from "$lib/three/player";
+import { getHeight } from "$lib/three/terrain/heightmap";
 import type { ExperienceState } from "../types";
+import { MOUNTAIN_FLIGHT, type MountainFlightRuntimeConfig } from "./config";
 import type { MountainFlightState } from "./scene";
+
+export function createMountainFlightPlayer(runtime: MountainFlightRuntimeConfig): FlightPlayer {
+	return new FlightPlayer({
+		fov: MOUNTAIN_FLIGHT.camera.fov,
+		near: MOUNTAIN_FLIGHT.camera.near,
+		far: MOUNTAIN_FLIGHT.camera.far,
+		spawnPosition: MOUNTAIN_FLIGHT.flight.spawnPosition,
+		baseSpeed: runtime.baseSpeed,
+		terrainSlowdown: MOUNTAIN_FLIGHT.flight.terrainSlowdown,
+		getTerrainHeight: (x, z) =>
+			getHeight(x, z, {
+				octaves: MOUNTAIN_FLIGHT.terrain.noise.octaves,
+				amplitude: runtime.terrainAmplitude,
+				frequency: runtime.terrainFrequency,
+				persistence: MOUNTAIN_FLIGHT.terrain.noise.persistence,
+			}),
+	});
+}
 
 /**
  * Forward orientation + speed inputs to FlightPlayer.
@@ -40,6 +61,12 @@ export function updatePlayer(
 		s.player.updateSpeed({
 			type: "speed",
 			action: "accelerate",
+			active: false,
+			timestamp: 0,
+		});
+		s.player.updateSpeed({
+			type: "speed",
+			action: "brake",
 			active: false,
 			timestamp: 0,
 		});
