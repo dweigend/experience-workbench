@@ -63,6 +63,25 @@ Relevant files:
 - `src/lib/opencode/test-openrouter-prompt.server.ts`
 - `opencode.jsonc`
 
+## Workspace Navigation
+
+Workspace navigation is now centralized and derived from the current pathname.
+
+- `src/lib/navigation/workspace.ts` is the single source of truth for workspace menu items
+- `src/lib/components/app-sidebar.svelte` renders that shared navigation and derives the active item from the route
+- page routes no longer define their own sidebar menu variants
+
+This prevents route-specific sidebar drift and keeps catalog, OpenCode, and docs entries consistent across the app.
+
+## OpenCode UI Composition
+
+The OpenCode dashboard uses shared presentation wrappers to keep the settings tabs structurally consistent.
+
+- `src/lib/components/opencode/opencode-surface.svelte` wraps the repeated section header, optional aside, and separator pattern
+- `src/lib/components/opencode/opencode-table-wrap.svelte` standardizes the table container used across overview, models, integrations, and costs
+
+This keeps UI composition changes centralized instead of duplicating the same section scaffolding in each tab component.
+
 ## OpenRouter Credential Handling
 
 OpenRouter is currently the only supported provider in the UI.
@@ -79,6 +98,7 @@ This is a local developer workflow. The key is protected from accidental client 
 
 ```text
 src/lib/experiences/        experience catalog, template, discovery, scaffold
+src/lib/navigation/         shared workspace navigation model
 src/lib/opencode/           local OpenCode runtime, auth, validation, prompts
 src/routes/                 SvelteKit pages and server actions
 opencode.jsonc              committed OpenCode baseline config

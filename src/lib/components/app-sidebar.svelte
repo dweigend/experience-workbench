@@ -1,17 +1,11 @@
 <script lang="ts">
-import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import BoxIcon from "@lucide/svelte/icons/box";
-import CompassIcon from "@lucide/svelte/icons/compass";
+import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+import { page } from "$app/state";
 import SparklesIcon from "@lucide/svelte/icons/sparkles";
 import { Collapsible as CollapsiblePrimitive } from "bits-ui";
 import * as Sidebar from "$lib/components/ui/sidebar";
-
-type NavigationItem = {
-	title: string;
-	href: string;
-	icon: typeof CompassIcon;
-	isActive?: boolean;
-};
+import { getWorkspaceNavigation } from "$lib/navigation/workspace";
 
 type ExperienceItem = {
 	id: string;
@@ -19,12 +13,12 @@ type ExperienceItem = {
 };
 
 let {
-	navigationItems,
 	experiences,
 }: {
-	navigationItems: NavigationItem[];
 	experiences: ExperienceItem[];
 } = $props();
+
+const navigationItems = $derived(getWorkspaceNavigation(page.url.pathname));
 </script>
 
 <Sidebar.Root collapsible="icon">
