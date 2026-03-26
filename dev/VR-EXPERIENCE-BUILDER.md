@@ -16,6 +16,8 @@ rewrite a whole experience.
 - `/builder` route exists and uses the local OpenCode runtime.
 - New experiences are scaffolded from the builder-oriented template.
 - The template is now TSL-first and includes a checkerboard ground shader path.
+- The template can be previewed directly through a dedicated template preview
+  entry without scaffolding a temporary experience first.
 - The template is split into focused builder modules:
   - `index.ts`
   - `manifest.ts`
@@ -28,6 +30,8 @@ rewrite a whole experience.
   - `shaders.ts`
 - Each template file starts with a responsibility comment and is written to be
   easier for smaller LLMs to edit safely.
+- The local scaffold CLI entrypoint has been cleaned up and restored under
+  `scripts/create-experience.ts`.
 - Legacy playable experiences have been removed from `src/lib/experiences`.
 
 ### Next Development Step
@@ -40,8 +44,8 @@ clean production workflow:
 - tighten prompts and stubs for multi-agent / small-model editing
 - remove leftover legacy builder affordances that still mention `scene.ts` and
   `config.ts`
-- decide how the runtime should fully migrate to a native TSL / node-material
-  renderer path instead of relying on the current fallback bridge
+- decide whether the preview runtime should fully migrate to a native TSL /
+  node-material renderer path instead of relying on the current fallback bridge
 
 ## Why The Old Structure Was Not Enough
 
@@ -270,6 +274,7 @@ Rules:
 ### Route
 
 - `/builder`
+- `/play/template-preview` for testing the current template directly
 
 ### Core Workflow
 
@@ -278,6 +283,8 @@ Rules:
 3. Submit a prompt scoped to exactly one file.
 4. Review the OpenCode response and changed files.
 5. Preview the experience through the existing `/play/[id]` route.
+6. Use the dedicated template preview when the goal is to test the scaffold
+   itself instead of a generated experience.
 
 ### Tabs
 
@@ -313,6 +320,7 @@ files in the MVP. This keeps prompting and architectural expectations stable.
 - builder-oriented scaffold is active
 - template architecture guidance comments are in place
 - TSL-first `shaders.ts` is part of the default template
+- the template can be tested directly via a reserved preview identifier
 - preview still happens through `/play/[id]`
 
 ### Deliberately Deferred
@@ -338,10 +346,13 @@ files in the MVP. This keeps prompting and architectural expectations stable.
 - New experiences should use the builder-oriented scaffold immediately.
 - The target architecture is now the builder-oriented scaffold, not the removed
   legacy experiences.
+- Keep the template outside the normal experience catalog, but expose a reserved
+  preview entry for testing it.
 
 ### Next Development Step
 
 - align builder metadata and prompt rules completely with the new template
+- improve the template preview affordance inside the builder workflow
 - decide whether the play route should migrate from the current renderer to a
   renderer path that uses TSL without fallback
 
