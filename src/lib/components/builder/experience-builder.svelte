@@ -4,6 +4,7 @@ import BoxIcon from "@lucide/svelte/icons/box";
 import FilePlus2Icon from "@lucide/svelte/icons/file-plus-2";
 import SparklesIcon from "@lucide/svelte/icons/sparkles";
 import WandSparklesIcon from "@lucide/svelte/icons/wand-sparkles";
+import { TEMPLATE_PREVIEW_ID } from "$lib/experiences/catalog";
 import { Button } from "$lib/components/ui/button";
 import * as Card from "$lib/components/ui/card";
 import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
@@ -55,12 +56,18 @@ $effect(() => {
 				Welten und gezielte Änderungen mit kleinem, klarem Kontext entstehen.
 			</p>
 		</div>
-		{#if selectedExperienceId}
-			<Button href={`/play/${selectedExperienceId}`} variant="outline">
+		<div class="bench-row">
+			<Button href={`/play/${TEMPLATE_PREVIEW_ID}`} variant="outline">
 				<ArrowUpRightIcon />
-				Preview
+				Test template
 			</Button>
-		{/if}
+			{#if selectedExperienceId}
+				<Button href={`/play/${selectedExperienceId}`} variant="outline">
+					<ArrowUpRightIcon />
+					Preview
+				</Button>
+			{/if}
+		</div>
 	</header>
 
 	<div class="bench-grid">
