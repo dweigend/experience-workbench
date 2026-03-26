@@ -20,11 +20,11 @@ let {
 
 <Card.Root>
 	<Card.Header>
-		<div class="bench-row">
+		<div class="bench-surface-header">
 			{#if icon}
-				{@render icon()}
+				<span class="bench-surface-icon">{@render icon()}</span>
 			{/if}
-			<div>
+			<div class="bench-surface-copy">
 				<Card.Title>{title}</Card.Title>
 				{#if description}
 					<Card.Description>{description}</Card.Description>
