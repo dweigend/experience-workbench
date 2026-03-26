@@ -36,13 +36,14 @@ export const manifest: ExperienceManifest = {
   },
   spawn: { position: { x: 0, y: 28, z: 0 } },
   setup: async (ctx) => {
-    const world = createWorld(ctx);
+    const world = await createWorld(ctx);
     const player = createTemplatePlayer(world.runtime);
     player.lerpAlpha = world.runtime.lerpAlpha;
     player.rollYawMultiplier = world.runtime.rollYawMultiplier;
     player.minClearance = 10;
     ctx.scene.add(player.rig);
     world.terrain.update(player.rig.position);
+    world.syncGroundMaterial();
     const environment = createEnvironment(ctx);
 
     return {

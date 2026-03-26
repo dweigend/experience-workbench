@@ -20,10 +20,11 @@ export async function draftExperienceWithOpencode(input: {
   const usesBuilderTemplate =
     fileNames.includes("parameters.ts") &&
     fileNames.includes("state.ts") &&
+    fileNames.includes("shaders.ts") &&
     fileNames.includes("world.ts") &&
     fileNames.includes("environment.ts");
   const focusFiles = usesBuilderTemplate
-    ? "manifest.ts, parameters.ts, world.ts, environment.ts, settings.ts, and player.ts"
+    ? "manifest.ts, parameters.ts, shaders.ts, world.ts, environment.ts, settings.ts, and player.ts"
     : "manifest.ts, scene.ts, settings.ts, and player.ts";
 
   const prompt = [

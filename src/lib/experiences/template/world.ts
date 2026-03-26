@@ -2,8 +2,12 @@ import * as THREE from "three";
 import { TerrainManager } from "$lib/three/terrain/manager";
 import type { SetupContext } from "../types";
 import type { TemplateState } from "./state";
+import {
+  applyCheckerGroundMaterial,
+  createCheckerGroundMaterial,
+} from "./shaders";
 
-export function createWorld(ctx: SetupContext) {
+export async function createWorld(ctx: SetupContext) {
   const terrain = new TerrainManager({
     chunkSize: 128,
     maxPool: 24,
@@ -36,8 +40,13 @@ export function createWorld(ctx: SetupContext) {
   });
   ctx.scene.add(terrain.group);
   ctx.scene.add(terrain.ringGroup);
+  const groundMaterial = await createCheckerGroundMaterial(ctx.renderer);
+  const syncGroundMaterial = () => {
+    applyCheckerGroundMaterial(terrain.group, groundMaterial);
+  };
 
   return {
+    groundMaterial,
     terrain,
     runtime: {
       baseSpeed: 18,
@@ -46,12 +55,14 @@ export function createWorld(ctx: SetupContext) {
       terrainAmplitude: 18,
       terrainFrequency: 0.0035,
     },
+    syncGroundMaterial,
   };
 }
 
 export function updateWorld(state: TemplateState, delta: number): void {
   state.player.tick(delta);
   state.terrain.update(state.player.rig.position);
+  state.syncGroundMaterial();
 }
 
 export function disposeWorld(state: TemplateState, scene: THREE.Scene): void {
@@ -59,4 +70,5 @@ export function disposeWorld(state: TemplateState, scene: THREE.Scene): void {
   scene.remove(state.terrain.group);
   scene.remove(state.terrain.ringGroup);
   scene.remove(state.player.rig);
+  state.groundMaterial.dispose();
 }

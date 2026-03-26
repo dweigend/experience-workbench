@@ -15,6 +15,8 @@ export interface TemplateState extends ExperienceState {
   player: FlightPlayer;
   camera: THREE.PerspectiveCamera;
   terrain: TerrainManager;
+  groundMaterial: THREE.Material;
   runtime: TemplateRuntimeConfig;
+  syncGroundMaterial: () => void;
   skyMesh: THREE.Mesh;
 }
