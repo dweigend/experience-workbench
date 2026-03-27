@@ -13,11 +13,13 @@ let {
 	eyebrow,
 	title,
 	experiences,
+	contentWidth = "default",
 	children,
 }: {
 	eyebrow: string;
 	title: string;
 	experiences: ExperienceItem[];
+	contentWidth?: "default" | "full";
 	children?: Snippet;
 } = $props();
 </script>
@@ -38,7 +40,7 @@ let {
 			</div>
 		</header>
 
-		<div class="bench-page">
+		<div class="bench-page" data-width={contentWidth}>
 			{@render children?.()}
 		</div>
 	</Sidebar.Inset>

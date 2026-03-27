@@ -6,6 +6,7 @@
 </script>
 
 <WorkspaceShell
+	contentWidth="full"
 	eyebrow="Workspace"
 	title="Experience Builder"
 	experiences={data.experiences.map((experience) => ({

@@ -95,6 +95,17 @@
     padding: 2rem 1.25rem 3rem;
   }
 
+  /*
+   * Workspace width:
+   * Most pages stay on the shared readable content width. The builder is the
+   * explicit exception because the rail, agent panel, and live preview need the
+   * full available workspace width to stay usable on large screens.
+   */
+  .bench-page[data-width="full"] {
+    width: 100%;
+    max-width: none;
+  }
+
   .bench-stack {
     display: grid;
     gap: 0.75rem;
