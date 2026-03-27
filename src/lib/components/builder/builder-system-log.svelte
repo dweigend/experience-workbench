@@ -17,7 +17,7 @@
   </div>
 
   <ScrollArea.Root class="bench-builder-terminal__scroll">
-    <ScrollArea.Viewport class="bench-builder-terminal__viewport">
+    <ScrollArea.Viewport class="bench-builder-terminal__viewport no-scrollbar">
       <ul class="bench-builder-terminal__list">
         {#each entries as entry (entry.id)}
           <li class="bench-builder-terminal__entry">
@@ -29,13 +29,5 @@
         {/each}
       </ul>
     </ScrollArea.Viewport>
-
-    <ScrollArea.Scrollbar
-      class="bench-builder-terminal__scrollbar"
-      orientation="vertical"
-    >
-      <ScrollArea.Thumb class="bench-builder-terminal__thumb" />
-    </ScrollArea.Scrollbar>
-    <ScrollArea.Corner />
   </ScrollArea.Root>
 </section>
