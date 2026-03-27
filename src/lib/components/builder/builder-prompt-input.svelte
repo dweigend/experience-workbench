@@ -10,6 +10,12 @@
   let { value = $bindable("") }: { value?: string } = $props();
 </script>
 
+<!--
+  Future work:
+  - wire the wand button to an OpenCode-based prompt enhancement action
+  - open a dedicated prompt-library browser from the lower-left action
+  - support expanded editing mode for longer prompts and side-by-side review
+-->
 <section class="bench-builder-prompt-surface">
   <div class="bench-builder-prompt-surface__header">
     <div class="bench-builder-prompt-surface__title">
@@ -33,7 +39,7 @@
         {/snippet}
       </Tooltip.Trigger>
       <Tooltip.Content side="left">
-        TODO: Improve the draft with an OpenCode prompt-enhancement flow.
+        Improve prompt
       </Tooltip.Content>
     </Tooltip.Root>
   </div>
@@ -61,7 +67,7 @@
         {/snippet}
       </Tooltip.Trigger>
       <Tooltip.Content side="bottom">
-        TODO: Open the curated prompt library for creative inspiration.
+        Prompt library
       </Tooltip.Content>
     </Tooltip.Root>
 
@@ -81,7 +87,7 @@
         {/snippet}
       </Tooltip.Trigger>
       <Tooltip.Content side="bottom">
-        TODO: Expand the prompt editor for longer creative sessions.
+        Expand prompt
       </Tooltip.Content>
     </Tooltip.Root>
   </div>

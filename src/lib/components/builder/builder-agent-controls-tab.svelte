@@ -1,5 +1,4 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
   import {
     builderControlDefinitions,
     builderPromptKeywords,
@@ -16,12 +15,10 @@
 </script>
 
 <div class="bench-builder-panel__body">
-  <Card.Root>
-    <Card.Content class="bench-builder-section">
-      <BuilderPromptInput bind:value={promptText} />
-      <BuilderPromptKeywords keywords={builderPromptKeywords} />
-    </Card.Content>
-  </Card.Root>
+  <div class="bench-builder-prompt-block">
+    <BuilderPromptInput bind:value={promptText} />
+    <BuilderPromptKeywords keywords={builderPromptKeywords} />
+  </div>
 
   <BuilderControlsSurface controls={builderControlDefinitions} />
 
