@@ -1,36 +1,36 @@
 import { createNoise2D } from "simplex-noise";
 
 export interface HeightmapConfig {
-	/** Number of noise octaves layered together. */
-	octaves: number;
-	/** Maximum terrain height in world units. */
-	amplitude: number;
-	/** Base frequency — lower = wider hills. */
-	frequency: number;
-	/** How much each octave shrinks in amplitude (0–1). */
-	persistence: number;
+  amplitude: number;
+  frequency: number;
+  octaves: number;
+  persistence: number;
 }
 
 export const DEFAULT_HEIGHTMAP: HeightmapConfig = {
-	octaves: 5,
-	amplitude: 60,
-	frequency: 0.005,
-	persistence: 0.45,
+  amplitude: 60,
+  frequency: 0.005,
+  octaves: 5,
+  persistence: 0.45,
 };
 
 const noise2D = createNoise2D();
 
-/** Sample terrain height at world coordinates (x, z) using fractal Brownian motion. */
-export function getHeight(x: number, z: number, config: HeightmapConfig): number {
-	let value = 0;
-	let amp = config.amplitude;
-	let freq = config.frequency;
+export function getHeight(
+  worldX: number,
+  worldZ: number,
+  config: Partial<HeightmapConfig> = {},
+) {
+  const resolved = { ...DEFAULT_HEIGHTMAP, ...config };
+  let amplitude = resolved.amplitude;
+  let frequency = resolved.frequency;
+  let total = 0;
 
-	for (let i = 0; i < config.octaves; i++) {
-		value += noise2D(x * freq, z * freq) * amp;
-		amp *= config.persistence;
-		freq *= 2;
-	}
+  for (let octave = 0; octave < resolved.octaves; octave += 1) {
+    total += noise2D(worldX * frequency, worldZ * frequency) * amplitude;
+    amplitude *= resolved.persistence;
+    frequency *= 2;
+  }
 
-	return value;
+  return total;
 }

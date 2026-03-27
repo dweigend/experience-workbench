@@ -70,6 +70,12 @@ experience.
 - If the active runtime still needs a fallback path, keep it close to the TSL
   implementation and document why it exists.
 
+## Shared Snippet Library
+
+- Reusable reference patterns now live under `src/lib/library`.
+- Treat that folder as a snippet source, not as live runtime code.
+- Promote only proven patterns into the shared library.
+
 ## LLM Editing Hints
 
 - Edit only the file that matches the requested responsibility.

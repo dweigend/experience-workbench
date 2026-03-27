@@ -1,201 +1,163 @@
 import * as THREE from "three";
-import {
-	type ChunkRings,
-	createChunkRings,
-	type RingConfig,
-	type RingState,
-	recolorRings,
-	updateRings,
-} from "../rings";
-import { TerrainChunk } from "./chunk";
-import {
-	type ChunkDecorations,
-	createChunkDecorations,
-	type TerrainDecorationsConfig,
-} from "./decorations";
-import type { TerrainGeometryConfig } from "./geometry";
-import { DEFAULT_HEIGHTMAP, type HeightmapConfig } from "./heightmap";
+import { getHeight, type HeightmapConfig } from "./heightmap";
 
-export interface TerrainManagerConfig {
-	chunkSize?: number;
-	maxPool?: number;
-	getHeightmapConfig?: () => HeightmapConfig;
-	getRuntimeConfig?: () => {
-		viewRadius: number;
-		treeDensity: number;
-		ringCountPerChunk: number;
-	};
-	decorationsConfig?: TerrainDecorationsConfig;
-	geometryConfig?: TerrainGeometryConfig;
-	ringConfig?: Omit<RingConfig, "perChunk" | "chunkSize">;
+interface TerrainRuntimeConfig {
+  ringCountPerChunk: number;
+  treeDensity: number;
+  viewRadius: number;
 }
 
-const DEFAULTS: Required<TerrainManagerConfig> = {
-	chunkSize: 128,
-	maxPool: 30,
-	getHeightmapConfig: () => DEFAULT_HEIGHTMAP,
-	getRuntimeConfig: () => ({
-		viewRadius: 2,
-		treeDensity: 25,
-		ringCountPerChunk: 2,
-	}),
-	decorationsConfig: {},
-	geometryConfig: {},
-	ringConfig: {},
-};
-
-interface ChunkEntry {
-	terrain: TerrainChunk;
-	decorations: ChunkDecorations;
-	rings: ChunkRings;
+interface TerrainGeometryConfig {
+  colors?: {
+    bands: [number, number, number, number];
+    grass: number;
+    orange: number;
+    rock: number;
+    snow: number;
+    yellow: number;
+  };
+  segments: number;
 }
 
-/** Manages a chunk grid around the player with terrain, decorations, and rings. */
+interface TerrainManagerOptions {
+  chunkSize: number;
+  decorationsConfig: {
+    rocksPerChunk: number;
+    treesPerChunk: number;
+  };
+  geometryConfig: TerrainGeometryConfig;
+  getHeightmapConfig: () => HeightmapConfig;
+  getRuntimeConfig: () => TerrainRuntimeConfig;
+  maxPool: number;
+}
+
+const TERRAIN_TILE_MULTIPLIER = 6;
+
 export class TerrainManager {
-	readonly group = new THREE.Group();
-	readonly ringGroup = new THREE.Group();
+  group = new THREE.Group();
+  ringGroup = new THREE.Group();
 
-	private readonly chunkSize: number;
-	private readonly maxPool: number;
-	private readonly getHeightmapConfig: () => HeightmapConfig;
-	private readonly getRuntimeConfig: NonNullable<TerrainManagerConfig["getRuntimeConfig"]>;
-	private readonly decorationsConfig: TerrainDecorationsConfig;
-	private readonly geometryConfig: TerrainGeometryConfig;
-	private readonly ringConfig: Omit<RingConfig, "perChunk" | "chunkSize">;
-	private readonly active = new Map<string, ChunkEntry>();
-	private readonly pool: TerrainChunk[] = [];
+  private geometryConfig: TerrainGeometryConfig;
+  private heightmapConfig: HeightmapConfig;
+  private mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+  private options: TerrainManagerOptions;
 
-	constructor(config?: TerrainManagerConfig) {
-		const c = { ...DEFAULTS, ...config };
-		this.chunkSize = c.chunkSize;
-		this.maxPool = c.maxPool;
-		this.getHeightmapConfig = c.getHeightmapConfig;
-		this.getRuntimeConfig = c.getRuntimeConfig;
-		this.decorationsConfig = c.decorationsConfig;
-		this.geometryConfig = c.geometryConfig;
-		this.ringConfig = c.ringConfig;
-	}
+  constructor(options: TerrainManagerOptions) {
+    this.options = options;
+    this.geometryConfig = options.geometryConfig;
+    this.heightmapConfig = options.getHeightmapConfig();
+    this.mesh = this.createGroundMesh();
 
-	/** Call each frame with the player's world position. Returns collected rings count. */
-	update(position: THREE.Vector3): number {
-		const cx = Math.round(position.x / this.chunkSize);
-		const cz = Math.round(position.z / this.chunkSize);
+    this.group.add(this.mesh);
+  }
 
-		const needed = new Set<string>();
+  update(playerPosition: THREE.Vector3) {
+    this.heightmapConfig = this.options.getHeightmapConfig();
+    this.group.position.x =
+      Math.round(playerPosition.x / this.options.chunkSize) *
+      this.options.chunkSize;
+    this.group.position.z =
+      Math.round(playerPosition.z / this.options.chunkSize) *
+      this.options.chunkSize;
 
-		const runtime = this.getRuntimeConfig();
-		const viewRadius = runtime.viewRadius;
-		for (let dx = -viewRadius; dx <= viewRadius; dx++) {
-			for (let dz = -viewRadius; dz <= viewRadius; dz++) {
-				const gx = cx + dx;
-				const gz = cz + dz;
-				const key = `${gx},${gz}`;
-				needed.add(key);
+    this.applyHeights();
+    this.applyTerrainColors(this.mesh.geometry);
+  }
 
-				if (!this.active.has(key)) {
-					const config = this.getHeightmapConfig();
-					const terrain = this.acquireTerrain(gx, gz, config);
-					const decorations = createChunkDecorations(gx, gz, config, {
-						...this.decorationsConfig,
-						chunkSize: this.chunkSize,
-						treesPerChunk: runtime.treeDensity,
-					});
-					const rings = createChunkRings(gx, gz, config, {
-						...this.ringConfig,
-						perChunk: runtime.ringCountPerChunk,
-						chunkSize: this.chunkSize,
-					});
+  rebuildAllChunks() {
+    this.heightmapConfig = this.options.getHeightmapConfig();
+    this.applyHeights();
+    this.applyTerrainColors(this.mesh.geometry);
+  }
 
-					this.group.add(terrain.mesh);
-					this.group.add(decorations.group);
-					for (const ring of rings.rings) this.ringGroup.add(ring.mesh);
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
 
-					this.active.set(key, { terrain, decorations, rings });
-				}
-			}
-		}
+  private applyHeights() {
+    const position = this.mesh.geometry.attributes.position;
 
-		// Remove chunks outside view
-		for (const [key, entry] of this.active) {
-			if (!needed.has(key)) {
-				this.group.remove(entry.terrain.mesh);
-				this.group.remove(entry.decorations.group);
-				for (const ring of entry.rings.rings) this.ringGroup.remove(ring.mesh);
+    for (let index = 0; index < position.count; index += 1) {
+      const localX = position.getX(index);
+      const localZ = position.getY(index);
+      const worldX = localX + this.group.position.x;
+      const worldZ = -localZ + this.group.position.z;
+      const height = getHeight(worldX, worldZ, this.heightmapConfig);
 
-				entry.decorations.dispose();
-				entry.rings.dispose();
+      position.setZ(index, height);
+    }
 
-				this.active.delete(key);
-				this.recycleTerrain(entry.terrain);
-			}
-		}
+    position.needsUpdate = true;
+    this.mesh.geometry.computeVertexNormals();
+  }
 
-		// Check ring collection
-		let collected = 0;
-		for (const entry of this.active.values()) {
-			collected += updateRings(entry.rings.rings, position);
-		}
-		return collected;
-	}
+  private createGroundMesh() {
+    const size = this.options.chunkSize * TERRAIN_TILE_MULTIPLIER;
+    const segments = Math.max(8, this.geometryConfig.segments);
+    const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
+    const material = new THREE.MeshStandardMaterial({
+      color: this.geometryConfig.colors?.grass ?? 0x6aa85b,
+      flatShading: true,
+      vertexColors: Boolean(this.geometryConfig.colors),
+    });
+    const mesh = new THREE.Mesh(geometry, material);
 
-	/** Update color of all uncollected rings across active chunks. */
-	updateRingColors(hexColor: string): void {
-		for (const entry of this.active.values()) {
-			recolorRings(entry.rings.rings, hexColor);
-		}
-	}
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.receiveShadow = true;
 
-	/** Clear all active chunks so they regenerate with updated config (amplitude, frequency). */
-	rebuildAllChunks(): void {
-		for (const entry of this.active.values()) {
-			this.group.remove(entry.terrain.mesh);
-			this.group.remove(entry.decorations.group);
-			for (const ring of entry.rings.rings) this.ringGroup.remove(ring.mesh);
+    this.applyHeightsToGeometry(geometry);
+    this.applyTerrainColors(geometry);
 
-			entry.terrain.dispose();
-			entry.decorations.dispose();
-			entry.rings.dispose();
-		}
-		this.active.clear();
-		// Pool is also stale — clear it
-		for (const chunk of this.pool) chunk.dispose();
-		this.pool.length = 0;
-	}
+    return mesh;
+  }
 
-	/** Get all active ring states (for score display). */
-	getAllRings(): RingState[] {
-		const all: RingState[] = [];
-		for (const entry of this.active.values()) {
-			all.push(...entry.rings.rings);
-		}
-		return all;
-	}
+  private applyHeightsToGeometry(geometry: THREE.PlaneGeometry) {
+    const position = geometry.attributes.position;
 
-	private acquireTerrain(gx: number, gz: number, config: HeightmapConfig): TerrainChunk {
-		const recycled = this.pool.pop();
-		if (recycled) {
-			recycled.rebuild(gx, gz, this.chunkSize, config);
-			return recycled;
-		}
-		return new TerrainChunk(gx, gz, this.chunkSize, config, this.geometryConfig);
-	}
+    for (let index = 0; index < position.count; index += 1) {
+      const worldX = position.getX(index);
+      const worldZ = -position.getY(index);
+      const height = getHeight(worldX, worldZ, this.heightmapConfig);
 
-	private recycleTerrain(chunk: TerrainChunk): void {
-		if (this.pool.length < this.maxPool) {
-			this.pool.push(chunk);
-		} else {
-			chunk.dispose();
-		}
-	}
+      position.setZ(index, height);
+    }
 
-	dispose(): void {
-		for (const entry of this.active.values()) {
-			entry.terrain.dispose();
-			entry.decorations.dispose();
-			entry.rings.dispose();
-		}
-		for (const chunk of this.pool) chunk.dispose();
-		this.active.clear();
-		this.pool.length = 0;
-	}
+    position.needsUpdate = true;
+    geometry.computeVertexNormals();
+  }
+
+  private applyTerrainColors(geometry: THREE.PlaneGeometry) {
+    const palette = this.geometryConfig.colors;
+
+    if (!palette) {
+      return;
+    }
+
+    const colors = new Float32Array(geometry.attributes.position.count * 3);
+    const color = new THREE.Color();
+    const position = geometry.attributes.position;
+
+    for (let index = 0; index < position.count; index += 1) {
+      const height = position.getZ(index);
+
+      if (height < palette.bands[0]) {
+        color.setHex(palette.grass);
+      } else if (height < palette.bands[1]) {
+        color.setHex(palette.yellow);
+      } else if (height < palette.bands[2]) {
+        color.setHex(palette.orange);
+      } else if (height < palette.bands[3]) {
+        color.setHex(palette.rock);
+      } else {
+        color.setHex(palette.snow);
+      }
+
+      colors[index * 3] = color.r;
+      colors[index * 3 + 1] = color.g;
+      colors[index * 3 + 2] = color.b;
+    }
+
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  }
 }
