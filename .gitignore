@@ -24,3 +24,6 @@ config.json
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Local design reference mockups for builder UI work.
+dev/ui/
