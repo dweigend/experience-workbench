@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as Card from "$lib/components/ui/card";
 
+  // The code tab stays intentionally lightweight until a dedicated editor is wired in.
   const sampleCode = `import { Engine } from "@os/core";
 import { Grid, Monolith } from "./entities";
 
@@ -24,9 +25,7 @@ scene.initialize(() => {
     <div class="bench-builder-code__header">
       <div>
         <p class="bench-label">Scene.ts</p>
-        <p class="bench-text">
-          TODO: Replace this static code preview with a lightweight code editor.
-        </p>
+        <p class="bench-text">Static preview of the selected builder file.</p>
       </div>
       <span class="bench-builder-code__encoding">UTF-8</span>
     </div>

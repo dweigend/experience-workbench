@@ -46,6 +46,7 @@
 
   <Textarea
     bind:value
+    data-slot="builder-prompt-textarea"
     class="bench-builder-prompt-surface__textarea"
     placeholder="Describe the 3D scene architecture..."
   />

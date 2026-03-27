@@ -352,9 +352,10 @@
    */
   .bench-builder-prompt-surface {
     display: grid;
-    gap: 1rem;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.75rem;
     min-height: 20rem;
-    padding: 1.25rem;
+    padding: 0.9rem 1rem 0.95rem;
     border: 1px solid var(--line);
     border-radius: calc(var(--radius) + 0.35rem);
     background: color-mix(in oklab, var(--bg) 88%, black);
@@ -371,7 +372,7 @@
   .bench-builder-prompt-surface__title {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--fg);
@@ -388,15 +389,36 @@
     border-radius: 999px;
   }
 
+  .bench-builder-prompt-surface__icon-button {
+    margin-right: -0.1rem;
+  }
+
+  .bench-builder-prompt-surface__footer-button {
+    margin-right: -0.1rem;
+  }
+
   .bench-builder-prompt-surface__textarea {
-    min-height: 11rem;
+    min-height: 12rem;
     resize: none;
-    border: none;
-    padding: 0;
+    padding: 0.1rem 0;
     background: transparent;
     box-shadow: none;
     font-size: 1rem;
     line-height: 1.7;
+  }
+
+  .bench-builder-prompt-surface [data-slot="builder-prompt-textarea"] {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .bench-builder-prompt-surface
+    [data-slot="builder-prompt-textarea"]:focus-visible {
+    border: none;
+    box-shadow: none;
+    outline: none;
   }
 
   .bench-builder-prompt-surface__textarea::placeholder {
@@ -481,6 +503,10 @@
     height: 100%;
   }
 
+  .bench-builder-terminal {
+    background: color-mix(in oklab, var(--bg) 92%, black);
+  }
+
   .bench-builder-terminal__header,
   .bench-builder-version-history__header,
   .bench-builder-code__header {
@@ -501,13 +527,13 @@
 
   .bench-builder-terminal__scroll {
     overflow: hidden;
-    border-radius: calc(var(--radius) + 0.15rem);
-    background: color-mix(in oklab, var(--bg) 92%, black);
+    min-height: 0;
+    background: transparent;
   }
 
   .bench-builder-terminal__viewport {
-    max-height: 15rem;
-    padding: 0.95rem 1rem;
+    max-height: 15.5rem;
+    padding: 0;
   }
 
   .bench-builder-terminal__list {
@@ -547,14 +573,14 @@
    * Builder version history:
    * This is a custom timeline component rather than a generic list because the
    * future rollback workflow needs a calm, chronological mental model for
-   * non-technical users. We keep it lightweight now and leave restore actions
-   * as an explicit TODO.
+   * non-technical users. We keep it lightweight now and defer restore actions
+   * until the backend workflow is defined.
    */
   .bench-builder-version-history__list {
     position: relative;
     display: grid;
-    gap: 0.85rem;
-    padding-left: 0.8rem;
+    gap: 1rem;
+    padding-left: 0.65rem;
   }
 
   .bench-builder-version-history__list::before {
@@ -562,7 +588,7 @@
     position: absolute;
     top: 0.1rem;
     bottom: 0.1rem;
-    left: 0.25rem;
+    left: 0.18rem;
     width: 1px;
     background: color-mix(in oklab, var(--line) 94%, transparent);
   }
