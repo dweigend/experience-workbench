@@ -13,6 +13,7 @@ const AUTO_ENTRIES_END = "// AUTO-ENTRIES END";
 
 export interface CreateExperienceScaffoldInput {
 	title: string;
+	description?: string;
 	keywords?: string;
 	author?: string;
 	rootDir?: string;
@@ -61,7 +62,11 @@ export function parseKeywords(value?: string): string[] {
 		.filter(Boolean);
 }
 
-function createInitialDescription(title: string, keywords: string[]): string {
+function createInitialDescription(title: string, keywords: string[], description?: string): string {
+	if (description?.trim()) {
+		return description.trim();
+	}
+
 	if (keywords.length === 0) {
 		return `${title} — generated from template`;
 	}
@@ -144,7 +149,7 @@ export async function createExperienceScaffold(
 	const keywords = parseKeywords(input.keywords);
 	const id = createExperienceId(name);
 	const author = input.author?.trim() || "OpenCode";
-	const description = createInitialDescription(name, keywords);
+	const description = createInitialDescription(name, keywords, input.description);
 	const rootDir = input.rootDir ? resolve(input.rootDir) : EXPERIENCES_DIR;
 	const templateDir = join(rootDir, "template");
 	const targetDir = join(rootDir, id);
