@@ -18,29 +18,32 @@
 
 <Card.Root class="h-full overflow-hidden">
 	<Card.Content class="flex h-full min-h-[46rem] flex-col p-0">
-		<div class="flex items-center justify-center border-b p-3">
-			<Tooltip.Root>
-				<Tooltip.Trigger>
-					{#snippet child({ props })}
-						<Button
-							{...props}
-							aria-label="Add capability"
-							class="size-14 rounded-2xl"
-							size="icon-lg"
-							type="button"
-							variant="outline"
-						>
-							<PlusIcon />
-						</Button>
-					{/snippet}
-				</Tooltip.Trigger>
-				<Tooltip.Content side="right">
-					<p>Add capability</p>
-				</Tooltip.Content>
-			</Tooltip.Root>
-		</div>
+		<div class="flex flex-1 flex-col items-center gap-4 p-2">
+			<form method="POST" action="?/createExperience">
+				<input type="hidden" name="title" value="Untitled Experience" />
+				<input type="hidden" name="keywords" value="" />
+				<input type="hidden" name="author" value="" />
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								aria-label="Add new experience"
+								class="size-10 rounded-xl border-transparent bg-[var(--success)] text-[var(--bg)] shadow-sm hover:bg-[color-mix(in_oklab,var(--success)_88%,black)]"
+								size="icon"
+								type="submit"
+								variant="default"
+							>
+								<PlusIcon />
+							</Button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content side="right">
+						<p>Add new experience</p>
+					</Tooltip.Content>
+				</Tooltip.Root>
+			</form>
 
-		<div class="flex flex-1 flex-col items-center gap-6 p-4">
 			{#each capabilityItems as item (item.id)}
 				<Tooltip.Root>
 					<Tooltip.Trigger>
@@ -48,8 +51,8 @@
 							<Button
 								{...props}
 								aria-label={item.label}
-								class="size-18 rounded-[1.75rem]"
-								size="icon-lg"
+								class="size-10 rounded-xl"
+								size="icon"
 								type="button"
 								variant="outline"
 							>
@@ -63,27 +66,25 @@
 				</Tooltip.Root>
 			{/each}
 
-			<div class="mt-auto">
-				<Tooltip.Root>
-					<Tooltip.Trigger>
-						{#snippet child({ props })}
-							<Button
-								{...props}
-								aria-label="Add module"
-								class="size-18 rounded-[1.75rem]"
-								size="icon-lg"
-								type="button"
-								variant="outline"
-							>
-								<PlusIcon />
-							</Button>
-						{/snippet}
-					</Tooltip.Trigger>
-					<Tooltip.Content side="right">
-						<p>Add module</p>
-					</Tooltip.Content>
-				</Tooltip.Root>
-			</div>
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							aria-label="Add module"
+							class="size-10 rounded-xl"
+							size="icon"
+							type="button"
+							variant="outline"
+						>
+							<PlusIcon />
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content side="right">
+					<p>Add module</p>
+				</Tooltip.Content>
+			</Tooltip.Root>
 		</div>
 	</Card.Content>
 </Card.Root>

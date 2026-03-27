@@ -25,18 +25,10 @@ function isExperienceBuilderModuleId(
 export const actions: Actions = {
   createExperience: async ({ request }) => {
     const formData = await request.formData();
-    const title = String(formData.get("title") ?? "").trim();
+    const title =
+      String(formData.get("title") ?? "").trim() || "Untitled Experience";
     const keywords = String(formData.get("keywords") ?? "").trim();
     const author = String(formData.get("author") ?? "").trim();
-
-    if (!title) {
-      return fail(400, {
-        createExperienceError: "Bitte einen Titel eingeben.",
-        title,
-        keywords,
-        author,
-      });
-    }
 
     const created = await createExperienceScaffold({
       title,

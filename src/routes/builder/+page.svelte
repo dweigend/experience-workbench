@@ -12,7 +12,7 @@
 <section class="bench-stack">
   <section class="rounded-xl border bg-card/40 p-2">
     <div class="flex gap-2">
-      <div class="w-[6.5rem] shrink-0">
+      <div class="w-[3.75rem] shrink-0">
         <BuilderCapabilityRail />
       </div>
 
