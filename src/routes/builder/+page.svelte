@@ -16,16 +16,14 @@
     </div>
 
     <Resizable.PaneGroup
-      class="min-h-[46rem] min-w-0 flex-1"
+      class="min-h-[46rem] min-w-0 flex-1  gap-0.5"
       direction="horizontal"
     >
-      <Resizable.Pane defaultSize={48} minSize={30}>
+      <Resizable.Pane>
         <BuilderAgentPanel />
       </Resizable.Pane>
-      <Resizable.Handle
-        class="mx-1 bg-transparent after:w-1 after:bg-transparent"
-      />
-      <Resizable.Pane defaultSize={52} minSize={28}>
+      <Resizable.Handle class="bg-transparent" />
+      <Resizable.Pane>
         <BuilderPreviewPane />
       </Resizable.Pane>
     </Resizable.PaneGroup>
