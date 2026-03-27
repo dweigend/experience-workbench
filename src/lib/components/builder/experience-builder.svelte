@@ -1,14 +1,15 @@
 <script lang="ts">
+  import ExperienceBuilderAgentPanel from "./experience-builder/experience-builder-agent-panel.svelte";
+  import ExperienceBuilderCapabilityRail from "./experience-builder/experience-builder-capability-rail.svelte";
   import ExperienceBuilderCreateExperienceCard from "./experience-builder/experience-builder-create-experience-card.svelte";
   import ExperienceBuilderHeader from "./experience-builder/experience-builder-header.svelte";
-  import ExperienceBuilderLatestResponseCard from "./experience-builder/experience-builder-latest-response-card.svelte";
-  import ExperienceBuilderModulePromptCard from "./experience-builder/experience-builder-module-prompt-card.svelte";
+  import ExperienceBuilderPreviewPane from "./experience-builder/experience-builder-preview-pane.svelte";
   import ExperienceBuilderStatusGrid from "./experience-builder/experience-builder-status-grid.svelte";
-  import ExperienceBuilderWorkspaceTargetCard from "./experience-builder/experience-builder-workspace-target-card.svelte";
   import type {
     ExperienceBuilderData,
     ExperienceBuilderForm,
   } from "./experience-builder/experience-builder.types";
+  import * as Resizable from "$lib/components/ui/resizable";
 
   interface Props {
     data: ExperienceBuilderData;
@@ -64,22 +65,41 @@
 
   <div class="bench-grid">
     <ExperienceBuilderCreateExperienceCard {form} />
-    <ExperienceBuilderWorkspaceTargetCard
-      {data}
-      {form}
-      bind:selectedExperienceId
-      bind:selectedModuleId
-      {selectedExperience}
-      {selectedModule}
-    />
+    <section class="bench-stack rounded-xl border bg-card p-4">
+      <p class="bench-label">Workspace model</p>
+      <p class="bench-text">
+        Capability rail, agent panel, and live preview now share one builder
+        workspace. Logging and versioning stay visible as explicit placeholders
+        until the backend model is implemented.
+      </p>
+    </section>
   </div>
 
-  <ExperienceBuilderModulePromptCard
-    {data}
-    {form}
-    {selectedExperienceId}
-    {selectedModuleId}
-  />
-
-  <ExperienceBuilderLatestResponseCard {form} />
+  <section class="rounded-xl border bg-card/40 p-2">
+    <Resizable.PaneGroup class="min-h-[46rem]" direction="horizontal">
+      <Resizable.Pane defaultSize={22} minSize={18}>
+        <ExperienceBuilderCapabilityRail
+          {data}
+          {form}
+          bind:selectedExperienceId
+          bind:selectedModuleId
+          {selectedExperience}
+        />
+      </Resizable.Pane>
+      <Resizable.Handle withHandle />
+      <Resizable.Pane defaultSize={38} minSize={30}>
+        <ExperienceBuilderAgentPanel
+          {data}
+          {form}
+          {selectedExperienceId}
+          {selectedModuleId}
+          {selectedModule}
+        />
+      </Resizable.Pane>
+      <Resizable.Handle withHandle />
+      <Resizable.Pane defaultSize={40} minSize={28}>
+        <ExperienceBuilderPreviewPane {selectedExperienceId} />
+      </Resizable.Pane>
+    </Resizable.PaneGroup>
+  </section>
 </section>
