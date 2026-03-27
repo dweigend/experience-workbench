@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { Tabs } from "bits-ui";
   import CodeXmlIcon from "@lucide/svelte/icons/code-xml";
   import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
   import * as Card from "$lib/components/ui/card";
-  import * as Tabs from "$lib/components/ui/tabs";
 
   type BuilderPanelTab = "controls" | "code";
 
@@ -10,27 +10,20 @@
 </script>
 
 <Card.Root class="h-full">
-  <Card.Header class="border-b pb-4">
-    <div class="space-y-2">
-      <Card.Title>Agent panel</Card.Title>
-      <Card.Description>Center workspace area.</Card.Description>
-    </div>
-  </Card.Header>
-
   <Card.Content class="h-[calc(100%-6.5rem)] p-0">
-    <Tabs.Root bind:value={selectedPanelTab}>
-      <Tabs.List
-        class="grid w-full grid-cols-2 rounded-none border-b bg-transparent p-0"
-      >
-        <Tabs.Trigger class="rounded-none border-r py-3" value="controls">
-          <SlidersHorizontalIcon />
-          Controls
-        </Tabs.Trigger>
-        <Tabs.Trigger class="rounded-none py-3" value="code">
-          <CodeXmlIcon />
-          Code
-        </Tabs.Trigger>
-      </Tabs.List>
+    <Tabs.Root bind:value={selectedPanelTab} class="bench-builder-tabs">
+      <div class="bench-builder-tabs__frame">
+        <Tabs.List class="bench-builder-tabs__list">
+          <Tabs.Trigger class="bench-builder-tabs__trigger" value="controls">
+            <SlidersHorizontalIcon />
+            Controls
+          </Tabs.Trigger>
+          <Tabs.Trigger class="bench-builder-tabs__trigger" value="code">
+            <CodeXmlIcon />
+            Code
+          </Tabs.Trigger>
+        </Tabs.List>
+      </div>
 
       <Tabs.Content class="m-0 p-4" value="controls">
         <div class="grid gap-4">

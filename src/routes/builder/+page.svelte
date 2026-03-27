@@ -10,24 +10,24 @@
 </svelte:head>
 
 <section class="bench-stack">
-  <section class="rounded-xl border bg-card/40 p-2">
-    <div class="flex gap-2">
-      <div class="w-[3.75rem] shrink-0">
-        <BuilderCapabilityRail />
-      </div>
-
-      <Resizable.PaneGroup
-        class="min-h-[46rem] min-w-0 flex-1"
-        direction="horizontal"
-      >
-        <Resizable.Pane defaultSize={48} minSize={30}>
-          <BuilderAgentPanel />
-        </Resizable.Pane>
-        <Resizable.Handle withHandle />
-        <Resizable.Pane defaultSize={52} minSize={28}>
-          <BuilderPreviewPane />
-        </Resizable.Pane>
-      </Resizable.PaneGroup>
+  <div class="flex gap-2">
+    <div class="w-[3.75rem] shrink-0">
+      <BuilderCapabilityRail />
     </div>
-  </section>
+
+    <Resizable.PaneGroup
+      class="min-h-[46rem] min-w-0 flex-1"
+      direction="horizontal"
+    >
+      <Resizable.Pane defaultSize={48} minSize={30}>
+        <BuilderAgentPanel />
+      </Resizable.Pane>
+      <Resizable.Handle
+        class="mx-1 bg-transparent after:w-1 after:bg-transparent"
+      />
+      <Resizable.Pane defaultSize={52} minSize={28}>
+        <BuilderPreviewPane />
+      </Resizable.Pane>
+    </Resizable.PaneGroup>
+  </div>
 </section>
