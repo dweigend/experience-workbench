@@ -21,6 +21,8 @@ into a file-oriented workstation with:
 ### Implemented
 
 - `/builder` route exists and uses the local OpenCode runtime.
+- The workspace shell now uses one canonical global sidebar data source across
+  `Catalog`, `Builder`, and `OpenCode`.
 - New experiences are scaffolded from the builder-oriented template.
 - The template can be previewed directly through a dedicated template preview
   entry without scaffolding a temporary experience first.
@@ -38,8 +40,20 @@ into a file-oriented workstation with:
   easier for smaller LLMs to edit safely.
 - The current builder component has been split into smaller Svelte modules so
   the new UI can now be implemented incrementally.
-- The current preview still happens through `/play/[id]`, not inside the builder
-  surface.
+- The builder now exposes a workstation layout with:
+  - a curated capability rail
+  - a center agent panel with `Controls` and `Code`
+  - an embedded preview pane based on `/play/[id]`
+- The capability rail can open existing experiences or scaffold new ones from
+  one dialog flow.
+- The center panel supports a compact collapsed rail mode to prioritize the live
+  preview.
+- The `Code` tab now uses CodeMirror 6 through a dedicated wrapper component.
+- The `Code` tab supports:
+  - loading the selected module source
+  - local edits with dirty tracking
+  - explicit `Save` and `Discard` actions
+  - preview refresh after successful save
 
 ### Implemented But Still Transitional
 
@@ -47,8 +61,13 @@ into a file-oriented workstation with:
   `config.ts`.
 - Parameter metadata already exists through `parameters.ts` and currently
   supports `number`, `boolean`, and `color`.
-- The current UI still reflects the old card-based MVP instead of the new
-  workstation mockup.
+- The preview refresh currently does a full embedded `/play/[id]` reload after
+  save instead of an incremental runtime patch.
+- Existing controls, logs, and version history in the `Controls` tab are still
+  placeholders and are not yet driven by runtime or OpenCode data.
+- The current save flow writes the selected source file directly and is ready
+  for OpenCode-backed orchestration, but prompt execution is not yet wired into
+  the new panel chrome.
 
 ## Target UI Model
 
@@ -145,9 +164,8 @@ The lower-left box is reserved for a live OpenCode text stream.
 
 Important:
 
-- do not implement live streaming in the first UI pass
-- render this area as a placeholder panel only
-- annotate the code and the docs clearly that log streaming is a follow-up step
+- the current UI still uses a placeholder panel only
+- log streaming remains a follow-up step after the first backend integration
 
 TODO:
 
@@ -160,16 +178,15 @@ The lower-right box is reserved for git tree or checkpoint visualization.
 
 Important:
 
-- do not implement versioning in the first UI pass
-- render this area as a placeholder panel only
-- document that rollback and checkpoints are a later workflow milestone
+- the current UI still uses a placeholder panel only
+- rollback and checkpoints remain a later workflow milestone
 
 TODO:
 
-- define checkpoint model per experience
-- expose commit or checkpoint metadata in the builder UI
-- add rollback and diff navigation only after the underlying versioning model is
-  stable
+- define an experience-local checkpoint model that does not create nested git
+  repositories
+- expose checkpoint metadata in the builder UI
+- add rollback and diff navigation only after the underlying model is stable
 
 ### 3. Code Mode
 
@@ -186,6 +203,26 @@ Requirements:
 
 The code surface is primarily for inspection and direct edits around the same
 capability boundary that the prompt editor uses.
+
+### Current Integration State
+
+The current implementation treats the `Code` tab as the first fully functional
+ editing surface inside the new workstation chrome.
+
+Implemented:
+
+- selected builder module source is loaded server-side
+- edits stay scoped to the selected module file
+- save uses a revision token to avoid blind overwrite races
+- discard resets local state to the last loaded server version
+- preview reload is triggered after successful save
+
+Still missing:
+
+- prompt submission from the `Controls` tab into OpenCode
+- module-aware prompt construction
+- log streaming from OpenCode runs back into the panel
+- checkpoint/version metadata tied to saved edits
 
 ## Recommended Editor Choice
 
@@ -232,8 +269,8 @@ experience so the user can immediately see the impact of changes.
 
 Current repo reality:
 
-- preview exists only through `/play/[id]`
-- the builder does not yet host the renderer inline
+- preview still uses the `/play/[id]` runtime
+- the builder now hosts that runtime inline through an embedded preview pane
 
 Target behavior:
 
@@ -244,7 +281,7 @@ Target behavior:
 
 Deliberately deferred for the first UI pass:
 
-- true live reload orchestration between editor and preview
+- true in-place live reload orchestration between editor and preview
 - inline render error overlays
 - preview session persistence and performance tooling
 
@@ -410,19 +447,22 @@ Rules:
 ### Current Workflow
 
 1. Select an existing experience or create a new one from the local scaffold.
-2. Choose a capability tab.
-3. Submit a prompt scoped to exactly one file.
-4. Review the OpenCode response and changed files.
-5. Preview the experience through the existing `/play/[id]` route.
+2. Choose a capability in the left rail.
+3. Use `Controls` for placeholders and prompt composition.
+4. Use `Code` to inspect or edit the selected module file directly.
+5. Save or discard local edits.
+6. Preview the result in the embedded `/play/[id]` pane.
 
 ### Target Workflow
 
 1. Select an experience.
 2. Pick a capability from the left rail.
 3. Use the `Controls` tab to prompt and adjust capability-local controls.
-4. Switch to the `Code` tab when direct code inspection or editing is needed.
-5. Observe the live preview pane while iterating.
-6. Use log and versioning panels once those backend features exist.
+4. Submit a module-scoped OpenCode task.
+5. Review streamed logs, proposed edits, and checkpoint metadata.
+6. Switch to the `Code` tab when direct inspection or manual edits are needed.
+7. Observe the live preview pane while iterating.
+8. Use checkpoint navigation once the backend model exists.
 
 ## Implementation Principles
 
@@ -440,21 +480,91 @@ Rules:
 ## Deliberately Deferred
 
 - live OpenCode log streaming
-- git tree visualization and rollback UI
-- embedded live preview implementation
+- checkpoint visualization and rollback UI
 - automated migration of legacy experiences to the new structure
 - uncontrolled multi-file agent edits in one action
 
 ## Next Development Steps
 
-1. Build the new builder pane layout with shadcn-svelte tabs, cards, scroll
-   areas, sliders, and resizable panes.
-2. Introduce capability-aware control rendering from declarative parameter
-   metadata.
-3. Add a CodeMirror 6 wrapper for the `Code` tab.
-4. Embed the play renderer as a live preview pane.
-5. Implement log streaming and versioning only after the placeholder UI is in
-   place and the backend model is defined.
+1. Wire the `Controls` tab to OpenCode so prompts execute against the currently
+   selected module boundary.
+2. Introduce a curated prompt catalog plus module-specific prompt presets.
+3. Replace placeholder controls with capability-aware parameter rendering from
+   declarative metadata.
+4. Define and implement an experience-local checkpoint model that avoids nested
+   git repositories.
+5. Rework the builder template so modular UI surfaces and builder metadata are
+   first-class instead of follow-up additions.
+6. Implement log streaming and checkpoint browsing after the backend contracts
+   are stable.
+
+## Open Architecture Questions
+
+### 1. Experience Versioning Without Nested Git
+
+Nested git repositories inside `src/lib/experiences/*` are the wrong fit for
+this project because the whole app already lives in one parent repository.
+
+Recommended direction:
+
+- keep one top-level git repository only
+- store experience checkpoints as app-managed metadata, not as nested git state
+- create checkpoint snapshots per experience in a dedicated app folder such as:
+
+```text
+.local/builder-checkpoints/<experience-id>/<timestamp>/
+```
+
+- each checkpoint stores:
+  - changed file list
+  - serialized prompt metadata
+  - base revision
+  - optional diff patch or full file snapshots
+
+This gives the builder rollback/history semantics without fighting GitHub or
+creating a second repository model inside the app tree.
+
+### 2. Prompt Catalog And Module-Specific Prompting
+
+The builder should not rely on ad hoc free-text prompting alone.
+
+Recommended direction:
+
+- keep one shared prompt catalog for reusable edit intents
+- add module-specific prompt presets per builder capability
+- keep prompts declarative and versioned in the main repo
+
+Suggested structure:
+
+```text
+src/lib/builder-prompts/catalog.ts
+src/lib/builder-prompts/modules/manifest.ts
+src/lib/builder-prompts/modules/world.ts
+src/lib/builder-prompts/modules/environment.ts
+```
+
+Each module prompt definition should contain:
+
+- system framing
+- allowed file boundary
+- module-specific examples
+- guardrails for what must not be edited
+
+### 3. Template Rework For Modular UI
+
+The builder-oriented template already splits runtime code by capability, but it
+still needs a second pass so UI-facing and builder-facing metadata are easier to
+derive.
+
+Recommended direction:
+
+- keep the runtime files flat and capability-oriented
+- add first-class builder metadata for:
+  - capability ordering
+  - parameter ownership
+  - prompt ownership
+  - optional UI surfaces per capability
+- avoid pushing UI assembly logic into the Svelte view layer
 
 ## References
 

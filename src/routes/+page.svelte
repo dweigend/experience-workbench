@@ -1,28 +1,21 @@
 <script lang="ts">
-  import PlayIcon from "@lucide/svelte/icons/play";
-  import { Button } from "$lib/components/ui/button";
-  import * as Card from "$lib/components/ui/card";
-  import { Input } from "$lib/components/ui/input";
-  import { Separator } from "$lib/components/ui/separator";
-  import * as Table from "$lib/components/ui/table";
-  import WorkspaceShell from "$lib/components/workspace-shell.svelte";
-  import type { ActionData, PageData } from "./$types";
+import PlayIcon from "@lucide/svelte/icons/play";
+import { Button } from "$lib/components/ui/button";
+import * as Card from "$lib/components/ui/card";
+import { Input } from "$lib/components/ui/input";
+import { Separator } from "$lib/components/ui/separator";
+import * as Table from "$lib/components/ui/table";
+import WorkspaceShell from "$lib/components/workspace-shell.svelte";
+import type { ActionData, PageData } from "./$types";
 
-  let props: { data: PageData; form: ActionData } = $props();
+let props: { data: PageData; form: ActionData } = $props();
 </script>
 
 <svelte:head>
   <title>Experience Bench</title>
 </svelte:head>
 
-<WorkspaceShell
-  eyebrow="Workspace"
-  title="Experience Catalog"
-  experiences={props.data.experiences.map((experience) => ({
-    id: experience.id,
-    name: experience.name,
-  }))}
->
+<WorkspaceShell eyebrow="Workspace" title="Experience Catalog">
   <Card.Root>
     <Card.Header>
       <div class="bench-row">

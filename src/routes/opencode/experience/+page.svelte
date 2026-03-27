@@ -10,13 +10,6 @@ let props: { data: PageData; form: ActionData } = $props();
   <title>OpenCode Experience Editor</title>
 </svelte:head>
 
-<WorkspaceShell
-  eyebrow="Workspace"
-  title="OpenCode Experience Editor"
-  experiences={props.data.experiences.map((experience) => ({
-    id: experience.id,
-    name: experience.name,
-  }))}
->
+<WorkspaceShell eyebrow="Workspace" title="OpenCode Experience Editor">
   <OpencodeExperienceEditor data={props.data} form={props.form} />
 </WorkspaceShell>

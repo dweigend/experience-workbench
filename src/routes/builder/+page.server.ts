@@ -1,15 +1,21 @@
-import { fail } from "@sveltejs/kit";
+import { fail, redirect } from "@sveltejs/kit";
 
 import {
-	getExperienceBuilderModuleDefinition,
 	type ExperienceBuilderModuleId,
+	getExperienceBuilderModuleDefinition,
 } from "$lib/experiences/builder";
 import { addExperienceBuilderModule } from "$lib/experiences/builder.server";
+import { getExperience } from "$lib/experiences/catalog";
 import { createExperienceScaffold } from "$lib/experiences/scaffold.server";
+import {
+	ExperienceSourceConflictError,
+	readExperienceBuilderModuleSource,
+	writeExperienceBuilderModuleSource,
+} from "$lib/experiences/source.server";
 import { draftExperienceWithOpencode } from "$lib/opencode/draft-experience-with-opencode.server";
 import { editExperienceModuleWithOpencode } from "$lib/opencode/edit-experience-module-with-opencode.server";
 import { isOpenRouterCredentialError } from "$lib/opencode/openrouter-errors.server";
-import type { Actions } from "./$types";
+import type { Actions, PageServerLoad } from "./$types";
 
 function isExperienceBuilderModuleId(value: string): value is ExperienceBuilderModuleId {
 	try {
@@ -18,6 +24,15 @@ function isExperienceBuilderModuleId(value: string): value is ExperienceBuilderM
 	} catch {
 		return false;
 	}
+}
+
+function buildBuilderHref(experienceId: string, moduleId: string): string {
+	const searchParams = new URLSearchParams({
+		experience: experienceId,
+		module: moduleId,
+	});
+
+	return `/builder?${searchParams.toString()}`;
 }
 
 export const actions: Actions = {
@@ -36,36 +51,17 @@ export const actions: Actions = {
 		});
 
 		try {
-			const draft = await draftExperienceWithOpencode({
+			await draftExperienceWithOpencode({
 				experienceId: created.id,
 				title: created.name,
 				description,
 				keywords: created.keywords,
 			});
-
-			return {
-				author,
-				createExperienceMessage: draft.answer,
-				description,
-				keywords,
-				selectedExperienceId: created.id,
-				selectedModuleId: "manifest",
-				title,
-			};
 		} catch (error) {
-			return {
-				author,
-				createExperienceMessage:
-					error instanceof Error
-						? error.message
-						: "Experience wurde erstellt, aber OpenCode konnte den Scaffold nicht ergänzen.",
-				description,
-				keywords,
-				selectedExperienceId: created.id,
-				selectedModuleId: "manifest",
-				title,
-			};
+			console.error("Failed to draft scaffold with OpenCode", error);
 		}
+
+		redirect(303, buildBuilderHref(created.id, "manifest"));
 	},
 	addModule: async ({ request }) => {
 		const formData = await request.formData();
@@ -80,16 +76,10 @@ export const actions: Actions = {
 		}
 
 		try {
-			const created = await addExperienceBuilderModule({
+			await addExperienceBuilderModule({
 				experienceId,
 				moduleId,
 			});
-
-			return {
-				moduleMessage: `${created.title} hinzugefügt.`,
-				selectedExperienceId: experienceId,
-				selectedModuleId: moduleId,
-			};
 		} catch (error) {
 			return fail(400, {
 				moduleError: error instanceof Error ? error.message : "Modul konnte nicht angelegt werden.",
@@ -97,6 +87,8 @@ export const actions: Actions = {
 				selectedModuleId: moduleId,
 			});
 		}
+
+		redirect(303, buildBuilderHref(experienceId, moduleId));
 	},
 	editModule: async ({ request }) => {
 		const formData = await request.formData();
@@ -138,4 +130,85 @@ export const actions: Actions = {
 			});
 		}
 	},
+	saveModuleSource: async ({ request }) => {
+		const formData = await request.formData();
+		const experienceId = String(formData.get("experienceId") ?? "").trim();
+		const moduleId = String(formData.get("moduleId") ?? "").trim();
+		const content = String(formData.get("content") ?? "");
+		const baseRevision = String(formData.get("baseRevision") ?? "").trim();
+
+		if (!experienceId || !isExperienceBuilderModuleId(moduleId) || !baseRevision) {
+			return fail(400, {
+				moduleSourceDraft: content,
+				moduleSourceError: "Experience, module, and revision are required.",
+				selectedExperienceId: experienceId,
+				selectedModuleId: moduleId,
+			});
+		}
+
+		try {
+			const saved = await writeExperienceBuilderModuleSource({
+				experienceId,
+				moduleId,
+				content,
+				baseRevision,
+			});
+
+			return {
+				moduleSourceDraft: saved.content,
+				moduleSourceMessage: `${saved.fileName} saved.`,
+				selectedExperienceId: experienceId,
+				selectedModuleId: moduleId,
+			};
+		} catch (error) {
+			return fail(error instanceof ExperienceSourceConflictError ? 409 : 500, {
+				moduleSourceDraft: content,
+				moduleSourceError:
+					error instanceof Error ? error.message : "Module source could not be saved.",
+				selectedExperienceId: experienceId,
+				selectedModuleId: moduleId,
+			});
+		}
+	},
+};
+
+export const load: PageServerLoad = async ({ parent }) => {
+	const data = await parent();
+	const selectedExperience =
+		data.experiences.find((experience) => experience.id === data.selectedExperienceId) ?? null;
+	const selectedModule =
+		selectedExperience?.modules.find((module) => module.id === data.selectedModuleId) ?? null;
+
+	let selectedModuleSource = null;
+	let selectedModuleSourceError: string | null = null;
+	let selectedExperiencePreviewAvailable = false;
+
+	if (selectedExperience && selectedModule && isExperienceBuilderModuleId(selectedModule.id)) {
+		try {
+			selectedModuleSource = await readExperienceBuilderModuleSource({
+				experienceId: selectedExperience.id,
+				moduleId: selectedModule.id,
+			});
+		} catch (error) {
+			selectedModuleSourceError =
+				error instanceof Error ? error.message : "Module source could not be loaded.";
+		}
+	}
+
+	if (selectedExperience) {
+		try {
+			getExperience(selectedExperience.id);
+			selectedExperiencePreviewAvailable = true;
+		} catch {
+			selectedExperiencePreviewAvailable = false;
+		}
+	}
+
+	return {
+		selectedExperience,
+		selectedExperiencePreviewAvailable,
+		selectedModule,
+		selectedModuleSource,
+		selectedModuleSourceError,
+	};
 };

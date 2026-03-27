@@ -1,27 +1,23 @@
 <script lang="ts">
+import { page } from "$app/state";
 import type { Snippet } from "svelte";
 import AppSidebar from "$lib/components/app-sidebar.svelte";
 import { Separator } from "$lib/components/ui/separator";
 import * as Sidebar from "$lib/components/ui/sidebar";
 
-type ExperienceItem = {
-	id: string;
-	name: string;
-};
-
 let {
 	eyebrow,
 	title,
-	experiences,
 	contentWidth = "default",
 	children,
 }: {
 	eyebrow: string;
 	title: string;
-	experiences: ExperienceItem[];
 	contentWidth?: "default" | "full";
 	children?: Snippet;
 } = $props();
+
+const experiences = $derived(page.data.workspaceExperiences ?? []);
 </script>
 
 <Sidebar.Provider>

@@ -1,6 +1,7 @@
 // Registers the bench experiences that can be loaded by the browser preview harness.
 
 // AUTO-IMPORTS START
+import { manifest as experience20260327125724Garten } from "./20260327-125724-garten";
 import { manifest as templateManifest } from "./template";
 import type { ExperienceManifest } from "./types";
 
@@ -8,6 +9,7 @@ import type { ExperienceManifest } from "./types";
 
 const CATALOG: Record<string, ExperienceManifest> = {
   // AUTO-ENTRIES START
+  "20260327-125724-garten": experience20260327125724Garten,
   // AUTO-ENTRIES END
 };
 

@@ -1,6 +1,5 @@
-import {
-	listExperienceBuilderWorkspaceOptions,
-} from "$lib/experiences/builder.server";
+import { listExperienceBuilderWorkspaceOptions } from "$lib/experiences/builder.server";
+import { listExperiences } from "$lib/experiences/catalog";
 import { getLocalOpencodeStatus } from "$lib/opencode/local-instance.server";
 import { readOpencodeSettings } from "$lib/opencode/opencode-settings-store.server";
 import { getOpenRouterStatus } from "$lib/opencode/openrouter-auth.server";
@@ -13,11 +12,21 @@ export const load: LayoutServerLoad = async ({ url }) => {
 		getOpenRouterStatus(),
 		readOpencodeSettings(),
 	]);
-	const selectedExperienceId = url.searchParams.get("experience") ?? experiences[0]?.id ?? "";
+	const previewableExperienceIds = new Set(listExperiences().map((experience) => experience.id));
+	const defaultExperience =
+		experiences.find(
+			(experience) => previewableExperienceIds.has(experience.id) && experience.modules.length > 0,
+		) ??
+		experiences.find((experience) => experience.modules.length > 0) ??
+		experiences.find((experience) => previewableExperienceIds.has(experience.id)) ??
+		experiences[0];
+	const selectedExperienceId = url.searchParams.get("experience") ?? defaultExperience?.id ?? "";
 	const selectedExperience =
-		experiences.find((experience) => experience.id === selectedExperienceId) ?? experiences[0];
+		experiences.find((experience) => experience.id === selectedExperienceId) ?? defaultExperience;
 	const requestedModuleId = url.searchParams.get("module") ?? "";
-	const selectedModuleId = selectedExperience?.modules.some((module) => module.id === requestedModuleId)
+	const selectedModuleId = selectedExperience?.modules.some(
+		(module) => module.id === requestedModuleId,
+	)
 		? requestedModuleId
 		: (selectedExperience?.modules[0]?.id ?? "");
 
