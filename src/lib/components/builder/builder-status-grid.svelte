@@ -1,9 +1,9 @@
 <script lang="ts">
 	import * as Card from "$lib/components/ui/card";
-	import type { BuilderExperience, ExperienceBuilderData } from "./experience-builder.types";
+	import type { BuilderExperience, BuilderPageData } from "./builder.types";
 
 	interface Props {
-		data: ExperienceBuilderData;
+		data: BuilderPageData;
 		selectedExperience: BuilderExperience | undefined;
 	}
 

@@ -4,10 +4,10 @@
 	import { Button } from "$lib/components/ui/button";
 	import * as Card from "$lib/components/ui/card";
 	import { Input } from "$lib/components/ui/input";
-	import type { ExperienceBuilderForm } from "./experience-builder.types";
+	import type { BuilderPageForm } from "./builder.types";
 
 	interface Props {
-		form: ExperienceBuilderForm;
+		form: BuilderPageForm;
 	}
 
 	let { form }: Props = $props();

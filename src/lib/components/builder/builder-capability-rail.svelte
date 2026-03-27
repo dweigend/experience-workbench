@@ -18,13 +18,13 @@
 	import { ScrollArea } from "$lib/components/ui/scroll-area";
 	import type {
 		BuilderExperience,
-		ExperienceBuilderData,
-		ExperienceBuilderForm,
-	} from "./experience-builder.types";
+		BuilderPageData,
+		BuilderPageForm,
+	} from "./builder.types";
 
 	interface Props {
-		data: ExperienceBuilderData;
-		form: ExperienceBuilderForm;
+		data: BuilderPageData;
+		form: BuilderPageForm;
 		selectedExperienceId: string;
 		selectedModuleId: string;
 		selectedExperience: BuilderExperience | undefined;
