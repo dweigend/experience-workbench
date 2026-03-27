@@ -583,6 +583,16 @@
     padding-left: 0.65rem;
   }
 
+  .bench-builder-version-history__scroll {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .bench-builder-version-history__viewport {
+    max-height: 15.5rem;
+    padding: 0;
+  }
+
   .bench-builder-version-history__list::before {
     content: "";
     position: absolute;
