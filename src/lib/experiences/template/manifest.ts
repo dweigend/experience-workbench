@@ -1,45 +1,56 @@
 // Responsibility:
-// Define the public experience contract and wire the focused runtime modules together.
-// Keep runtime behavior in player.ts, world.ts, environment.ts, settings.ts, and shaders.ts.
+// Hidden kernel file. Define the public experience contract, wire layer
+// lifecycles together, and keep the exported surface stable for the platform.
+//
+// Rules:
+// - Do not treat this as a normal designer editing surface.
+// - Keep orchestration here; keep domain behavior inside the visible layer files.
+// - Preserve placeholder strings so scaffold.server.ts can still stamp new ids.
 
 import type { ExperienceManifest } from "../types";
-import {
-  createEnvironment,
-  disposeEnvironment,
-  updateEnvironment,
-} from "./environment";
-import {
-  createInitialPlayerState,
-  createTemplatePlayer,
-  updatePlayer,
-} from "./player";
-import { parameters } from "./parameters";
-import { applySettings } from "./settings";
-import type { TemplateState } from "./state";
-import { createWorld, disposeWorld, updateWorld } from "./world";
-
-const TEMPLATE_SCENE_DEFAULTS = {
-  background: "#79b8ff",
-  fogNear: 80,
-  fogFar: 260,
-  fogColor: "#79b8ff",
-  ambientIntensity: 0.45,
-  sunIntensity: 1.4,
-  sunColor: "#fff2c2",
-  sunPosition: { x: 120, y: 180, z: 40 },
-} as const;
+import { createAtmosphereLayer, disposeAtmosphereLayer, controls as atmosphereControls, updateAtmosphereLayer } from "./atmosphere";
+import { createEffectsLayer, disposeEffectsLayer, controls as effectsControls, updateEffectsLayer } from "./effects";
+import { createLightsLayer, disposeLightsLayer, controls as lightsControls, updateLightsLayer } from "./lights";
+import { createMaterialsLayer, disposeMaterialsLayer, controls as materialsControls, updateMaterialsLayer } from "./materials";
+import { createObjectsLayer, disposeObjectsLayer, controls as objectsControls, updateObjectsLayer } from "./objects";
+import { createSkyLayer, disposeSkyLayer, controls as skyControls, updateSkyLayer } from "./sky";
+import { createSoundsLayer, disposeSoundsLayer, controls as soundsControls, updateSoundsLayer } from "./sounds";
+import { collectLayerControls, createTemplateState, type TemplateState } from "./state";
+import { createTerrainLayer, disposeTerrainLayer, controls as terrainControls, updateTerrainLayer } from "./terrain";
 
 const TEMPLATE_CAMERA_DEFAULTS = {
-  fov: 75,
+  fov: 60,
   near: 0.1,
-  far: 1200,
+  far: 1500,
+} as const;
+
+const TEMPLATE_SCENE_DEFAULTS = {
+  background: "#0f1720",
+  fogNear: 120,
+  fogFar: 420,
+  fogColor: "#0f1720",
+  ambientIntensity: 0.4,
+  sunIntensity: 1.2,
+  sunColor: "#fff1c4",
+  sunPosition: { x: 60, y: 90, z: 30 },
 } as const;
 
 const TEMPLATE_SPAWN_POSITION = {
   x: 0,
-  y: 28,
-  z: 0,
+  y: 8,
+  z: 12,
 } as const;
+
+const parameters = collectLayerControls([
+  terrainControls,
+  skyControls,
+  atmosphereControls,
+  materialsControls,
+  objectsControls,
+  effectsControls,
+  soundsControls,
+  lightsControls,
+]);
 
 export const manifest: ExperienceManifest = {
   // Identity
@@ -49,49 +60,61 @@ export const manifest: ExperienceManifest = {
   version: "0.1.0",
   author: "TODO: Dein Name",
 
-  // Editable contract
+  // Contract
   parameters,
   outputs: [],
-  interfaces: { orientation: true, speed: true },
+  interfaces: { orientation: false, speed: false },
   camera: TEMPLATE_CAMERA_DEFAULTS,
   scene: TEMPLATE_SCENE_DEFAULTS,
   spawn: { position: TEMPLATE_SPAWN_POSITION },
 
   // Lifecycle
   setup: async (setupContext) => {
-    const worldResources = await createWorld(setupContext);
-    const flightPlayer = createTemplatePlayer(worldResources.runtime);
+    const templateState = createTemplateState();
 
-    flightPlayer.lerpAlpha = worldResources.runtime.lerpAlpha;
-    flightPlayer.rollYawMultiplier = worldResources.runtime.rollYawMultiplier;
-    flightPlayer.minClearance = 10;
+    createTerrainLayer(setupContext, templateState);
+    createSkyLayer(setupContext, templateState);
+    createAtmosphereLayer(setupContext, templateState);
+    createLightsLayer(setupContext, templateState);
+    createMaterialsLayer(setupContext, templateState);
+    createObjectsLayer(setupContext, templateState);
+    createEffectsLayer(setupContext, templateState);
+    createSoundsLayer(setupContext, templateState);
 
-    setupContext.scene.add(flightPlayer.rig);
-    worldResources.terrain.update(flightPlayer.rig.position);
-    worldResources.syncGroundMaterial();
-
-    const environmentResources = createEnvironment(setupContext);
-
-    return {
-      ...createInitialPlayerState(flightPlayer),
-      ...worldResources,
-      ...environmentResources,
-    } satisfies TemplateState;
+    return templateState;
   },
   tick: (experienceState, tickContext) => {
     const templateState = experienceState as TemplateState;
 
-    updateWorld(templateState, tickContext.delta);
-    updateEnvironment(templateState, tickContext.elapsed);
+    updateTerrainLayer(templateState, tickContext);
+    updateSkyLayer(templateState, tickContext);
+    updateAtmosphereLayer(templateState, tickContext);
+    updateLightsLayer(templateState, tickContext);
+    updateMaterialsLayer(templateState, tickContext);
+    updateObjectsLayer(templateState, tickContext);
+    updateEffectsLayer(templateState, tickContext);
+    updateSoundsLayer(templateState, tickContext);
 
     return { state: templateState };
   },
-  applySettings,
-  updatePlayer,
+  applySettings: (parameterId, value, experienceState) => {
+    const templateState = experienceState as TemplateState;
+    templateState.runtimeValues[parameterId] = value;
+  },
+  updatePlayer: (_orientation, _speed, _experienceState, _delta) => {
+    // This template intentionally starts without a visible player surface.
+    // If locomotion returns later, keep it hidden in the kernel or library.
+  },
   dispose: (experienceState, scene) => {
     const templateState = experienceState as TemplateState;
 
-    disposeWorld(templateState, scene);
-    disposeEnvironment(templateState, scene);
+    disposeSoundsLayer(templateState, scene);
+    disposeEffectsLayer(templateState, scene);
+    disposeObjectsLayer(templateState, scene);
+    disposeMaterialsLayer(templateState, scene);
+    disposeLightsLayer(templateState, scene);
+    disposeAtmosphereLayer(templateState, scene);
+    disposeSkyLayer(templateState, scene);
+    disposeTerrainLayer(templateState, scene);
   },
 };

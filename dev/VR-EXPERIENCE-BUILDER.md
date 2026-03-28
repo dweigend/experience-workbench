@@ -2,581 +2,294 @@
 
 ## Goal
 
-The workspace needs a dedicated `/builder` route for creating and evolving
-experiences through small, file-scoped OpenCode edits.
+The `/builder` workspace should become the operational editing surface for
+experience development. The design center is not a raw code editor and not a
+general-purpose agent chat. It is a capability-oriented workstation that turns
+small, well-scoped OpenCode runs into safe changes inside one experience.
 
-The key constraint is model reliability: small and medium models perform better
-when they edit one clearly bounded responsibility at a time instead of trying to
-rewrite a whole experience.
+The main reliability constraint remains unchanged: models perform better when
+they receive one primary responsibility, one bounded edit set, and only the
+minimum reference context required for the task.
 
-The next UI iteration should turn the builder from a simple module-edit form
-into a file-oriented workstation with:
-
-1. a left capability rail
-2. a central agent panel with `Controls` and `Code` modes
-3. an embedded live preview pane
-
-## Current Status
+## Current Repo State
 
 ### Implemented
 
-- `/builder` route exists and uses the local OpenCode runtime.
-- The workspace shell now uses one canonical global sidebar data source across
-  `Catalog`, `Builder`, and `OpenCode`.
+- `/builder` exists inside the shared workspace shell.
+- The shell layout is unified across `Catalog`, `Builder`, and `/opencode`.
 - New experiences are scaffolded from the builder-oriented template.
-- The template can be previewed directly through a dedicated template preview
-  entry without scaffolding a temporary experience first.
-- The template is split into focused builder modules:
+- The template preview can be opened directly without scaffolding a temporary
+  experience.
+- The old template was archived under `src/lib/experiences/template_old`.
+- A new fresh-start template now exists under `src/lib/experiences/template`.
+- The new template is split into:
   - `index.ts`
   - `manifest.ts`
   - `state.ts`
-  - `parameters.ts`
-  - `player.ts`
-  - `world.ts`
-  - `environment.ts`
-  - `settings.ts`
-  - `shaders.ts`
-- Each template file starts with a responsibility comment and is written to be
-  easier for smaller LLMs to edit safely.
-- The current builder component has been split into smaller Svelte modules so
-  the new UI can now be implemented incrementally.
-- The builder now exposes a workstation layout with:
-  - a curated capability rail
-  - a center agent panel with `Controls` and `Code`
-  - an embedded preview pane based on `/play/[id]`
-- The capability rail can open existing experiences or scaffold new ones from
-  one dialog flow.
-- The center panel supports a compact collapsed rail mode to prioritize the live
-  preview.
-- The `Code` tab now uses CodeMirror 6 through a dedicated wrapper component.
-- The `Code` tab supports:
-  - loading the selected module source
-  - local edits with dirty tracking
-  - explicit `Save` and `Discard` actions
-  - preview refresh after successful save
+  - `terrain.ts`
+  - `sky.ts`
+  - `atmosphere.ts`
+  - `materials.ts`
+  - `objects.ts`
+  - `effects.ts`
+  - `sounds.ts`
+  - `lights.ts`
+- The builder workstation layout is in place:
+  - left capability rail
+  - central agent panel with `Controls` and `Code`
+  - embedded preview pane
+- The `Code` tab is functional:
+  - module source loads server-side
+  - local edits track dirty state
+  - `Save` and `Discard` are implemented
+  - preview reloads after save
+- The app owns one local OpenCode runtime per server process for provider auth
+  and runtime reuse.
+- The legacy broad runtime library was intentionally removed.
+- A new bottom-up snippet library now exists under `src/lib/library/`.
+- The minimal active 3D runtime was rebuilt and is currently limited to the
+  pieces needed to keep preview and flight stable.
 
-### Implemented But Still Transitional
+### Stable But Intentionally Incomplete
 
-- Builder metadata still contains legacy compatibility for `scene.ts` and
-  `config.ts`.
-- Parameter metadata already exists through `parameters.ts` and currently
-  supports `number`, `boolean`, and `color`.
-- The preview refresh currently does a full embedded `/play/[id]` reload after
-  save instead of an incremental runtime patch.
-- Existing controls, logs, and version history in the `Controls` tab are still
-  placeholders and are not yet driven by runtime or OpenCode data.
-- The current save flow writes the selected source file directly and is ready
-  for OpenCode-backed orchestration, but prompt execution is not yet wired into
-  the new panel chrome.
+- The new snippet library is a scaffold only. It is not yet operational context
+  for OpenCode.
+- The `Controls` tab still renders placeholder prompt chips, log data, and
+  version data.
+- Builder prompt execution still uses a simple synchronous request path through
+  `editExperienceModuleWithOpencode()` and `runOpencodePrompt()`.
+- Saved OpenCode settings contain more model and output options than the runner
+  currently applies.
+- The preview still refreshes by full embed reload instead of runtime patching.
 
-## Target UI Model
+### Explicitly Missing
 
-The mockups define four conceptual areas. In the actual implementation they map
-to three panes plus one tab switch inside the central pane.
+- no `promptAsync + event.subscribe()` builder pipeline yet
+- no distinction between `new prompt` and `follow-up prompt`
+- no scoped multi-file edit contract
+- no generated reference context manifests
+- no checkpoint model for prompt runs
+- no model profile registry derived from the project model overview
+
+## Builder UI Model
+
+The pane layout is still valid, but the builder rail and controls model still
+need to catch up to the new template structure.
 
 ### 1. Capability Rail
 
-The left side defines builder areas. Each area corresponds to one primary file
-or one primary responsibility in the experience architecture.
-
-Examples:
-
-- `world.ts`
-- `environment.ts`
-- `player.ts`
-- `postfx.ts`
-- `audio.ts`
-
-This rail is not a raw filesystem browser. It is a curated view over known
-builder capabilities in canonical order.
+The rail must be a curated capability view in canonical order. It is not a raw
+file tree and it should not mirror every template file one-to-one.
 
 Rules:
 
-- each entry corresponds to one logical capability
-- the capability maps to one stable primary file
-- extension modules remain opt-in and are added through known builder metadata
-- the rail should visually distinguish required, optional, and missing modules
+- one entry equals one logical capability
+- each visible capability has one stable primary file
+- optional extensions remain explicit instead of being auto-discovered from the
+  filesystem
+- required, optional, and missing capabilities should remain visually distinct
+
+Target visible baseline after the next builder refactor:
+
+- `Terrain`
+- `Sky`
+- `Atmosphere`
+- `Materials`
+- `Objects`
+- `Effects`
+- `Sounds`
+- `Lights`
+
+Advanced-only entries:
+
+- `Contract`
+- `State`
 
 ### 2. Agent Panel
 
-The center panel is the heart of the builder. It is capability-aware, meaning
-its content changes based on the selected module.
-
-The panel has two top modes:
+The center panel owns one selected capability and two top modes:
 
 - `Controls`
 - `Code`
 
-The mode switch is a UI concern only. It does not change the selected
-capability.
+The selected capability stays the same across both modes.
 
 #### Controls mode
 
-Controls mode should contain four stacked regions:
+Controls mode should become the run console for OpenCode-backed edits.
 
-1. Prompt composer
-2. Dynamic control list
-3. Log placeholder
-4. Versioning placeholder
+Target regions:
 
-##### Prompt composer
+1. prompt composer
+2. capability-local controls
+3. live run log
+4. checkpoint / version surface
 
-The prompt box is the primary edit instruction surface. It always scopes the
-next OpenCode edit to the currently selected capability.
+Current reality:
 
-Requirements:
+- prompt composer UI exists but is not wired
+- control rendering is still placeholder-driven
+- log surface is placeholder-only
+- version surface is placeholder-only
 
-- text input at the top of the panel
-- optional prompt suggestion chips below it
-- explicit wording that the edit stays within the selected file boundary
+#### Code mode
 
-##### Dynamic controls
-
-Controls are authored parameters such as terrain height, shader tint, or flight
-smoothing. The builder should render them dynamically for the selected
-capability.
-
-Current repo reality:
-
-- declarative parameters already exist in `parameters.ts`
-- the existing type system supports `number`, `boolean`, and `color`
-- default control should be a slider
-
-Target behavior:
-
-- sliders are the default widget
-- booleans render as switches
-- colors render as color pickers
-- control order should remain intentional and stable
-- the selected capability should only show controls relevant to that capability
-
-Open question for implementation:
-
-- today parameter definitions are centralized in `parameters.ts`
-- the target UX wants controls to feel capability-local
-- the clean path is to keep a declarative parameter contract, but add ownership
-  metadata so the UI can filter controls by capability without moving runtime
-  logic into view code
-
-##### Log placeholder
-
-The lower-left box is reserved for a live OpenCode text stream.
-
-Important:
-
-- the current UI still uses a placeholder panel only
-- log streaming remains a follow-up step after the first backend integration
-
-TODO:
-
-- add a dedicated stream reader surface for runtime and agent logs
-- define whether logs are SSE, WebSocket, or request-scoped polling
-
-##### Versioning placeholder
-
-The lower-right box is reserved for git tree or checkpoint visualization.
-
-Important:
-
-- the current UI still uses a placeholder panel only
-- rollback and checkpoints remain a later workflow milestone
-
-TODO:
-
-- define an experience-local checkpoint model that does not create nested git
-  repositories
-- expose checkpoint metadata in the builder UI
-- add rollback and diff navigation only after the underlying model is stable
-
-### 3. Code Mode
-
-The code editor is not a separate page. It is the second mode inside the agent
-panel.
-
-Requirements:
-
-- show the currently selected primary file
-- support syntax highlighting
-- keep the editor visually simple and low-overhead
-- if a capability maps to multiple editable files, show a small file selector
-  above the editor
-
-The code surface is primarily for inspection and direct edits around the same
-capability boundary that the prompt editor uses.
-
-### Current Integration State
-
-The current implementation treats the `Code` tab as the first fully functional
- editing surface inside the new workstation chrome.
-
-Implemented:
-
-- selected builder module source is loaded server-side
-- edits stay scoped to the selected module file
-- save uses a revision token to avoid blind overwrite races
-- discard resets local state to the last loaded server version
-- preview reload is triggered after successful save
-
-Still missing:
-
-- prompt submission from the `Controls` tab into OpenCode
-- module-aware prompt construction
-- log streaming from OpenCode runs back into the panel
-- checkpoint/version metadata tied to saved edits
-
-## Recommended Editor Choice
-
-For this project, prefer CodeMirror 6 for the embedded code surface.
-
-### Why CodeMirror 6
-
-- the official docs describe a baseline setup through `basicSetup` plus language
-  packages such as `@codemirror/lang-javascript`
-- CodeMirror 6 is modular, so the builder can start with a small editor surface
-  instead of importing an entire IDE stack
-- the packages are ESM-first and fit the repo's Vite-based Svelte setup well
-- the MVP does not require Monaco-level IDE features such as full VS Code parity
-
-### Why Not Monaco First
-
-- Monaco is the VS Code editor stack and is heavier than this MVP needs
-- it usually brings worker and bundling complexity that is unnecessary for a
-  simple embedded capability editor
-
-### Why Not Ace First
-
-- Ace is simpler than Monaco, but it is a weaker long-term fit for a modern,
-  modular Svelte 5 + Vite code surface
-- CodeMirror gives a cleaner path from a small syntax-highlighted viewer to a
-  more capable editor without swapping foundations later
-
-### Integration Rule
-
-Keep the editor behind one dedicated wrapper component. The surrounding builder
-chrome should still use shadcn-svelte for:
-
-- tabs
-- cards
-- labels
-- buttons
-- file selectors
-- scroll containers
-
-## 4. Live Preview Pane
-
-The right side should become a large embedded 3D preview of the current flight
-experience so the user can immediately see the impact of changes.
-
-Current repo reality:
-
-- preview still uses the `/play/[id]` runtime
-- the builder now hosts that runtime inline through an embedded preview pane
-
-Target behavior:
-
-- keep the live preview visible while working in `Controls` or `Code`
-- preserve the same selected experience across the rail, agent panel, and
-  preview
-- support a focused fullscreen or expand action later if needed
-
-Deliberately deferred for the first UI pass:
-
-- true in-place live reload orchestration between editor and preview
-- inline render error overlays
-- preview session persistence and performance tooling
-
-## Builder-Oriented Experience Model
-
-The builder should treat an experience as a set of named capabilities instead of
-an arbitrary directory of files.
-
-### Required Core Files
-
-- `index.ts`
-- `manifest.ts`
-- `state.ts`
-- `parameters.ts`
-- `player.ts`
-- `world.ts`
-- `environment.ts`
-- `settings.ts`
-- `shaders.ts`
-
-### Optional Extension Files
-
-- `postfx.ts`
-- `audio.ts`
-- `interactions.ts`
-- `agents.ts`
-- `ui.ts`
-- `input.ts`
-- `timeline.ts`
-- `physics.ts`
-- `assets.ts`
-
-### Transitional Notes
-
-The builder metadata still contains some legacy compatibility assumptions for:
-
-- `scene.ts`
-- `config.ts`
-
-These are transition-only affordances in the builder code, not part of the
-target architecture.
-
-## File Responsibilities
-
-### `manifest.ts`
-
-Contract only:
-
-- identity
-- version
-- default scene, camera, and spawn values
-- lifecycle wiring
-
-Do not place large runtime logic here.
-
-### `state.ts`
-
-Single source of truth for mutable runtime state shape.
-
-- world objects
-- environment objects
-- camera and player references
-- transient runtime flags
-
-Keep it limited to types and state-shape helpers.
-
-### `parameters.ts`
-
-Parameter definitions only.
-
-- no scene mutations
-- no player mutations
-- no side effects
-
-This file is especially important for the new builder UI because the control
-panel will eventually derive its widgets from declarative metadata here plus
-capability ownership metadata.
-
-### `player.ts`
-
-Only player-specific logic.
-
-- player setup and config helpers
-- input forwarding
-- movement and flight tuning
-
-No atmosphere or world generation here.
-
-### `world.ts`
-
-World construction and world simulation.
-
-- terrain
-- chunking
-- instancing
-- repeated geometry
-- collectibles attached to the world
-
-No fog, sky, clouds, or post-processing here.
-
-### `environment.ts`
-
-Atmosphere and scene ambience.
-
-- fog
-- sun and light positioning
-- sky
-- clouds
-- water
-
-No terrain generation or player logic here.
-
-### `settings.ts`
-
-Parameter routing only.
-
-- map parameter ids to the responsible subsystem
-- delegate mutations to the relevant module
-
-Avoid turning this into a large all-knowing switch file again.
-
-### Extension Modules
-
-- `shaders.ts`: TSL shader imports, material factories, uniforms
-- `postfx.ts`: post-processing pipeline
-- `audio.ts`: ambient and reactive audio
-- `interactions.ts`: pickups, triggers, scripted responses
-- `agents.ts`: autonomous runtime actors
-- `ui.ts`: overlays, HUD, debug labels
-- `input.ts`: special controls beyond default player input
-- `timeline.ts`: sequences, phases, progression
-- `physics.ts`: custom simulation and collision helpers
-- `assets.ts`: asset loading and caches
-
-## Scaling Rule For Larger Experiences
-
-When a core or extension file becomes too large, it may own a flat helper
-subfolder with the same name.
-
-Examples:
-
-```text
-world.ts
-world/create-chunks.ts
-world/rebuild-buffers.ts
-world/generate-terrain.ts
-
-environment.ts
-environment/create-sky.ts
-environment/update-sun.ts
-environment/rebuild-clouds.ts
-```
+The code editor remains the direct inspection and manual edit surface for the
+same capability boundary used by prompt runs.
 
 Rules:
 
-- the top-level file remains the stable entry point
-- maximum depth is one folder level
-- one helper file should do one named job
-- helper files should not become new orchestration hubs
+- keep the currently selected primary file in view
+- if a capability later allows multiple editable files, expose them through a
+  small explicit selector
+- avoid turning this into a generic IDE shell
 
-## Builder Workflow
+### 3. Preview Pane
 
-### Current Workflow
+The preview pane is a large embedded `/play/[id]` surface. It is currently good
+enough for the first OpenCode loop, even though reloads are still full refreshes.
 
-1. Select an existing experience or create a new one from the local scaffold.
-2. Choose a capability in the left rail.
-3. Use `Controls` for placeholders and prompt composition.
-4. Use `Code` to inspect or edit the selected module file directly.
-5. Save or discard local edits.
-6. Preview the result in the embedded `/play/[id]` pane.
+## New Architectural Direction
 
-### Target Workflow
+The builder now needs a stricter execution model than the original single-file
+prompt wrapper.
 
-1. Select an experience.
-2. Pick a capability from the left rail.
-3. Use the `Controls` tab to prompt and adjust capability-local controls.
-4. Submit a module-scoped OpenCode task.
-5. Review streamed logs, proposed edits, and checkpoint metadata.
-6. Switch to the `Code` tab when direct inspection or manual edits are needed.
-7. Observe the live preview pane while iterating.
-8. Use checkpoint navigation once the backend model exists.
+### Prompt session modes
 
-## Implementation Principles
+The builder should support two explicit run modes:
 
-- reuse the existing singleton local OpenCode runtime
-- keep file edits scoped through dedicated OpenCode prompt builders
-- keep discovery, scaffolding, builder metadata, and OpenCode prompt execution
-  in separate modules
-- new experiences should use the builder-oriented scaffold immediately
-- prefer shadcn-svelte components for all builder chrome
-- use custom CSS and Bits UI only where the component library does not provide a
-  suitable primitive
-- keep the embedded editor isolated behind one component instead of letting
-  editor-specific code leak through the builder surface
+1. `new prompt`
+   Start a fresh session with a fresh context pack.
+2. `follow-up prompt`
+   Reuse the active session for the selected capability and only append the next
+   instruction.
 
-## Deliberately Deferred
+This distinction is required for context hygiene. A new request should not
+inherit stale conversation state by accident.
 
-- live OpenCode log streaming
-- checkpoint visualization and rollback UI
-- automated migration of legacy experiences to the new structure
-- uncontrolled multi-file agent edits in one action
+### File scope model
 
-## Next Development Steps
+The original single-file restriction is too narrow for real module work. The
+replacement is a three-layer contract:
 
-1. Wire the `Controls` tab to OpenCode so prompts execute against the currently
-   selected module boundary.
-2. Introduce a curated prompt catalog plus module-specific prompt presets.
-3. Replace placeholder controls with capability-aware parameter rendering from
-   declarative metadata.
-4. Define and implement an experience-local checkpoint model that avoids nested
-   git repositories.
-5. Rework the builder template so modular UI surfaces and builder metadata are
-   first-class instead of follow-up additions.
-6. Implement log streaming and checkpoint browsing after the backend contracts
-   are stable.
+1. `primary target`
+   The main file for the selected capability.
+2. `helper targets`
+   Optional edit-allowed companion files.
+3. `reference context`
+   Read-only files such as README, manifests, and generated library summaries.
 
-## Open Architecture Questions
+The UI can stay capability-based while the backend enforces this richer scope.
 
-### 1. Experience Versioning Without Nested Git
+### Context engineering model
 
-Nested git repositories inside `src/lib/experiences/*` are the wrong fit for
-this project because the whole app already lives in one parent repository.
+Prompt quality should come from deliberate context assembly, not from dumping
+whole folders into the model.
 
-Recommended direction:
+The target context pack contains:
 
-- keep one top-level git repository only
-- store experience checkpoints as app-managed metadata, not as nested git state
-- create checkpoint snapshots per experience in a dedicated app folder such as:
+- capability scaffold rules
+- model-specific prompt profile
+- selected editable targets
+- selected read-only references
+- optional generated manifests for the new snippet library
 
-```text
-.local/builder-checkpoints/<experience-id>/<timestamp>/
-```
+## Template Refactor Direction
 
-- each checkpoint stores:
-  - changed file list
-  - serialized prompt metadata
-  - base revision
-  - optional diff patch or full file snapshots
+The file reset is already done in `src/lib/experiences/template`. The remaining
+work is to make the builder, controls model, and library structure converge on
+that new template.
 
-This gives the builder rollback/history semantics without fighting GitHub or
-creating a second repository model inside the app tree.
+Current fresh-start template files:
 
-### 2. Prompt Catalog And Module-Specific Prompting
+- `terrain.ts`
+- `sky.ts`
+- `atmosphere.ts`
+- `materials.ts`
+- `objects.ts`
+- `effects.ts`
+- `sounds.ts`
+- `lights.ts`
+- hidden kernel: `manifest.ts`, `state.ts`
 
-The builder should not rely on ad hoc free-text prompting alone.
+User-facing meaning:
 
-Recommended direction:
+- `Terrain`
+  shape and placement of the world base
+- `Sky`
+  visible sky and celestial backdrop
+- `Atmosphere`
+  fog, haze, weather, air medium
+- `Materials`
+  surface appearance and TSL-backed looks
+- `Objects`
+  placed scene content
+- `Effects`
+  post and transient visual effects
+- `Sounds`
+  audio scene
+- `Lights`
+  real light rig
 
-- keep one shared prompt catalog for reusable edit intents
-- add module-specific prompt presets per builder capability
-- keep prompts declarative and versioned in the main repo
+Hidden kernel:
 
-Suggested structure:
+- `manifest.ts`
+- `state.ts`
 
-```text
-src/lib/builder-prompts/catalog.ts
-src/lib/builder-prompts/modules/manifest.ts
-src/lib/builder-prompts/modules/world.ts
-src/lib/builder-prompts/modules/environment.ts
-```
+## Snippet Library Direction
 
-Each module prompt definition should contain:
+The new `src/lib/library/` folder is the seed for the full reusable block
+library. It should absorb the remaining reusable runtime code under
+`src/lib/three` so the project has one shared building-block root.
 
-- system framing
-- allowed file boundary
-- module-specific examples
-- guardrails for what must not be edited
+Rules for the new library:
 
-### 3. Template Rework For Modular UI
+- keep runtime-ready blocks and reference snippets under the same library root
+- separate runtime blocks and reference snippets by structure, not by
+  top-level roots
+- treat library entries as reusable building blocks, not as hidden ad-hoc
+  dependencies
+- add metadata and generated summaries later so OpenCode can receive targeted
+  references without full-folder dumps
+- grow it bottom-up from validated patterns only
+- map snippet folders to visible builder surfaces instead of exposing them as
+  raw technical categories
 
-The builder-oriented template already splits runtime code by capability, but it
-still needs a second pass so UI-facing and builder-facing metadata are easier to
-derive.
+## Near-Term Milestones
 
-Recommended direction:
+### Milestone 1: Builder adoption of the new template
 
-- keep the runtime files flat and capability-oriented
-- add first-class builder metadata for:
-  - capability ordering
-  - parameter ownership
-  - prompt ownership
-  - optional UI surfaces per capability
-- avoid pushing UI assembly logic into the Svelte view layer
+- align builder capability mapping with the new template files
+- decide which layer files get controls first
+- hide kernel files from the default user flow
+- keep this phase collaborative and test it manually before broad rollout
 
-## References
+### Milestone 2: Library consolidation
 
-- shadcn-svelte Sidebar, Tabs, Slider, Scroll Area, and Resizable docs:
-  https://www.shadcn-svelte.com/
-- CodeMirror system guide and setup docs: https://codemirror.net/docs/guide/
-- CodeMirror reference docs: https://codemirror.net/docs/ref/
-- Monaco Editor overview: https://microsoft.github.io/monaco-editor/
-- Three.js Scene Graph: https://threejs.org/manual/en/scenegraph
-- Three.js How To Update Things: https://threejs.org/manual/en/how-to-update-things.html
-- Three.js Object3D: https://threejs.org/docs/pages/Object3D.html
-- Three.js InstancedMesh: https://threejs.org/docs/pages/InstancedMesh.html
-- Three.js ShaderMaterial: https://threejs.org/docs/pages/ShaderMaterial.html
-- Three.js Shading Language:
-  https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
+- move `src/lib/three` into `src/lib/library`
+- separate runtime-ready blocks and snippet references within the library
+- connect the new template to library imports
+
+### Milestone 3: First runtime fill for the new template
+
+- implement the first working slices for terrain, sky, lights, and materials
+- keep ownership boundaries clear between the visible layer files
+
+### Milestone 4: Async builder integration
+
+- return to `promptAsync + event.subscribe()`
+- stream status/diff/error into the builder log once the new layer model is in place
+
+## Editor Choice
+
+CodeMirror 6 remains the correct editor foundation for the `Code` tab.
+
+Reasons:
+
+- modular baseline
+- good fit for Svelte + Vite
+- enough capability for inspection and bounded edits
+- avoids Monaco worker complexity for the current scope
+
+Keep the editor behind one wrapper component and keep the surrounding chrome in
+shadcn-svelte.

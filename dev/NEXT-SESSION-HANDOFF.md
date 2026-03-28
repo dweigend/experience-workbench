@@ -2,143 +2,143 @@
 
 ## Scope
 
-The current session completed the new builder UI shell and the first functional
-code-edit loop. The next session should focus on wiring the new UI into the
-OpenCode backend so the builder becomes operational instead of mostly
-placeholder-driven.
+The last completed session did two important things:
+
+1. Builder V1 was proven end-to-end in the browser (`Improve`, `Run`, `Fix`,
+   `Rollback`).
+2. The old template was archived as `template_old` and replaced by a fresh-start
+   template structure.
+
+The next session should not redesign the template again. It should turn the new
+template structure into the new builder and library baseline.
 
 ## What Is Already Done
 
-- unified workspace sidebar across `Catalog`, `Builder`, and `OpenCode`
-- create/open experience dialog in the builder rail
-- builder workstation layout with:
-  - left capability rail
-  - center `Controls` / `Code` panel
+- unified workspace shell across `Catalog`, `Builder`, and `/opencode`
+- builder workstation layout:
+  - capability rail
+  - central `Controls` / `Code` panel
   - embedded preview pane
-- collapsible center panel with compact rail mode
-- CodeMirror 6 wrapper for the `Code` tab
+- create/open experience flow in the builder
+- CodeMirror-based `Code` tab
 - module source load/save/discard flow with revision checks
-- preview reload after successful code save
-- shared side-rail geometry refactor so rail buttons align consistently
+- preview reload after save
+- local singleton OpenCode runtime with provider auth reuse
+- minimal sync OpenCode prompt path
+- old broad runtime library removed
+- old template archived under `src/lib/experiences/template_old`
+- new fresh-start template created under `src/lib/experiences/template`
+- new snippet library created under `src/lib/library/`
+- minimal active terrain/player runtime for existing experiences remains in
+  place and browser-verified
 
 ## Current Technical State
 
-### Builder UI
+### Builder
 
-- `Controls` tab is still mostly placeholder-driven
-- `Code` tab is the only fully functional editing surface today
-- preview is embedded through `/play/[id]` and reloads after save
+- `Code` is the only production-ready editing path
+- `Controls` is still mostly placeholder data
+- prompt runs are not yet event-driven
+- no explicit `new prompt` vs `follow-up prompt`
+- builder capability mapping still reflects the old file model, not the new
+  template layers
 
 ### OpenCode
 
-- local singleton runtime is still the correct foundation
-- the new builder chrome is not yet submitting module-scoped OpenCode prompts
-- log streaming and checkpoint surfaces are not yet wired
+- current code uses `session.create()` + `session.prompt()`
+- local SDK and official docs confirm `promptAsync()` and global SSE events via
+  `event.subscribe()`
+- the repo settings model already stores more model/output options than the
+  active runner uses
 
-## Recommended Next Session Order
+### Runtime / Library
 
-1. Define the backend contract for a builder prompt run.
-2. Implement module-scoped prompt execution from the `Controls` tab.
-3. Stream run state or poll run state back into the log panel.
-4. Introduce a prompt catalog and module-specific presets.
-5. Define checkpoint/versioning data for builder saves and prompt runs.
-6. Rework the template metadata so controls, prompts, and capability ownership
-   derive from stable template contracts.
+- active runtime is intentionally minimal
+- `src/lib/three` still exists and must be absorbed into `src/lib/library`
+- the new template is already library-first in structure, but not yet in actual
+  imports
+- do not reintroduce the old wide utility library into active runtime code
 
-## Open Architecture Decisions
+## Immediate Next Session Goal
 
-### 1. Experience Versioning
+Adopt the new template as the real working baseline:
 
-Problem:
+1. align the builder rail and source loading with the new template files
+2. keep `manifest.ts` and `state.ts` hidden or advanced-only
+3. decide how `Controls` should work per visible layer file
+4. move `src/lib/three` into `src/lib/library`
+5. start the first real runtime implementation on top of the new layer files
 
-- the overall project must remain one GitHub repository
-- nested git repositories per experience are a bad fit
+The dedicated handoff for this work is:
 
-Recommended solution:
+- [Template Refactor Handoff](/Users/weigend/Documents/GitHub/experience-bench-v3/dev/TEMPLATE-REFACTOR-HANDOFF.md)
 
-- keep one root git repository only
-- implement builder versioning as app-managed checkpoints
-- store checkpoint artifacts under `.local/` instead of inside `src/`
+## Recommended Order
 
-Suggested checkpoint model:
+1. Read [Template Refactor Handoff](/Users/weigend/Documents/GitHub/experience-bench-v3/dev/TEMPLATE-REFACTOR-HANDOFF.md).
+2. Read the new template README in
+   [template/README.md](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/template/README.md).
+3. Update the visible capability model in
+   [builder.ts](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/builder.ts).
+4. Decide the first builder-visible layer set:
+   - `Terrain`
+   - `Sky`
+   - `Atmosphere`
+   - `Materials`
+   - `Objects`
+   - `Effects`
+   - `Sounds`
+   - `Lights`
+5. Move `src/lib/three` into `src/lib/library` and update imports.
+6. Add the first direct-manipulation controls pass per layer file.
+7. Re-verify builder preview, `bun run check`, and `bun run build`.
 
-```text
-.local/builder-checkpoints/<experience-id>/<checkpoint-id>/
-  manifest.json
-  prompts.json
-  files/<relative-path>
-```
+## Expected First Deliverables
 
-`manifest.json` should capture:
+- builder rail aligned with the new template layer files
+- hidden advanced/kernel files respected in the UI
+- first per-layer controls pass
+- `src/lib/three` absorbed into `src/lib/library`
+- updated template README, scaffold assumptions, and builder mappings
+- explicit library-to-surface mapping
 
-- checkpoint id
-- experience id
-- created-at timestamp
-- triggering action (`manual-save`, `prompt-run`, `template-scaffold`)
-- base revision
-- changed files
+## Architecture Decisions Already Made
 
-This preserves history semantics without duplicating Git.
+### 1. Keep one root repository
 
-### 2. Prompt Catalog
+No nested Git repositories inside experiences.
 
-Problem:
+### 2. Keep the builder capability-oriented
 
-- free-text prompting alone is too inconsistent for builder UX
-- each module needs different framing and guardrails
+Do not turn the left rail into a filesystem browser.
 
-Recommended solution:
+### 3. Keep one shared library root
 
-- add one reusable prompt catalog
-- add module-specific presets for each builder capability
+Reusable runtime blocks and reusable reference snippets should live under
+`src/lib/library`. Avoid a second reusable-code root like `src/lib/three`.
 
-Suggested structure:
+### 4. Keep the prompt pipeline secondary for one session
 
-```text
-src/lib/builder-prompts/catalog.ts
-src/lib/builder-prompts/modules/*.ts
-```
-
-Each module definition should provide:
-
-- default system instruction
-- allowed files
-- forbidden edit zones
-- examples
-- recommended user prompt chips
-
-### 3. Template Rework
-
-Problem:
-
-- runtime modules are split well enough for code editing
-- builder UI metadata is still too implicit
-
-Recommended solution:
-
-- add explicit builder metadata to the template for:
-  - capability ordering
-  - parameter ownership
-  - prompt ownership
-  - optional UI component hooks
-
-This should stay declarative so the Svelte builder UI does not become the place
-where architecture rules are reconstructed manually.
+The async OpenCode pipeline still matters, but not before the template and
+builder information architecture become intuitive and the new template is
+actually wired in.
 
 ## Files To Look At First
 
-- [builder page](/Users/weigend/Documents/GitHub/experience-bench-v3/src/routes/builder/+page.svelte)
 - [builder page server](/Users/weigend/Documents/GitHub/experience-bench-v3/src/routes/builder/+page.server.ts)
-- [builder panel](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/components/builder/builder-agent-panel.svelte)
-- [builder code tab](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/components/builder/builder-agent-code-tab.svelte)
-- [builder side rail](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/components/builder/builder-side-rail.svelte)
-- [module source server helpers](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/source.server.ts)
-- [builder architecture doc](/Users/weigend/Documents/GitHub/experience-bench-v3/dev/VR-EXPERIENCE-BUILDER.md)
+- [builder page](/Users/weigend/Documents/GitHub/experience-bench-v3/src/routes/builder/+page.svelte)
+- [builder controls tab](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/components/builder/builder-agent-controls-tab.svelte)
+- [builder capability model](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/builder.ts)
+- [template README](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/template/README.md)
+- [template manifest](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/template/manifest.ts)
+- [template state](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/template/state.ts)
+- [template old archive](/Users/weigend/Documents/GitHub/experience-bench-v3/src/lib/experiences/template_old)
+- [Template Refactor Handoff](/Users/weigend/Documents/GitHub/experience-bench-v3/dev/TEMPLATE-REFACTOR-HANDOFF.md)
 
-## Guardrails For The Next Session
+## Guardrails
 
-- preserve the one-sidebar model systemwide
-- keep one root git repository only
-- avoid nested git in experiences
-- keep the builder UI capability-oriented, not raw-filesystem-oriented
-- keep editor/runtime/orchestration concerns in separate modules
+- preserve the shared sidebar shell
+- keep route files thin
+- keep OpenCode orchestration in `src/lib/opencode/*.server.ts`
+- keep direct controls local to each visible layer file
+- do not re-expand the active runtime library before the surface model is clear

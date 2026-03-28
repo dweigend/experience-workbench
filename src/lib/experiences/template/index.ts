@@ -1,5 +1,6 @@
 // Responsibility:
-// Re-export the manifest and nothing else.
-// Keep this file tiny so agents never need to edit it for runtime behavior.
+// Re-export the public manifest only.
+// Keep this file trivial so the template entrypoint stays stable while the
+// internal structure evolves.
 
 export { manifest } from "./manifest";
