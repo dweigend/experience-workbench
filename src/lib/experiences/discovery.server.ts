@@ -22,12 +22,7 @@ export async function listExperienceWorkspaceOptions(): Promise<
     withFileTypes: true,
   });
   const directoryIds = entries
-    .filter(
-      (entry) =>
-        entry.isDirectory() &&
-        entry.name !== "template" &&
-        entry.name !== "template_old",
-    )
+    .filter((entry) => entry.isDirectory() && entry.name !== "template")
     .map((entry) => entry.name);
   const availableIds = new Set(directoryIds);
 

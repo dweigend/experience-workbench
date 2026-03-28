@@ -4,7 +4,6 @@ import {
   type ExperienceBuilderModuleId,
   getExperienceBuilderModuleDefinition,
 } from "$lib/experiences/builder";
-import { addExperienceBuilderModule } from "$lib/experiences/builder.server";
 import { getExperience } from "$lib/experiences/catalog";
 import { createExperienceScaffold } from "$lib/experiences/scaffold.server";
 import {
@@ -26,7 +25,6 @@ import {
   writeBuilderRunRecord,
 } from "$lib/opencode/builder-v1-runs.server";
 import { draftExperienceWithOpencode } from "$lib/opencode/draft-experience-with-opencode.server";
-import { editExperienceModuleWithOpencode } from "$lib/opencode/edit-experience-module-with-opencode.server";
 import { readOpencodeSettings } from "$lib/opencode/opencode-settings-store.server";
 import { isOpenRouterCredentialError } from "$lib/opencode/openrouter-errors.server";
 import type { Actions, PageServerLoad } from "./$types";
@@ -78,78 +76,7 @@ export const actions: Actions = {
       console.error("Failed to draft scaffold with OpenCode", error);
     }
 
-    throw redirect(303, buildBuilderHref(created.id, "manifest"));
-  },
-  addModule: async ({ request }) => {
-    const formData = await request.formData();
-    const experienceId = String(formData.get("experienceId") ?? "").trim();
-    const moduleId = String(formData.get("moduleId") ?? "").trim();
-
-    if (!experienceId || !isExperienceBuilderModuleId(moduleId)) {
-      return fail(400, {
-        moduleError: "Experience und gültiges Modul sind erforderlich.",
-        selectedExperienceId: experienceId,
-      });
-    }
-
-    try {
-      await addExperienceBuilderModule({
-        experienceId,
-        moduleId,
-      });
-    } catch (error) {
-      return fail(400, {
-        moduleError:
-          error instanceof Error
-            ? error.message
-            : "Modul konnte nicht angelegt werden.",
-        selectedExperienceId: experienceId,
-        selectedModuleId: moduleId,
-      });
-    }
-
-    throw redirect(303, buildBuilderHref(experienceId, moduleId));
-  },
-  editModule: async ({ request }) => {
-    const formData = await request.formData();
-    const experienceId = String(formData.get("experienceId") ?? "").trim();
-    const moduleId = String(formData.get("moduleId") ?? "").trim();
-    const prompt = String(formData.get("prompt") ?? "").trim();
-
-    if (!experienceId || !isExperienceBuilderModuleId(moduleId) || !prompt) {
-      return fail(400, {
-        error: "Experience, Modul und Prompt sind erforderlich.",
-        prompt,
-        selectedExperienceId: experienceId,
-        selectedModuleId: moduleId,
-      });
-    }
-
-    try {
-      const result = await editExperienceModuleWithOpencode({
-        experienceId,
-        moduleId,
-        prompt,
-      });
-
-      return {
-        answer: result.answer,
-        changedFiles: result.changedFiles,
-        prompt,
-        responseCost: result.cost,
-        responseModelID: result.modelID,
-        selectedExperienceId: experienceId,
-        selectedModuleId: moduleId,
-      };
-    } catch (error) {
-      return fail(isOpenRouterCredentialError(error) ? 400 : 500, {
-        error:
-          error instanceof Error ? error.message : "OpenCode request failed.",
-        prompt,
-        selectedExperienceId: experienceId,
-        selectedModuleId: moduleId,
-      });
-    }
+    throw redirect(303, buildBuilderHref(created.id, "terrain"));
   },
   improveBuilderPrompt: async ({ request }) => {
     const formData = await request.formData();

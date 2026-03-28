@@ -1,20 +1,20 @@
 import type { LibrarySnippet } from "../types";
 
 interface WindBedExample {
-	source: "loop";
 	reactiveParameter: "speed";
+	source: "loop";
 }
 
 export const windBedSnippet: LibrarySnippet<WindBedExample> = {
 	meta: {
-		id: "wind-bed-audio",
+		id: "wind-bed-sounds",
 		title: "Wind Bed",
-		type: "audio",
+		type: "sounds",
 		summary: "Ambient wind loop driven by the current flight speed.",
-		tags: ["audio", "ambient", "reactive"],
+		tags: ["sounds", "ambient", "reactive"],
 	},
 	example: {
-		source: "loop",
 		reactiveParameter: "speed",
+		source: "loop",
 	},
 };

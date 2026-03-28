@@ -1,12 +1,12 @@
 <script lang="ts">
 import AudioWaveformIcon from "@lucide/svelte/icons/audio-waveform";
+import BoxIcon from "@lucide/svelte/icons/box";
 import FileCode2Icon from "@lucide/svelte/icons/file-code-2";
 import GlobeIcon from "@lucide/svelte/icons/globe";
 import PaletteIcon from "@lucide/svelte/icons/palette";
 import Settings2Icon from "@lucide/svelte/icons/settings-2";
 import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
 import SparklesIcon from "@lucide/svelte/icons/sparkles";
-import UserRoundIcon from "@lucide/svelte/icons/user-round";
 import WandSparklesIcon from "@lucide/svelte/icons/wand-sparkles";
 import type { Component } from "svelte";
 import { Button } from "$lib/components/ui/button";
@@ -16,29 +16,32 @@ import BuilderSideRail from "./builder-side-rail.svelte";
 import type { BuilderExperience, BuilderModule } from "./builder.types";
 
 let {
+	advancedModules,
 	experiences,
-	modules,
+	visibleModules,
 	selectedExperienceId,
 	selectedModuleId,
 	experienceId,
 }: {
+	advancedModules: BuilderModule[];
 	experiences: BuilderExperience[];
-	modules: BuilderModule[];
+	visibleModules: BuilderModule[];
 	selectedExperienceId: string;
 	selectedModuleId: string;
 	experienceId: string;
 } = $props();
 
 const capabilityIcons: Partial<Record<BuilderModule["id"], Component>> = {
-	audio: AudioWaveformIcon,
-	environment: PaletteIcon,
-	interactions: SparklesIcon,
+	atmosphere: SlidersHorizontalIcon,
+	effects: WandSparklesIcon,
+	lights: SparklesIcon,
 	manifest: FileCode2Icon,
-	parameters: SlidersHorizontalIcon,
-	player: UserRoundIcon,
-	settings: Settings2Icon,
-	shaders: WandSparklesIcon,
-	world: GlobeIcon,
+	materials: PaletteIcon,
+	objects: BoxIcon,
+	sky: SparklesIcon,
+	sounds: AudioWaveformIcon,
+	state: Settings2Icon,
+	terrain: GlobeIcon,
 };
 
 function getModuleHref(moduleId: string): string {
@@ -61,7 +64,7 @@ function getModuleIcon(module: BuilderModule): Component {
 		selectedExperienceId={selectedExperienceId}
 	/>
 
-	{#each modules as module (module.id)}
+	{#each visibleModules as module (module.id)}
 		{@const Icon = getModuleIcon(module)}
 		<Tooltip.Root>
 			<Tooltip.Trigger>
@@ -83,4 +86,31 @@ function getModuleIcon(module: BuilderModule): Component {
 			</Tooltip.Content>
 		</Tooltip.Root>
 	{/each}
+
+	{#if advancedModules.length > 0}
+		<div class="bench-builder-side-rail__advanced">
+			{#each advancedModules as module (module.id)}
+				{@const Icon = getModuleIcon(module)}
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<Button
+								{...props}
+								aria-label={`${module.title} advanced`}
+								class="rounded-xl"
+								href={getModuleHref(module.id)}
+								size="icon-lg"
+								variant={module.id === selectedModuleId ? "default" : "outline"}
+							>
+								<Icon />
+							</Button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content side="right">
+						<p>{module.title} (advanced)</p>
+					</Tooltip.Content>
+				</Tooltip.Root>
+			{/each}
+		</div>
+	{/if}
 </BuilderSideRail>

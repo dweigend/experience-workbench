@@ -1,16 +1,16 @@
 <script lang="ts">
-import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
-import BuilderAgentPanel from "$lib/components/builder/builder-agent-panel.svelte";
-import BuilderCapabilityRail from "$lib/components/builder/builder-capability-rail.svelte";
-import BuilderPreviewPane from "$lib/components/builder/builder-preview-pane.svelte";
-import BuilderSideRail from "$lib/components/builder/builder-side-rail.svelte";
-import { Button } from "$lib/components/ui/button";
-import * as Resizable from "$lib/components/ui/resizable";
-import type { PageProps } from "./$types";
+  import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+  import BuilderAgentPanel from "$lib/components/builder/builder-agent-panel.svelte";
+  import BuilderCapabilityRail from "$lib/components/builder/builder-capability-rail.svelte";
+  import BuilderPreviewPane from "$lib/components/builder/builder-preview-pane.svelte";
+  import BuilderSideRail from "$lib/components/builder/builder-side-rail.svelte";
+  import { Button } from "$lib/components/ui/button";
+  import * as Resizable from "$lib/components/ui/resizable";
+  import type { PageProps } from "./$types";
 
-let { data, form }: PageProps = $props();
-// Collapse replaces the resizable split with a fixed slim rail so the preview gets the freed space.
-let agentPanelCollapsed = $state(false);
+  let { data, form }: PageProps = $props();
+  // Collapse replaces the resizable split with a fixed slim rail so the preview gets the freed space.
+  let agentPanelCollapsed = $state(false);
 </script>
 
 <svelte:head>
@@ -21,9 +21,10 @@ let agentPanelCollapsed = $state(false);
   <div class="bench-builder-workspace">
     <div class="bench-builder-workspace__rail">
       <BuilderCapabilityRail
+        advancedModules={data.selectedExperience?.advancedModules ?? []}
         experiences={data.experiences}
         experienceId={data.selectedExperienceId}
-        modules={data.selectedExperience?.modules ?? []}
+        visibleModules={data.selectedExperience?.visibleModules ?? []}
         selectedExperienceId={data.selectedExperienceId}
         selectedModuleId={data.selectedModuleId}
       />

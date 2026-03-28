@@ -8,11 +8,11 @@ interface FlightSteeringExample {
 
 export const flightSteeringSnippet: LibrarySnippet<FlightSteeringExample> = {
 	meta: {
-		id: "flight-steering-player",
+		id: "flight-steering-kernel",
 		title: "Flight Steering",
-		type: "player",
-		summary: "Simple banking flight pattern with smoothed orientation input.",
-		tags: ["player", "flight", "orientation"],
+		type: "kernel",
+		summary: "Hidden locomotion helper for a flight-style camera rig.",
+		tags: ["kernel", "flight", "orientation"],
 	},
 	example: {
 		input: "pitch-roll-speed",

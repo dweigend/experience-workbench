@@ -138,7 +138,10 @@ export function updateTerrainLayer(
   templateState: TemplateState,
   tickContext: TickContext,
 ): void {
-  templateState.terrain.manager?.update(tickContext.camera.position);
+  const focusPosition =
+    templateState.player?.rig.position ?? tickContext.camera.position;
+
+  templateState.terrain.manager?.update(focusPosition);
 }
 
 /**

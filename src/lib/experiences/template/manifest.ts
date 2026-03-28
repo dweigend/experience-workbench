@@ -23,6 +23,9 @@
 
 // Imports
 
+import { FlightPlayer } from "$lib/library/runtime/player/flight-player";
+import { sampleHeightmap } from "$lib/library/runtime/world/heightmap";
+
 import type { ExperienceManifest } from "../types";
 import {
   atmosphereControls,
@@ -117,6 +120,22 @@ const TEMPLATE_SPAWN_POSITION = {
   z: 84,
 } as const;
 
+const TEMPLATE_PLAYER_DEFAULTS = {
+  baseSpeed: 18,
+  far: 2000,
+  fov: 55,
+  lerpAlpha: 0.14,
+  minClearance: 10,
+  near: 0.1,
+  rollYawMultiplier: 1.5,
+  terrainSlowdown: 0.72,
+} as const;
+
+const TEMPLATE_PLAYER_HEIGHTMAP = {
+  octaves: 4,
+  persistence: 0.5,
+} as const;
+
 const templateLayerParameters = collectLayerControls([
   terrainControls,
   skyControls,
@@ -127,6 +146,28 @@ const templateLayerParameters = collectLayerControls([
   soundsControls,
   lightsControls,
 ]);
+
+// Logic
+
+function createTemplateFlightPlayer(
+  templateState: TemplateState,
+): FlightPlayer {
+  return new FlightPlayer({
+    baseSpeed: TEMPLATE_PLAYER_DEFAULTS.baseSpeed,
+    far: TEMPLATE_PLAYER_DEFAULTS.far,
+    fov: TEMPLATE_PLAYER_DEFAULTS.fov,
+    getTerrainHeight: (worldX, worldZ) =>
+      sampleHeightmap(worldX, worldZ, {
+        amplitude: templateState.runtimeValues["terrain.height"] as number,
+        frequency: templateState.runtimeValues["terrain.frequency"] as number,
+        octaves: TEMPLATE_PLAYER_HEIGHTMAP.octaves,
+        persistence: TEMPLATE_PLAYER_HEIGHTMAP.persistence,
+      }),
+    near: TEMPLATE_PLAYER_DEFAULTS.near,
+    spawnPosition: TEMPLATE_SPAWN_POSITION,
+    terrainSlowdown: TEMPLATE_PLAYER_DEFAULTS.terrainSlowdown,
+  });
+}
 
 // Public API
 
@@ -144,7 +185,7 @@ export const manifest: ExperienceManifest = {
   // Contract
   parameters: templateLayerParameters,
   outputs: [],
-  interfaces: { orientation: false, speed: false },
+  interfaces: { orientation: true, speed: true },
   camera: TEMPLATE_CAMERA_DEFAULTS,
   scene: TEMPLATE_SCENE_DEFAULTS,
   spawn: { position: TEMPLATE_SPAWN_POSITION },
@@ -156,13 +197,17 @@ export const manifest: ExperienceManifest = {
       layerControls: templateLayerParameters,
       scene: setupContext.scene,
     });
+    const flightPlayer = createTemplateFlightPlayer(templateState);
 
-    setupContext.camera.position.set(
-      TEMPLATE_SPAWN_POSITION.x,
-      TEMPLATE_SPAWN_POSITION.y,
-      TEMPLATE_SPAWN_POSITION.z,
-    );
-    setupContext.camera.lookAt(
+    flightPlayer.lerpAlpha = TEMPLATE_PLAYER_DEFAULTS.lerpAlpha;
+    flightPlayer.minClearance = TEMPLATE_PLAYER_DEFAULTS.minClearance;
+    flightPlayer.rollYawMultiplier = TEMPLATE_PLAYER_DEFAULTS.rollYawMultiplier;
+
+    setupContext.scene.add(flightPlayer.rig);
+    templateState.camera = flightPlayer.camera;
+    templateState.player = flightPlayer;
+
+    flightPlayer.camera.lookAt(
       TEMPLATE_CAMERA_LOOK_AT.x,
       TEMPLATE_CAMERA_LOOK_AT.y,
       TEMPLATE_CAMERA_LOOK_AT.z,
@@ -176,12 +221,14 @@ export const manifest: ExperienceManifest = {
     createObjectsLayer(setupContext, templateState);
     createEffectsLayer(setupContext, templateState);
     createSoundsLayer(setupContext, templateState);
+    templateState.terrain.manager?.update(flightPlayer.rig.position);
 
     return templateState;
   },
   tick: (experienceState, tickContext) => {
     const templateState = experienceState as TemplateState;
 
+    templateState.player?.tick(tickContext.delta);
     updateTerrainLayer(templateState, tickContext);
     updateSkyLayer(templateState, tickContext);
     updateAtmosphereLayer(templateState, tickContext);
@@ -197,9 +244,27 @@ export const manifest: ExperienceManifest = {
     const templateState = experienceState as TemplateState;
     templateState.runtimeValues[parameterId] = value;
   },
-  updatePlayer: (_orientation, _speed, _experienceState, _delta) => {
-    // This template intentionally starts without a visible player surface.
-    // If locomotion returns later, keep it hidden in the kernel or library.
+  updatePlayer: (orientation, speed, experienceState, _delta) => {
+    const templateState = experienceState as TemplateState;
+
+    templateState.player?.updateOrientation({
+      type: "orientation",
+      pitch: orientation.pitch,
+      roll: orientation.roll,
+      timestamp: 0,
+    });
+    templateState.player?.updateSpeed({
+      type: "speed",
+      action: "accelerate",
+      active: speed.accelerate,
+      timestamp: 0,
+    });
+    templateState.player?.updateSpeed({
+      type: "speed",
+      action: "brake",
+      active: speed.brake,
+      timestamp: 0,
+    });
   },
   dispose: (experienceState, scene) => {
     const templateState = experienceState as TemplateState;
@@ -212,5 +277,11 @@ export const manifest: ExperienceManifest = {
     disposeAtmosphereLayer(templateState, scene);
     disposeSkyLayer(templateState, scene);
     disposeTerrainLayer(templateState, scene);
+
+    if (templateState.player) {
+      scene.remove(templateState.player.rig);
+    }
+
+    delete templateState.player;
   },
 };

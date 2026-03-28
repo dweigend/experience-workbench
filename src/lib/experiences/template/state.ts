@@ -16,6 +16,7 @@
 
 import * as THREE from "three";
 
+import type { FlightPlayer } from "$lib/library/runtime/player/flight-player";
 import type { TerrainManager } from "$lib/library/runtime/world/terrain-manager";
 
 import type { ExperienceState, ParameterDef } from "../types";
@@ -64,6 +65,7 @@ export interface TemplateLightsState extends TemplateLayerState {
 
 export interface TemplateState extends ExperienceState {
   camera: THREE.PerspectiveCamera;
+  player?: FlightPlayer;
   scene: THREE.Scene;
   runtimeValues: Record<string, number | boolean | string>;
   atmosphere: TemplateAtmosphereState;

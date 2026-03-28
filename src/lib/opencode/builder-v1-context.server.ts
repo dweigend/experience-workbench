@@ -17,6 +17,14 @@ export interface BuilderContextBundle {
   targetFileName: string;
 }
 
+function getCodeFenceLanguage(fileName: string): string {
+  if (fileName.endsWith(".md")) {
+    return "md";
+  }
+
+  return "ts";
+}
+
 async function readOptionalReferenceFile(input: {
   experienceId: string;
   fileName: string;
@@ -42,7 +50,7 @@ export async function buildBuilderContextBundle(input: {
   const requestedFiles = [
     "README.md",
     "manifest.ts",
-    "parameters.ts",
+    "state.ts",
     ...input.builderSettings.extraReferenceFiles,
   ].filter(
     (fileName, index, files) =>
@@ -66,6 +74,7 @@ export async function buildBuilderContextBundle(input: {
     "",
     "## Builder task",
     `- Capability: ${module.title}`,
+    `- Visibility: ${module.builderVisibility}`,
     `- Editable file: ${targetFileName}`,
     `- Experience: ${input.experienceId}`,
     "",
@@ -82,7 +91,7 @@ export async function buildBuilderContextBundle(input: {
     "",
     ...referenceFiles.flatMap((file) => [
       `### ${file.fileName}`,
-      "```ts",
+      `\`\`\`${getCodeFenceLanguage(file.fileName)}`,
       file.content.trim(),
       "```",
       "",

@@ -94,7 +94,10 @@ export function updateSkyLayer(
     return;
   }
 
-  templateState.sky.mesh.position.copy(tickContext.camera.position);
+  const followPosition =
+    templateState.player?.rig.position ?? tickContext.camera.position;
+
+  templateState.sky.mesh.position.copy(followPosition);
 
   if (templateState.sky.mesh.material instanceof THREE.MeshBasicMaterial) {
     templateState.sky.mesh.material.color.set(

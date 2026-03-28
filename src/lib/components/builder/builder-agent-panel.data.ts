@@ -6,10 +6,10 @@ import type {
 } from "./builder.types";
 
 export const builderPromptKeywords: BuilderPromptKeyword[] = [
-  { id: "cyberpunk", label: "#cyberpunk" },
-  { id: "foggy", label: "#foggy" },
-  { id: "neon", label: "#neon" },
-  { id: "minimal", label: "#minimal" },
+  { id: "terrain", label: "#terrain" },
+  { id: "sky", label: "#sky" },
+  { id: "lights", label: "#lights" },
+  { id: "materials", label: "#materials" },
 ];
 
 export const builderControlDefinitions: BuilderControlDefinition[] = [
@@ -52,10 +52,10 @@ export const builderControlDefinitions: BuilderControlDefinition[] = [
 ];
 
 export const builderSystemLogEntries: BuilderLogEntry[] = [
-  { id: "1", timestamp: "09:42:01", message: "Compiled shaders" },
-  { id: "2", timestamp: "09:42:02", message: "RT core initialized" },
-  { id: "3", timestamp: "09:42:05", message: "VRAM usage: 2.1GB" },
-  { id: "4", timestamp: "09:42:10", message: "Loading #cyberpunk preset" },
+  { id: "1", timestamp: "09:42:01", message: "Loaded terrain layer contract" },
+  { id: "2", timestamp: "09:42:02", message: "Kernel state ready" },
+  { id: "3", timestamp: "09:42:05", message: "Preview manifest resolved" },
+  { id: "4", timestamp: "09:42:10", message: "Layer scope verified" },
   { id: "5", timestamp: "09:42:12", message: "Ready." },
 ];
 

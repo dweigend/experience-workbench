@@ -294,8 +294,9 @@ The docs separate major domains such as:
 - `Nodes`
 
 TSL documentation also encourages a material-centric view instead of raw
-fragment-vs-vertex thinking. That is why this template uses `materials.ts`
-instead of a user-facing `shaders.ts`.
+fragment-vs-vertex thinking. That is why this template keeps material choices
+in `materials.ts` instead of exposing implementation-first shader language in
+the primary builder surface.
 
 The small, single-topic structure of `learn-three.js-basics` is also used as a
 reference: one concept at a time, clearly named, minimal per file, easy to grow.

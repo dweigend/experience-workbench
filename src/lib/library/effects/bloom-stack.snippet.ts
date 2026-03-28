@@ -7,11 +7,11 @@ interface BloomStackExample {
 
 export const bloomStackSnippet: LibrarySnippet<BloomStackExample> = {
 	meta: {
-		id: "bloom-stack-postfx",
+		id: "bloom-stack-effects",
 		title: "Bloom Stack",
-		type: "postfx",
-		summary: "Minimal post-processing chain for glow-oriented scenes.",
-		tags: ["postfx", "bloom", "preview"],
+		type: "effects",
+		summary: "Minimal effects chain for glow-oriented scenes.",
+		tags: ["effects", "bloom", "preview"],
 	},
 	example: {
 		passes: ["render", "bloom", "tone-map"],

@@ -104,11 +104,11 @@ const validationOptions = [
 				id="builder-reference-files"
 				name="extraReferenceFiles"
 				bind:value={draft.extraReferenceFiles}
-				placeholder={"world.ts\nenvironment.ts"}
+				placeholder={"terrain.ts\nlights.ts"}
 			/>
 			<p class="bench-text">
 				One top-level experience file per line. `README.md`, `manifest.ts`, and
-				`parameters.ts` are included automatically when available.
+				`state.ts` are included automatically when available.
 			</p>
 		</div>
 
