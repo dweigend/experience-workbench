@@ -1,12 +1,25 @@
-// Responsibility:
-// Own temporary or render-stage visual effects such as post-processing,
-// particles, impact visuals, and transition effects.
+// Role: visible-layer
+// Audience: user, llm
+// Builder: visible
 //
-// Rules:
-// - Keep persistent fog/cloud medium in atmosphere.ts.
-// - Keep base materials in materials.ts.
-// - Keep scene objects in objects.ts.
-// - This file should own effect stacks and effect lifetimes.
+// Responsibility:
+// Own temporary or render-stage visual effects for the fresh-start template.
+//
+// This file is reserved for transient effects, post-processing decisions, and
+// time-bound visual overlays. The first pass keeps it intentionally empty so
+// the template can establish clean ownership boundaries before effect systems
+// are introduced.
+//
+// Owns:
+// - temporary visual effect stacks
+// - post-processing decisions for this experience
+//
+// Must not own:
+// - persistent atmosphere
+// - object placement
+// - base material logic
+
+// Imports
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
 import {
@@ -15,15 +28,32 @@ import {
   type TemplateState,
 } from "./state";
 
-export const controls: ParameterDef[] = [];
+// Controls
 
+/**
+ * Builder-visible effect controls owned by this layer.
+ *
+ * The first pass keeps this empty until there is a concrete effect system.
+ */
+export const effectsControls: ParameterDef[] = [];
+
+// Public API
+
+/**
+ * Create the effects layer group.
+ */
 export function createEffectsLayer(
   setupContext: SetupContext,
   templateState: TemplateState,
 ): void {
-  createLayerGroup("effects", setupContext.scene, templateState);
+  createLayerGroup(templateState.effects, "effects", setupContext.scene);
 }
 
+/**
+ * Update the effects layer.
+ *
+ * The first pass keeps effect logic intentionally empty.
+ */
 export function updateEffectsLayer(
   _templateState: TemplateState,
   _tickContext: TickContext,
@@ -33,9 +63,12 @@ export function updateEffectsLayer(
   // - connect effect toggles and intensity controls
 }
 
+/**
+ * Dispose the effects layer group.
+ */
 export function disposeEffectsLayer(
   templateState: TemplateState,
   scene: SetupContext["scene"],
 ): void {
-  disposeLayerGroup("effects", scene, templateState);
+  disposeLayerGroup(templateState.effects, scene);
 }

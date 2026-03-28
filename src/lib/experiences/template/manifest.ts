@@ -1,47 +1,123 @@
-// Responsibility:
-// Hidden kernel file. Define the public experience contract, wire layer
-// lifecycles together, and keep the exported surface stable for the platform.
+// Role: kernel
+// Audience: advanced, fix-only
+// Builder: advanced
 //
-// Rules:
-// - Do not treat this as a normal designer editing surface.
-// - Keep orchestration here; keep domain behavior inside the visible layer files.
-// - Preserve placeholder strings so scaffold.server.ts can still stamp new ids.
+// Responsibility:
+// Define the hidden public contract of the fresh-start template and wire the
+// visible layer files into one running experience.
+//
+// This file is not a normal day-to-day editing surface. It keeps the exported
+// manifest stable for the platform, initializes shared kernel state, and calls
+// the visible layer lifecycles in a predictable order. Domain behavior belongs
+// in the visible layer files. The manifest should stay small, readable, and
+// focused on orchestration only.
+//
+// Owns:
+// - public experience contract
+// - layer lifecycle order
+// - template bootstrapping
+//
+// Must not own:
+// - layer-specific behavior
+// - reusable runtime implementations
+
+// Imports
 
 import type { ExperienceManifest } from "../types";
-import { createAtmosphereLayer, disposeAtmosphereLayer, controls as atmosphereControls, updateAtmosphereLayer } from "./atmosphere";
-import { createEffectsLayer, disposeEffectsLayer, controls as effectsControls, updateEffectsLayer } from "./effects";
-import { createLightsLayer, disposeLightsLayer, controls as lightsControls, updateLightsLayer } from "./lights";
-import { createMaterialsLayer, disposeMaterialsLayer, controls as materialsControls, updateMaterialsLayer } from "./materials";
-import { createObjectsLayer, disposeObjectsLayer, controls as objectsControls, updateObjectsLayer } from "./objects";
-import { createSkyLayer, disposeSkyLayer, controls as skyControls, updateSkyLayer } from "./sky";
-import { createSoundsLayer, disposeSoundsLayer, controls as soundsControls, updateSoundsLayer } from "./sounds";
-import { collectLayerControls, createTemplateState, type TemplateState } from "./state";
-import { createTerrainLayer, disposeTerrainLayer, controls as terrainControls, updateTerrainLayer } from "./terrain";
+import {
+  atmosphereControls,
+  createAtmosphereLayer,
+  disposeAtmosphereLayer,
+  updateAtmosphereLayer,
+} from "./atmosphere";
+
+import {
+  createEffectsLayer,
+  disposeEffectsLayer,
+  effectsControls,
+  updateEffectsLayer,
+} from "./effects";
+
+import {
+  createLightsLayer,
+  disposeLightsLayer,
+  lightsControls,
+  updateLightsLayer,
+} from "./lights";
+
+import {
+  createMaterialsLayer,
+  disposeMaterialsLayer,
+  materialsControls,
+  updateMaterialsLayer,
+} from "./materials";
+
+import {
+  createObjectsLayer,
+  disposeObjectsLayer,
+  objectsControls,
+  updateObjectsLayer,
+} from "./objects";
+
+import {
+  createSkyLayer,
+  disposeSkyLayer,
+  skyControls,
+  updateSkyLayer,
+} from "./sky";
+
+import {
+  createSoundsLayer,
+  disposeSoundsLayer,
+  soundsControls,
+  updateSoundsLayer,
+} from "./sounds";
+
+import {
+  collectLayerControls,
+  createTemplateState,
+  type TemplateState,
+} from "./state";
+
+import {
+  createTerrainLayer,
+  disposeTerrainLayer,
+  terrainControls,
+  updateTerrainLayer,
+} from "./terrain";
+
+// Constants
 
 const TEMPLATE_CAMERA_DEFAULTS = {
-  fov: 60,
+  far: 2000,
+  fov: 55,
   near: 0.1,
-  far: 1500,
+} as const;
+
+const TEMPLATE_CAMERA_LOOK_AT = {
+  x: 0,
+  y: 10,
+  z: 0,
 } as const;
 
 const TEMPLATE_SCENE_DEFAULTS = {
-  background: "#0f1720",
-  fogNear: 120,
+  ambientIntensity: 0,
+  background: "#8fc4ff",
+  fogColor: "#8fc4ff",
   fogFar: 420,
-  fogColor: "#0f1720",
-  ambientIntensity: 0.4,
-  sunIntensity: 1.2,
-  sunColor: "#fff1c4",
-  sunPosition: { x: 60, y: 90, z: 30 },
+  fogNear: 0,
+  sunColor: "#fff2c2",
+  sunIntensity: 0,
+  sunPosition: { x: 120, y: 180, z: 40 },
 } as const;
 
 const TEMPLATE_SPAWN_POSITION = {
   x: 0,
-  y: 8,
-  z: 12,
+  y: 34,
+  z: 84,
 } as const;
 
-const parameters = collectLayerControls([
+const templateLayerParameters = collectLayerControls([
   terrainControls,
   skyControls,
   atmosphereControls,
@@ -52,6 +128,11 @@ const parameters = collectLayerControls([
   lightsControls,
 ]);
 
+// Public API
+
+/**
+ * Public manifest for the fresh-start template.
+ */
 export const manifest: ExperienceManifest = {
   // Identity
   id: "my-experience",
@@ -61,7 +142,7 @@ export const manifest: ExperienceManifest = {
   author: "TODO: Dein Name",
 
   // Contract
-  parameters,
+  parameters: templateLayerParameters,
   outputs: [],
   interfaces: { orientation: false, speed: false },
   camera: TEMPLATE_CAMERA_DEFAULTS,
@@ -70,13 +151,28 @@ export const manifest: ExperienceManifest = {
 
   // Lifecycle
   setup: async (setupContext) => {
-    const templateState = createTemplateState();
+    const templateState = createTemplateState({
+      camera: setupContext.camera,
+      layerControls: templateLayerParameters,
+      scene: setupContext.scene,
+    });
+
+    setupContext.camera.position.set(
+      TEMPLATE_SPAWN_POSITION.x,
+      TEMPLATE_SPAWN_POSITION.y,
+      TEMPLATE_SPAWN_POSITION.z,
+    );
+    setupContext.camera.lookAt(
+      TEMPLATE_CAMERA_LOOK_AT.x,
+      TEMPLATE_CAMERA_LOOK_AT.y,
+      TEMPLATE_CAMERA_LOOK_AT.z,
+    );
 
     createTerrainLayer(setupContext, templateState);
     createSkyLayer(setupContext, templateState);
     createAtmosphereLayer(setupContext, templateState);
     createLightsLayer(setupContext, templateState);
-    createMaterialsLayer(setupContext, templateState);
+    await createMaterialsLayer(setupContext, templateState);
     createObjectsLayer(setupContext, templateState);
     createEffectsLayer(setupContext, templateState);
     createSoundsLayer(setupContext, templateState);
@@ -97,7 +193,7 @@ export const manifest: ExperienceManifest = {
 
     return { state: templateState };
   },
-  applySettings: (parameterId, value, experienceState) => {
+  applySettings: (parameterId, value, experienceState, _scene) => {
     const templateState = experienceState as TemplateState;
     templateState.runtimeValues[parameterId] = value;
   },

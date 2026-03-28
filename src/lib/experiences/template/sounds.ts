@@ -1,11 +1,24 @@
-// Responsibility:
-// Own the audio scene: ambient beds, emitters, buses, one-shots, and reactive
-// sound behavior.
+// Role: visible-layer
+// Audience: user, llm
+// Builder: visible
 //
-// Rules:
-// - Keep visual effects out of this file.
-// - Keep object placement out of this file.
-// - Own audio routing and audio lifecycles only.
+// Responsibility:
+// Own the audio scene for the fresh-start template.
+//
+// This file will later own ambient beds, emitters, buses, and reactive sound
+// behavior. In the first pass it stays intentionally small so the template can
+// lock in clean file boundaries before introducing audio runtime ownership.
+//
+// Owns:
+// - audio routing for this experience
+// - audio emitter lifecycle
+//
+// Must not own:
+// - visuals
+// - terrain topology
+// - lighting
+
+// Imports
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
 import {
@@ -14,15 +27,33 @@ import {
   type TemplateState,
 } from "./state";
 
-export const controls: ParameterDef[] = [];
+// Controls
 
+/**
+ * Builder-visible sound controls owned by this layer.
+ *
+ * The first pass keeps this empty until the template gains concrete audio
+ * behavior.
+ */
+export const soundsControls: ParameterDef[] = [];
+
+// Public API
+
+/**
+ * Create the sounds layer group.
+ */
 export function createSoundsLayer(
   setupContext: SetupContext,
   templateState: TemplateState,
 ): void {
-  createLayerGroup("sounds", setupContext.scene, templateState);
+  createLayerGroup(templateState.sounds, "sounds", setupContext.scene);
 }
 
+/**
+ * Update the sounds layer.
+ *
+ * The first pass keeps sound logic intentionally empty.
+ */
 export function updateSoundsLayer(
   _templateState: TemplateState,
   _tickContext: TickContext,
@@ -32,9 +63,12 @@ export function updateSoundsLayer(
   // - define a clear relationship between world events and sound triggers
 }
 
+/**
+ * Dispose the sounds layer group.
+ */
 export function disposeSoundsLayer(
   templateState: TemplateState,
   scene: SetupContext["scene"],
 ): void {
-  disposeLayerGroup("sounds", scene, templateState);
+  disposeLayerGroup(templateState.sounds, scene);
 }
