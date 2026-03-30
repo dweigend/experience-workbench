@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { DEFAULT_EXPERIENCE_ID, getExperience } from "./catalog";
+import { DEFAULT_EXPERIENCE_ID } from "./catalog";
+import { loadExperienceManifest, normalizePreviewRuntimeError } from "./runtime";
 import type {
 	CameraConfig,
 	ExperienceManifest,
@@ -33,15 +34,21 @@ export async function loadExperience(id: string, ctx: SetupContext): Promise<Act
 		unloadExperience(ctx.scene);
 	}
 
-	const manifest = getExperience(id);
+	const manifest = await loadExperienceManifest(id);
 
 	const lights = applySceneDefaults(manifest.scene, ctx.scene);
 	setupCamera(manifest.camera, ctx.camera);
 
-	const state = await manifest.setup(ctx);
+	try {
+		const state = await manifest.setup(ctx);
 
-	active = { manifest, state, lights };
-	return active;
+		active = { manifest, state, lights };
+		return active;
+	} catch (cause) {
+		ctx.scene.remove(lights.ambient);
+		ctx.scene.remove(lights.sun);
+		throw normalizePreviewRuntimeError("setup", cause, `Failed to set up experience "${id}".`);
+	}
 }
 
 /** Unload: call dispose(), remove lights, clear state */

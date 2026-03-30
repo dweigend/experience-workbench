@@ -1,3 +1,7 @@
+// Owns builder-oriented file reads and writes for experiences. This module
+// keeps optimistic revision checks close to file IO so routes and OpenCode
+// flows can stay small and conflict-aware.
+
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -22,6 +26,7 @@ export class ExperienceSourceConflictError extends Error {
 	}
 }
 
+/** Reads one experience file and returns its current revision hash. */
 export async function readExperienceFileSource(input: {
 	experienceId: string;
 	fileName: string;
@@ -36,6 +41,7 @@ export async function readExperienceFileSource(input: {
 	};
 }
 
+/** Writes one experience file if the caller still targets the current revision. */
 export async function writeExperienceFileSource(input: {
 	experienceId: string;
 	fileName: string;
@@ -61,6 +67,7 @@ export async function writeExperienceFileSource(input: {
 	};
 }
 
+/** Resolves the selected builder module to its backing file and reads it. */
 export async function readExperienceBuilderModuleSource(input: {
 	experienceId: string;
 	moduleId: ExperienceBuilderModuleId;
@@ -78,6 +85,7 @@ export async function readExperienceBuilderModuleSource(input: {
 	};
 }
 
+/** Writes the backing file for the selected builder module. */
 export async function writeExperienceBuilderModuleSource(input: {
 	experienceId: string;
 	moduleId: ExperienceBuilderModuleId;

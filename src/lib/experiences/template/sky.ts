@@ -74,6 +74,7 @@ export function createSkyLayer(
     new THREE.SphereGeometry(SKY_DEFAULT_RADIUS, 32, 24),
     new THREE.MeshBasicMaterial({
       color: readTemplateColor(templateState, "sky.tint", SKY_DEFAULT_TINT),
+      fog: false,
       side: THREE.BackSide,
     }),
   );

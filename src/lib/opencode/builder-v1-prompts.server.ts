@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 
 const TEMPLATE_URLS = {
-	editFile: new URL("./prompts/builder-v1/edit-file.md", import.meta.url),
-	fixRun: new URL("./prompts/builder-v1/fix-run.md", import.meta.url),
 	improvePrompt: new URL("./prompts/builder-v1/improve-prompt.md", import.meta.url),
 } as const;
 

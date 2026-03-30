@@ -3,11 +3,13 @@ package-lock.json
 
 # Output
 .output
+/output
 .vercel
 .netlify
 .wrangler
 /.svelte-kit
 /build
+.playwright-cli/
 
 # OS
 .DS_Store
@@ -20,6 +22,13 @@ Thumbs.db
 !.env.test
 .local/
 config.json
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.cer
+*.crt
 
 # Vite
 vite.config.js.timestamp-*

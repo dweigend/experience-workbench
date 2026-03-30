@@ -1,3 +1,7 @@
+// Persists local OpenCode settings under `.local/opencode/` and normalizes
+// partially valid data back to a safe internal shape. Keep storage concerns
+// here so routes and runtime sync logic can work with one typed settings model.
+
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 
 import {
@@ -98,6 +102,7 @@ const DEFAULT_SETTINGS: Omit<OpencodeSettings, "updatedAt"> = {
   },
 };
 
+/** Accepts numbers or numeric strings and falls back when the value is invalid. */
 function normalizeNumber(
   value: unknown,
   fallback: number | null,
@@ -123,6 +128,7 @@ function normalizeNumber(
   return fallback;
 }
 
+/** Keeps persisted booleans stable even if local JSON is partially malformed. */
 function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
@@ -158,6 +164,7 @@ function normalizeStringArray(value: unknown): string[] {
     .filter(Boolean);
 }
 
+/** Normalizes the builder-specific settings branch from arbitrary stored JSON. */
 function normalizeBuilderSettings(value: unknown): OpencodeBuilderSettings {
   const candidate = value && typeof value === "object" ? value : {};
 
@@ -176,6 +183,7 @@ function normalizeBuilderSettings(value: unknown): OpencodeBuilderSettings {
   };
 }
 
+/** Normalizes model tuning fields while preserving curated defaults. */
 function normalizeModelSettings(value: unknown): OpencodeModelSettings {
   const candidate = value && typeof value === "object" ? value : {};
 

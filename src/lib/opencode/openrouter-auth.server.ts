@@ -1,3 +1,7 @@
+// Validates, stores, and reapplies the OpenRouter credential used by the local
+// OpenCode runtime. Keep provider auth separate from prompt execution so auth
+// failures remain easy to diagnose and reuse across routes.
+
 import { getLocalOpencodeClient } from "./local-instance.server";
 import { OPENROUTER_PROVIDER_ID } from "./openrouter-config.server";
 import { isOpenRouterCredentialError, OpenRouterCredentialError } from "./openrouter-errors.server";
@@ -17,6 +21,7 @@ export interface OpenRouterStatus {
 	usage?: number;
 }
 
+/** Converts validation results into the compact UI status shape. */
 function mapValidationToStatus(
 	validation: Awaited<ReturnType<typeof validateOpenRouterApiKey>>,
 	updatedAt: string,
@@ -80,6 +85,7 @@ async function syncOpenRouterAuth(apiKey: string) {
 	}
 }
 
+/** Validates and stores the API key before syncing it into the runtime. */
 export async function saveOpenRouterApiKey(apiKey: string): Promise<OpenRouterStatus> {
 	const trimmedApiKey = apiKey.trim();
 
@@ -103,6 +109,7 @@ export async function saveOpenRouterApiKey(apiKey: string): Promise<OpenRouterSt
 	return mapValidationToStatus(validation, record.updatedAt);
 }
 
+/** Ensures the runtime has a valid, re-applied OpenRouter credential. */
 export async function ensureOpenRouterAccess(): Promise<void> {
 	const storedCredential = await readOpenRouterCredentialSecret();
 

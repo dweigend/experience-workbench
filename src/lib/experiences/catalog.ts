@@ -1,43 +1,49 @@
-// Registers the bench experiences that can be loaded by the browser preview harness.
+// Owns shell-safe experience metadata for routing, navigation, and builder
+// selection. This file must stay free of executable runtime imports so broken
+// experience code cannot crash the app shell during load.
 
-// AUTO-IMPORTS START
-import { manifest as templateManifest } from "./template";
 import type { ExperienceManifest } from "./types";
 
-// AUTO-IMPORTS END
+export type ExperienceCatalogEntry = Pick<
+	ExperienceManifest,
+	"id" | "name" | "description" | "version" | "author" | "thumbnail"
+>;
 
-const CATALOG: Record<string, ExperienceManifest> = {
-  // AUTO-ENTRIES START
-  // AUTO-ENTRIES END
+const CATALOG: Record<string, ExperienceCatalogEntry> = {
+	// AUTO-ENTRIES START
+	"20260328-152900-test-project": {
+		id: "20260328-152900-test-project",
+		name: "Test Project",
+		description: "Test Project — generated from template",
+		version: "0.1.0",
+		author: "OpenCode",
+	},
+	// AUTO-ENTRIES END
 };
 
 export const TEMPLATE_PREVIEW_ID = "template-preview";
-export const TEMPLATE_PREVIEW_MANIFEST: ExperienceManifest = {
-  ...templateManifest,
-  id: TEMPLATE_PREVIEW_ID,
-  name: "Template Preview",
-  description:
-    "Fly and test the current builder template without scaffolding a new experience.",
-  author: "Template",
+export const TEMPLATE_PREVIEW_ENTRY: ExperienceCatalogEntry = {
+	id: TEMPLATE_PREVIEW_ID,
+	name: "Template Preview",
+	description: "Fly the current builder template directly.",
+	version: "0.1.0",
+	author: "Template",
 };
 
 export const DEFAULT_EXPERIENCE_ID = "";
 
-export function getExperience(id: string): ExperienceManifest {
-  if (id === TEMPLATE_PREVIEW_ID) {
-    return TEMPLATE_PREVIEW_MANIFEST;
-  }
+export function getExperienceMetadata(id: string): ExperienceCatalogEntry | null {
+	if (id === TEMPLATE_PREVIEW_ID) {
+		return TEMPLATE_PREVIEW_ENTRY;
+	}
 
-  const experience = CATALOG[id];
-
-  if (!experience) {
-    const available = Object.keys(CATALOG).join(", ");
-    throw new Error(`Experience "${id}" not found. Available: [${available}]`);
-  }
-
-  return experience;
+	return CATALOG[id] ?? null;
 }
 
-export function listExperiences(): ExperienceManifest[] {
-  return Object.values(CATALOG);
+export function hasExperienceMetadata(id: string): boolean {
+	return getExperienceMetadata(id) !== null;
+}
+
+export function listExperiences(): ExperienceCatalogEntry[] {
+	return Object.values(CATALOG);
 }

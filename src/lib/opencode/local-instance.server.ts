@@ -1,25 +1,37 @@
+// Owns the per-process local OpenCode runtime. This file keeps runtime startup,
+// takeover, disposal, and status checks in one place so higher-level prompt
+// helpers can depend on a single stable runtime boundary.
+
 import {
   type Config,
   createOpencode,
   createOpencodeClient,
   type OpencodeClient,
 } from "$lib/opencode/index.server";
+import { buildRuntimeConfig } from "./opencode-runtime-config.server";
+import {
+  readOpencodeSettings,
+  type OpencodeSettings,
+} from "./opencode-settings-store.server";
 
 const LOCAL_OPENCODE_HOSTNAME = "127.0.0.1";
-const LOCAL_OPENCODE_PORT = 4096;
+
+function createStablePortOffset(seed: string) {
+  let hash = 0;
+
+  for (const char of seed) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+
+  return hash % 400;
+}
+
+// Derive a stable port from the working directory so parallel local projects
+// can avoid colliding without introducing a separate port registry.
+const LOCAL_OPENCODE_PORT = 4600 + createStablePortOffset(process.cwd());
 
 // The app owns one local OpenCode runtime per server process so UI actions can
 // share provider auth and server state without spawning a new instance each time.
-const LOCAL_OPENCODE_CONFIG = {
-  permission: {
-    edit: "allow",
-    bash: "allow",
-    webfetch: "deny",
-    external_directory: "deny",
-  },
-  share: "manual",
-} as const satisfies Config;
-
 interface LocalOpencodeRuntime {
   client: OpencodeClient;
   server: {
@@ -30,6 +42,7 @@ interface LocalOpencodeRuntime {
 
 interface LocalOpencodeRuntimeState {
   cleanupRegistered: boolean;
+  configSignature?: string;
   runtimePromise?: Promise<LocalOpencodeRuntime>;
 }
 
@@ -76,12 +89,34 @@ function registerCleanup() {
   state.cleanupRegistered = true;
 }
 
-async function createLocalOpencodeRuntime(): Promise<LocalOpencodeRuntime> {
+function serializeConfig(config: Config) {
+  return JSON.stringify(config);
+}
+
+async function disposeRuntime(runtimePromise?: Promise<LocalOpencodeRuntime>) {
+  if (!runtimePromise) {
+    return;
+  }
+
+  const runtime = await runtimePromise.catch(() => null);
+
+  if (!runtime) {
+    return;
+  }
+
+  await runtime.client.instance.dispose().catch(() => undefined);
+  runtime.server.close();
+}
+
+async function createLocalOpencodeRuntime(
+  config: Config,
+  allowTakeover = true,
+): Promise<LocalOpencodeRuntime> {
   try {
     return await createOpencode({
       hostname: LOCAL_OPENCODE_HOSTNAME,
       port: LOCAL_OPENCODE_PORT,
-      config: LOCAL_OPENCODE_CONFIG,
+      config,
     });
   } catch (error) {
     const message = getErrorMessage(error);
@@ -99,6 +134,13 @@ async function createLocalOpencodeRuntime(): Promise<LocalOpencodeRuntime> {
 
     await client.session.list();
 
+    if (allowTakeover) {
+      // Replace an incompatible leftover runtime with the config this app
+      // process expects, but only attempt takeover once.
+      await client.instance.dispose().catch(() => undefined);
+      return createLocalOpencodeRuntime(config, false);
+    }
+
     return {
       client,
       server: {
@@ -111,19 +153,40 @@ async function createLocalOpencodeRuntime(): Promise<LocalOpencodeRuntime> {
   }
 }
 
-export async function getLocalOpencodeRuntime(): Promise<LocalOpencodeRuntime> {
+export async function ensureLocalOpencodeRuntime(
+  settings?: OpencodeSettings,
+): Promise<LocalOpencodeRuntime> {
   registerCleanup();
 
   const state = getState();
+  const resolvedSettings = settings ?? (await readOpencodeSettings());
+  const config = await buildRuntimeConfig(resolvedSettings);
+  const nextSignature = serializeConfig(config);
 
-  // Reuse the same startup promise across requests to avoid races during the
-  // first concurrent loads hitting /opencode.
-  state.runtimePromise ??= createLocalOpencodeRuntime().catch((error) => {
+  if (state.runtimePromise && state.configSignature === nextSignature) {
+    return state.runtimePromise;
+  }
+
+  // Recreate the runtime only when the effective config changes, so normal UI
+  // actions can reuse the running process and provider auth state.
+  const previousRuntime = state.runtimePromise;
+  state.runtimePromise = undefined;
+  state.configSignature = undefined;
+
+  await disposeRuntime(previousRuntime);
+
+  state.configSignature = nextSignature;
+  state.runtimePromise = createLocalOpencodeRuntime(config).catch((error) => {
     state.runtimePromise = undefined;
+    state.configSignature = undefined;
     throw error;
   });
 
   return state.runtimePromise;
+}
+
+export async function getLocalOpencodeRuntime(): Promise<LocalOpencodeRuntime> {
+  return ensureLocalOpencodeRuntime();
 }
 
 export async function getLocalOpencodeClient(): Promise<OpencodeClient> {
@@ -167,7 +230,6 @@ export async function getLocalOpencodeStatus(): Promise<LocalOpencodeStatus> {
 }
 
 export const localOpencodeRuntime = {
-  config: LOCAL_OPENCODE_CONFIG,
   hostname: LOCAL_OPENCODE_HOSTNAME,
   port: LOCAL_OPENCODE_PORT,
 };

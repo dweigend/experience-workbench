@@ -1,3 +1,7 @@
+// Scaffolds new experiences from the local template and registers them in the
+// shell-safe catalog. Keep template copy, manifest mutation, and catalog
+// registration together here instead of spreading scaffold logic across routes.
+
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,8 +10,6 @@ const EXPERIENCES_DIR = fileURLToPath(new URL(".", import.meta.url));
 const TEMPLATE_DIR = join(EXPERIENCES_DIR, "template");
 const CATALOG_PATH = join(EXPERIENCES_DIR, "catalog.ts");
 
-const AUTO_IMPORTS_START = "// AUTO-IMPORTS START";
-const AUTO_IMPORTS_END = "// AUTO-IMPORTS END";
 const AUTO_ENTRIES_START = "// AUTO-ENTRIES START";
 const AUTO_ENTRIES_END = "// AUTO-ENTRIES END";
 
@@ -26,6 +28,7 @@ export interface CreatedExperienceScaffold {
 	keywords: string[];
 }
 
+/** Builds the canonical timestamp prefix used in experience directory names. */
 export function createTimestamp(date = new Date()): string {
 	const parts = [
 		date.getFullYear(),
@@ -39,6 +42,7 @@ export function createTimestamp(date = new Date()): string {
 	return `${parts[0]}${parts[1]}${parts[2]}-${parts[3]}${parts[4]}${parts[5]}`;
 }
 
+/** Converts a free-form title into the slug portion of the experience id. */
 export function createSlugPart(value: string): string {
 	return value
 		.toLowerCase()
@@ -48,11 +52,13 @@ export function createSlugPart(value: string): string {
 		.replace(/-{2,}/g, "-");
 }
 
+/** Generates a unique experience id from timestamp plus title slug. */
 export function createExperienceId(title: string, date = new Date()): string {
 	const slug = createSlugPart(title) || "experience";
 	return `${createTimestamp(date)}-${slug}`;
 }
 
+/** Normalizes comma- or newline-separated keywords into a compact array. */
 export function parseKeywords(value?: string): string[] {
 	if (!value) return [];
 
@@ -72,18 +78,6 @@ function createInitialDescription(title: string, keywords: string[], description
 	}
 
 	return `${title} — ${keywords.join(", ")}`;
-}
-
-function createCatalogAlias(id: string): string {
-	return id
-		.split("-")
-		.filter(Boolean)
-		.map((segment, index) =>
-			index === 0
-				? segment.replace(/^[0-9]+/, (digits) => `experience${digits}`)
-				: segment.charAt(0).toUpperCase() + segment.slice(1),
-		)
-		.join("");
 }
 
 function replaceManifestPlaceholders(
@@ -126,17 +120,43 @@ function insertBetweenMarkers(
 	return `${content.slice(0, insertionPoint)}\n${line}${content.slice(insertionPoint)}`;
 }
 
-async function registerExperienceInCatalog(catalogPath: string, id: string) {
-	const alias = createCatalogAlias(id);
-	const importLine = `import { manifest as ${alias} } from "./${id}";`;
-	const entryLine = `  "${id}": ${alias},`;
-
-	let content = await readFile(catalogPath, "utf8");
-	content = insertBetweenMarkers(content, AUTO_IMPORTS_START, AUTO_IMPORTS_END, importLine);
-	content = insertBetweenMarkers(content, AUTO_ENTRIES_START, AUTO_ENTRIES_END, entryLine);
-	await writeFile(catalogPath, content);
+function createCatalogEntryLiteral(input: {
+	id: string;
+	title: string;
+	description: string;
+	author: string;
+}): string {
+	return `{
+    id: ${JSON.stringify(input.id)},
+    name: ${JSON.stringify(input.title)},
+    description: ${JSON.stringify(input.description)},
+    version: "0.1.0",
+    author: ${JSON.stringify(input.author)},
+  }`;
 }
 
+async function registerExperienceInCatalog(input: {
+	catalogPath: string;
+	id: string;
+	title: string;
+	description: string;
+	author: string;
+}) {
+	let content = await readFile(input.catalogPath, "utf8");
+
+	// Keep generated entries inside the marked block so manual metadata can stay
+	// stable around the auto-managed section.
+	const entryLine = `  "${input.id}": ${createCatalogEntryLiteral({
+		id: input.id,
+		title: input.title,
+		description: input.description,
+		author: input.author,
+	})},`;
+	content = insertBetweenMarkers(content, AUTO_ENTRIES_START, AUTO_ENTRIES_END, entryLine);
+	await writeFile(input.catalogPath, content);
+}
+
+/** Copies the template, rewrites the manifest, and registers the new catalog entry. */
 export async function createExperienceScaffold(
 	input: CreateExperienceScaffoldInput,
 ): Promise<CreatedExperienceScaffold> {
@@ -168,7 +188,13 @@ export async function createExperienceScaffold(
 	});
 
 	await writeFile(manifestPath, updatedManifest);
-	await registerExperienceInCatalog(catalogPath, id);
+	await registerExperienceInCatalog({
+		author,
+		catalogPath,
+		description,
+		id,
+		title: name,
+	});
 
 	return {
 		id,

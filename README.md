@@ -1,42 +1,134 @@
-# Experience Bench v3
+# Experience Workbench
 
-SvelteKit workspace for building and iterating on local 3D experiences with a project-scoped OpenCode runtime.
+SvelteKit workspace for building, previewing, and iterating on local 3D
+experiences with a project-scoped OpenCode runtime.
 
-## What It Does
+> [!WARNING]
+> This project is still **work in progress**.
+> Expect rough edges, incomplete workflows, and bugs.
+> The current system is usable for local iteration, but it is **not yet fully stable or production-ready**.
+> This repository is intentionally experimental and still evolving quickly.
 
-- Lists and plays curated experiences from `src/lib/experiences`
-- Creates new experiences from the local template scaffold
-- Uses a local OpenCode instance to draft and edit experience files
-- Stores an OpenRouter API key server-side for the local OpenCode runtime
-- Includes an OpenRouter smoke test in `/opencode` to verify provider connectivity
+## About
+
+Experience Workbench is an experimental environment built on top of OpenCode to
+edit and iterate on 3D experiences.
+
+The core idea is to split a 3D experience into multiple logical parts such as
+terrain, sky, atmosphere, materials, objects, effects, sounds, and lights, and
+to edit those parts individually instead of treating the entire experience as
+one large context block.
+
+The goal is more efficient context management for AI-assisted editing. In
+practice, that means smaller and cheaper models can work on focused slices of a
+3D experience more effectively while still helping build interesting results.
+
+This project is highly experimental and still work in progress.
+
+## Project Context
+
+Part of the **Neural Flight Project** between **HTW Berlin** and the
+**Futurium Lab**.
+
+## 🚧 Status
+
+- Builder and OpenCode flows are still evolving.
+- Stability, editor ergonomics, and prompt workflow quality still need work.
+- Treat the repository as an active development workspace, not a finished
+  product release.
+
+## 🗺️ Next Steps
+
+### Editor Experience
+
+- [ ] Improve the in-app editor workflow and overall editing ergonomics
+- [ ] Reduce friction between builder controls, code editing, and live preview
+- [ ] Make the editing surface more reliable for repeated iteration sessions
+
+### Prompt Workflow
+
+- [ ] Improve prompt management for builder and OpenCode workflows
+- [ ] Add a clearer way to organize, reuse, and evolve prompts over time
+- [ ] Expand the built-in prompt optimization flow so prompts can be refined
+  before execution
+
+### OpenCode Capabilities
+
+- [ ] Allow OpenCode-driven layers to install and use libraries when the
+  workflow requires them
+- [ ] Keep that capability constrained and observable so local runs stay
+  debuggable
+- [ ] Improve runtime controls for model behavior, especially for smaller
+  models
+
+### Stability And Performance
+
+- [ ] Reduce stability issues across the builder, preview, and OpenCode flows
+- [ ] Improve prompt execution reliability and error recovery
+- [ ] Add better tuning options for small-model responsiveness and performance
+
+## What It Is Supposed To Do
+
+- Lists curated experiences from `src/lib/experiences/catalog.ts`
+- Previews runnable experiences through the `/play/[id]` runtime shell
+- Scaffolds new experiences from `src/lib/experiences/template`
+- Uses a local OpenCode runtime to draft and edit experience files
+- Splits experience editing into logical modules so each part can be worked on
+  in isolation
+- Stores and validates an OpenRouter API key server-side for local prompts
+- Provides a dedicated `/opencode` workspace for runtime and provider settings
 
 ## Stack
 
 - Svelte 5 + SvelteKit 2
-- Bun for scripts and package management
-- Three.js for 3D experiences
+- Bun for package management and scripts
+- Three.js for 3D runtime code
 - `@opencode-ai/sdk` for the embedded local OpenCode runtime
-- `shadcn-svelte` + local CSS in `src/app.css`
+- `shadcn-svelte` + shared tokens in `src/app.css`
 
-## Getting Started
+## Reference Docs
 
-### Install
+- `dev/DESIGN.md`
+  Global design system, layout primitives, and UI guardrails
+- `dev/BUILDER-WORKSPACE.md`
+  Builder workspace model, preview boundary, and single-file edit flow
+- `src/lib/experiences/README.md`
+  Experience catalog, scaffold, discovery, source, and preview architecture
+- `src/lib/opencode/README.md`
+  Local OpenCode runtime, settings, auth, and prompt orchestration
+- `src/lib/library/README.md`
+  Shared runtime/snippet library conventions
+
+## Installation And Setup
+
+### 1. Install Dependencies
 
 ```sh
 bun install
 ```
 
-### Run
+### 2. Start The App
 
 ```sh
 bun run dev
 ```
 
-Open the app, then go to `/opencode` to:
+### 3. Open The Local Workspace
 
-1. Save a valid OpenRouter API key
-2. Run the OpenRouter connection test
-3. Edit experience files through the local OpenCode runtime
+Open the app in the browser and go to `/opencode`.
+
+### 4. Configure OpenCode Access
+
+1. Save a valid OpenRouter API key.
+2. Run the OpenRouter smoke test.
+3. Review the local runtime settings if needed.
+
+### 5. Start Editing Experiences
+
+1. Open `/builder`.
+2. Create a new experience from the template or select an existing one.
+3. Edit one logical module at a time.
+4. Preview the result in `/play/[id]`.
 
 ## Commands
 
@@ -47,66 +139,56 @@ bun run build
 bun run preview
 ```
 
-## OpenCode Architecture
+## Architecture Overview
 
-The repo does not depend on a globally installed OpenCode setup.
+This system has three main parts:
+
+- **Experience layer**
+  Manages templates, catalog metadata, filesystem discovery, and runtime-safe
+  loading of experiences.
+- **Builder layer**
+  Lets the app work on one logical experience module at a time instead of one
+  large undifferentiated codebase.
+- **OpenCode layer**
+  Runs the local OpenCode runtime, stores provider configuration, and executes
+  prompts for drafting and editing.
+
+Key modules:
+
+- `src/lib/experiences/*` for catalog, scaffold, source access, and runtime loading
+- `src/lib/opencode/*` for local runtime, auth, settings, prompt execution, and builder orchestration
+- `src/routes/builder/*`, `src/routes/opencode/*`, and `src/routes/play/[id]/*` for the UI entry points
+
+## Local Runtime And Credential Model
+
+The repository does not depend on a globally installed OpenCode setup.
 
 - The app starts a local OpenCode runtime via `@opencode-ai/sdk`
-- The runtime is reused as a singleton per server process
-- Provider credentials are pushed into the runtime server-side via `client.auth.set(...)`
-- OpenCode baseline config lives in `opencode.jsonc`
+- The runtime is reused as a singleton per app process
+- Provider auth is pushed into the runtime server-side with `client.auth.set`
+- Baseline runtime config lives in `opencode.jsonc`
+- OpenRouter credentials are stored locally under `.local/opencode/`
 
-Relevant files:
-
-- `src/lib/opencode/local-instance.server.ts`
-- `src/lib/opencode/run-opencode-prompt.server.ts`
-- `src/lib/opencode/test-openrouter-prompt.server.ts`
-- `opencode.jsonc`
-
-## Workspace Navigation
-
-Workspace navigation is now centralized and derived from the current pathname.
-
-- `src/lib/navigation/workspace.ts` is the single source of truth for workspace menu items
-- `src/lib/components/app-sidebar.svelte` renders that shared navigation and derives the active item from the route
-- page routes no longer define their own sidebar menu variants
-
-This prevents route-specific sidebar drift and keeps catalog, OpenCode, and docs entries consistent across the app.
-
-## OpenCode UI Composition
-
-The OpenCode dashboard uses shared presentation wrappers to keep the settings tabs structurally consistent.
-
-- `src/lib/components/opencode/opencode-surface.svelte` wraps the repeated section header, optional aside, and separator pattern
-- `src/lib/components/opencode/opencode-table-wrap.svelte` standardizes the table container used across overview, models, integrations, and costs
-
-This keeps UI composition changes centralized instead of duplicating the same section scaffolding in each tab component.
-
-## OpenRouter Credential Handling
-
-OpenRouter is currently the only supported provider in the UI.
-
-- The API key is submitted through `/opencode`
-- The key is validated against the OpenRouter key endpoint before storage
-- The key is stored locally in `.local/opencode/openrouter-auth.json`
-- `.local/` is gitignored and the credential file is written with restrictive permissions
-- The raw key is never returned to the browser after submission
-
-This is a local developer workflow. The key is protected from accidental client exposure, but it is not encrypted at rest.
+This is a local developer workflow. The raw API key is not sent back to the
+browser after submission, but local secrets are not encrypted at rest.
 
 ## Project Structure
 
 ```text
-src/lib/experiences/        experience catalog, template, discovery, scaffold
-src/lib/navigation/         shared workspace navigation model
-src/lib/opencode/           local OpenCode runtime, auth, validation, prompts
-src/routes/                 SvelteKit pages and server actions
-opencode.jsonc              committed OpenCode baseline config
+src/lib/components/          app shell, builder, OpenCode, and shared UI
+src/lib/experiences/         catalog, scaffold, discovery, source, runtime
+src/lib/library/             reusable snippets and runtime building blocks
+src/lib/navigation/          shared workspace navigation model
+src/lib/opencode/            local runtime, auth, settings, prompts, usage
+src/routes/                  SvelteKit pages and server actions
+dev/                         design and workspace reference docs
+opencode.jsonc               committed OpenCode baseline config
 ```
 
-## Notes
+## Push Checklist
 
 - Use `bun`, not `npm`
 - Run `bun run check` after changes
-- For larger wiring changes, also run `bun run build`
-- `src/lib/experiences/template` is scaffolding only and should not be listed as a playable experience
+- Run `bun run build` for larger wiring changes
+- Keep `src/lib/experiences/template` scaffold-only
+- Keep `src/lib/opencode/*.server.ts` as the home for OpenCode orchestration

@@ -24,7 +24,8 @@
         advancedModules={data.selectedExperience?.advancedModules ?? []}
         experiences={data.experiences}
         experienceId={data.selectedExperienceId}
-        visibleModules={data.selectedExperience?.visibleModules ?? []}
+        primaryModules={data.selectedExperience?.primaryModules ?? []}
+        secondaryModules={data.selectedExperience?.secondaryModules ?? []}
         selectedExperienceId={data.selectedExperienceId}
         selectedModuleId={data.selectedModuleId}
       />

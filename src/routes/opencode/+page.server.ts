@@ -1,3 +1,7 @@
+// Owns the `/opencode` workspace load and settings actions. Keep page actions
+// thin by delegating runtime state, provider auth, and settings persistence to
+// the dedicated `src/lib/opencode/*.server.ts` modules.
+
 import { fail } from "@sveltejs/kit";
 
 import { listExperienceWorkspaceOptions } from "$lib/experiences/discovery.server";
@@ -25,6 +29,7 @@ import {
 import { runOpenRouterTestPrompt } from "$lib/opencode/test-openrouter-prompt.server";
 import type { Actions } from "./$types";
 
+/** Loads the dashboard data needed by the OpenCode workspace tabs. */
 async function loadOpencodePageData() {
   const [experiences, opencodeStatus, openrouterStatus, settings] =
     await Promise.all([
@@ -47,6 +52,7 @@ async function loadOpencodePageData() {
   };
 }
 
+/** Persists settings and returns a user-facing runtime sync message. */
 async function persistSettingsWithRuntimeSync(
   settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
 ) {
@@ -58,6 +64,7 @@ async function persistSettingsWithRuntimeSync(
   };
 }
 
+/** Tries to apply the latest stored settings to the running local runtime. */
 async function syncRuntimeSettingsMessage(
   settings: Awaited<ReturnType<typeof readOpencodeSettings>>,
 ) {

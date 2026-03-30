@@ -1,7 +1,6 @@
 # Design System Reference
 
-Source of truth: `src/app.css`. This document explains the design decisions and
-defines how the upcoming builder workspace should be composed.
+Source of truth: `src/app.css`. This document describes the active global UI system and the small set of shared layout rules the repo should keep using.
 
 ## Theme architecture
 
@@ -55,7 +54,7 @@ genuinely new semantic color is needed, and remove one in exchange.
 The builder mockups are structural references, not literal typography specs. Do
 not introduce a handwritten font to imitate the sketch style.
 
-## Layout classes
+## Shared layout primitives
 
 | Class        | Purpose                                     |
 |--------------|---------------------------------------------|
@@ -63,9 +62,8 @@ not introduce a handwritten font to imitate the sketch style.
 | `bench-stack`| Vertical grid, gap 0.75rem                  |
 | `bench-grid` | Auto-fit responsive grid, min 18rem columns |
 | `bench-row`  | Horizontal flex, centered, wrapping         |
-| `bench-hero` | Hero section: flex, space-between           |
 
-Do not create page-specific layout aliases. Use these five primitives.
+Do not add new alias layout helpers with the same behavior.
 
 ## Text classes
 
@@ -79,7 +77,7 @@ Do not create page-specific layout aliases. Use these five primitives.
 
 Modifiers: `bench-text--success` (brand color), `bench-text--error` (danger).
 
-## Shell classes (workspace bar and brand)
+## Shell-specific classes
 
 | Class                       | Purpose                                |
 |-----------------------------|----------------------------------------|
@@ -112,22 +110,17 @@ margin (`m-2 ml-0`), and shadow. The provider wrapper gets `bg-sidebar` via the
 
 ## Builder workspace composition
 
-The next builder UI should follow the mockup structure, but it must still be
-assembled from shared primitives and shadcn-svelte components instead of
-page-specific CSS systems.
+The current builder UI keeps one explicit exception to the narrow shared layout set: builder-specific shell classes in `src/app.css` for the rail, agent panel, and preview split. Treat these as workspace shell classes, not as new generic layout primitives.
 
 ### Top-level builder surface
 
-Inside `Sidebar.Inset`, the builder should remain a normal page inside
-`div.bench-page`. The builder workspace itself should be composed as a
-three-pane layout:
+Inside `Sidebar.Inset`, the builder remains a normal page inside `div.bench-page`. The workspace itself stays a three-pane composition:
 
 1. Left capability rail
 2. Center agent panel
 3. Right live preview
 
-Use `Resizable` for the major pane split instead of inventing custom drag logic
-or bespoke layout helpers.
+Use `Resizable` for the major pane split instead of inventing custom drag logic or bespoke layout helpers.
 
 ### Left capability rail
 
@@ -135,7 +128,7 @@ Purpose:
 
 - show builder areas as file-scoped capabilities
 - keep canonical order from builder metadata
-- expose an add-extension action
+- expose focused workspace actions without duplicating the global app sidebar
 
 Preferred composition:
 
@@ -146,8 +139,7 @@ Preferred composition:
 - `Badge`
 - `Separator`
 
-The rail is structural, not a second app sidebar. Do not duplicate the global
-workspace navigation inside it.
+The rail is structural, not a second app sidebar.
 
 ### Center agent panel
 
@@ -176,8 +168,7 @@ Rules:
 - colors may use a dedicated color input inside a standard field row until a
   stronger shared component is justified
 - prompt suggestions should be lightweight buttons, not a new custom chip system
-- log and versioning boxes are placeholders in the first UI pass and must be
-  clearly labeled as non-functional scaffolding
+- log and versioning boxes may stay lightweight until a real product need justifies a richer workflow
 
 #### Code tab
 
@@ -191,9 +182,7 @@ editor. Prefer `Tabs` or `Select` depending on how many files are exposed.
 
 ### Right live preview
 
-The right pane is a large live rendering surface for the flight experience. It
-should reuse the same surface tokens and framing as the rest of the builder. Do
-not create a separate visual language for the preview.
+The right pane is the live rendering surface. It should reuse the same surface tokens and framing as the rest of the builder. Do not create a separate visual language for the preview.
 
 The mockup includes a large immersive canvas. The implementation should keep the
 preview host inside a shadcn-style frame and reserve custom styling for the
@@ -245,6 +234,5 @@ renderer viewport only.
 - Do not duplicate layout classes with different names.
 - Do not create near-duplicate colors.
 - Do not add a bespoke builder design system on top of the global one.
-- Do not treat the sketch mockup as a literal requirement for font or stroke
-  rendering.
+- Do not treat the sketch mockup as a literal requirement for font or stroke rendering.
 - Do not use `import type` for Bits UI primitives rendered in Svelte templates.

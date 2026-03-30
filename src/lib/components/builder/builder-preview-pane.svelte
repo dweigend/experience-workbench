@@ -1,23 +1,23 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
+import * as Card from "$lib/components/ui/card";
 
-  let {
-    experienceId,
-    experienceName,
-    previewAvailable,
-    versionToken,
-  }: {
-    experienceId: string;
-    experienceName: string;
-    previewAvailable: boolean;
-    versionToken: string;
-  } = $props();
+let {
+	experienceId,
+	experienceName,
+	previewAvailable,
+	versionToken,
+}: {
+	experienceId: string;
+	experienceName: string;
+	previewAvailable: boolean;
+	versionToken: string;
+} = $props();
 
-  const previewSrc = $derived(
-    experienceId && previewAvailable
-      ? `/play/${experienceId}?embed=1&v=${encodeURIComponent(versionToken)}`
-      : "",
-  );
+const previewSrc = $derived(
+	experienceId && previewAvailable
+		? `/play/${experienceId}?embed=1&v=${encodeURIComponent(versionToken)}`
+		: "",
+);
 </script>
 
 <Card.Root class="h-full overflow-hidden">
@@ -36,7 +36,7 @@
     {:else}
       <div class="bench-builder-preview__empty">
         {#if experienceId}
-          This experience is not registered in the browser preview catalog yet.
+          This experience does not expose a browser preview entrypoint yet.
         {:else}
           Select an experience to open the preview.
         {/if}
