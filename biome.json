@@ -21,7 +21,17 @@
 		}
 	},
 	"files": {
-		"includes": ["**", "!**/node_modules", "!**/.svelte-kit", "!**/build", "!**/dist"]
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/.svelte-kit",
+			"!**/build",
+			"!**/dist",
+			"!**/.local",
+			"!**/playwright-report",
+			"!**/test-results",
+			"!**/coverage"
+		]
 	},
 	"overrides": [
 		{

@@ -10,6 +10,9 @@ package-lock.json
 /.svelte-kit
 /build
 .playwright-cli/
+playwright-report/
+test-results/
+coverage/
 
 # OS
 .DS_Store
