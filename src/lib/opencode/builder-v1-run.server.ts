@@ -19,7 +19,7 @@ import { resolveExperienceFilePath } from "$lib/experiences/discovery.server";
 import { readExperienceBuilderModuleSource } from "$lib/experiences/source.server";
 
 import { createBuilderRestorePoint } from "./builder-v1-checkpoints.server";
-import { editExperienceFileWithOpencode } from "./edit-experience-file-with-opencode.server";
+import { readBuilderPromptTemplate } from "./builder-v1-prompts.server";
 import {
 	type BuilderRunRecord,
 	type BuilderValidationResult,
@@ -27,8 +27,8 @@ import {
 	withBuilderRunLock,
 	writeBuilderRunRecord,
 } from "./builder-v1-runs.server";
-import { readBuilderPromptTemplate } from "./builder-v1-prompts.server";
 import { runBuilderValidation } from "./builder-v1-validation.server";
+import { editExperienceFileWithOpencode } from "./edit-experience-file-with-opencode.server";
 import { readOpencodeSettings } from "./opencode-settings-store.server";
 import {
 	deleteOpencodeSession,
@@ -77,9 +77,7 @@ function buildRunRecord(input: {
 	};
 }
 
-function buildBuilderEditContext(input: {
-	moduleId: ExperienceBuilderModuleId;
-}) {
+function buildBuilderEditContext(input: { moduleId: ExperienceBuilderModuleId }) {
 	const module = getExperienceBuilderModuleDefinition(input.moduleId);
 
 	return [
@@ -153,9 +151,7 @@ async function rollbackInvalidBuilderEdit(input: {
 }
 
 function buildFailedValidationMessage(validation: BuilderValidationResult) {
-	const failedCommands = validation.steps
-		.filter((step) => !step.ok)
-		.map((step) => step.command);
+	const failedCommands = validation.steps.filter((step) => !step.ok).map((step) => step.command);
 
 	return failedCommands.length > 0
 		? `Validation failed (${failedCommands.join(", ")}). The edit was rolled back.`

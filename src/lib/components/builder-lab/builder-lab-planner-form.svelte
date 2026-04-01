@@ -1,48 +1,45 @@
 <script lang="ts">
-	import { Button } from "$lib/components/ui/button";
-	import { Label } from "$lib/components/ui/label";
-	import * as Select from "$lib/components/ui/select";
-	import { Textarea } from "$lib/components/ui/textarea";
-	import type {
-		BuilderLabExperienceOption,
-		BuilderLabPlannerStrategyOption,
-	} from "./types";
+import { Button } from "$lib/components/ui/button";
+import { Label } from "$lib/components/ui/label";
+import * as Select from "$lib/components/ui/select";
+import { Textarea } from "$lib/components/ui/textarea";
+import type { BuilderLabExperienceOption, BuilderLabPlannerStrategyOption } from "./types";
 
-	let {
-		canExecute = false,
-		executeDisabledReason = "",
-		experiences,
-		moduleOptions,
-		promptText = $bindable(""),
-		selectedExperienceId = $bindable(""),
-		selectedModuleId = $bindable(""),
-		selectedStrategyId = $bindable(""),
-		strategies,
-	}: {
-		canExecute?: boolean;
-		executeDisabledReason?: string;
-		experiences: BuilderLabExperienceOption[];
-		moduleOptions: BuilderLabExperienceOption["modules"];
-		promptText?: string;
-		selectedExperienceId?: string;
-		selectedModuleId?: string;
-		selectedStrategyId?: string;
-		strategies: BuilderLabPlannerStrategyOption[];
-	} = $props();
+let {
+	canExecute = false,
+	executeDisabledReason = "",
+	experiences,
+	moduleOptions,
+	promptText = $bindable(""),
+	selectedExperienceId = $bindable(""),
+	selectedModuleId = $bindable(""),
+	selectedStrategyId = $bindable(""),
+	strategies,
+}: {
+	canExecute?: boolean;
+	executeDisabledReason?: string;
+	experiences: BuilderLabExperienceOption[];
+	moduleOptions: BuilderLabExperienceOption["modules"];
+	promptText?: string;
+	selectedExperienceId?: string;
+	selectedModuleId?: string;
+	selectedStrategyId?: string;
+	strategies: BuilderLabPlannerStrategyOption[];
+} = $props();
 
-	const selectedExperienceLabel = $derived(
-		experiences.find((experience) => experience.id === selectedExperienceId)?.name ??
-			"Select experience",
-	);
-	const selectedModuleLabel = $derived(
-		moduleOptions.find((module) => module.id === selectedModuleId)?.fileName ?? "Select module",
-	);
-	const selectedStrategy = $derived(
-		strategies.find((strategy) => strategy.id === selectedStrategyId) ?? null,
-	);
-	const canCheck = $derived(
-		Boolean(selectedExperienceId && selectedModuleId && promptText.trim().length > 0),
-	);
+const selectedExperienceLabel = $derived(
+	experiences.find((experience) => experience.id === selectedExperienceId)?.name ??
+		"Select experience",
+);
+const selectedModuleLabel = $derived(
+	moduleOptions.find((module) => module.id === selectedModuleId)?.fileName ?? "Select module",
+);
+const selectedStrategy = $derived(
+	strategies.find((strategy) => strategy.id === selectedStrategyId) ?? null,
+);
+const canCheck = $derived(
+	Boolean(selectedExperienceId && selectedModuleId && promptText.trim().length > 0),
+);
 </script>
 
 <form method="POST" class="bench-stack">

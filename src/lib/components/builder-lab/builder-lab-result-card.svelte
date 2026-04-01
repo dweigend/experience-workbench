@@ -1,45 +1,45 @@
 <script lang="ts">
-	import { Badge } from "$lib/components/ui/badge";
-	import { Button } from "$lib/components/ui/button";
-	import {
-		getExperienceBuilderModuleDefinition,
-		type ExperienceBuilderModuleId,
-	} from "$lib/experiences/builder";
-	import type { BuilderIntentPlanResult } from "$lib/opencode/builder-intent-planner";
+import { Badge } from "$lib/components/ui/badge";
+import { Button } from "$lib/components/ui/button";
+import {
+	getExperienceBuilderModuleDefinition,
+	type ExperienceBuilderModuleId,
+} from "$lib/experiences/builder";
+import type { BuilderIntentPlanResult } from "$lib/opencode/builder-intent-planner";
 
-	let {
-		currentModuleId,
-		onUseRecommendedModule,
-		result,
-	}: {
-		currentModuleId: ExperienceBuilderModuleId;
-		onUseRecommendedModule: (moduleId: ExperienceBuilderModuleId) => void;
-		result: BuilderIntentPlanResult;
-	} = $props();
+let {
+	currentModuleId,
+	onUseRecommendedModule,
+	result,
+}: {
+	currentModuleId: ExperienceBuilderModuleId;
+	onUseRecommendedModule: (moduleId: ExperienceBuilderModuleId) => void;
+	result: BuilderIntentPlanResult;
+} = $props();
 
-	const classificationBadge = $derived.by(() => {
-		switch (result.classification) {
-			case "local-current":
-				return { label: "Local to current module", variant: "success" as const };
-			case "local-other":
-				return { label: "Local to another module", variant: "warning" as const };
-			default:
-				return { label: "Global request", variant: "secondary" as const };
-		}
-	});
-	const nextActionLabel = $derived.by(() => {
-		switch (result.nextAction) {
-			case "run_here":
-				return "Run here";
-			case "switch_module":
-				return "Switch module";
-			default:
-				return "Review plan";
-		}
-	});
-	const recommendedModule = $derived(
-		getExperienceBuilderModuleDefinition(result.recommendedModuleId),
-	);
+const classificationBadge = $derived.by(() => {
+	switch (result.classification) {
+		case "local-current":
+			return { label: "Local to current module", variant: "success" as const };
+		case "local-other":
+			return { label: "Local to another module", variant: "warning" as const };
+		default:
+			return { label: "Global request", variant: "secondary" as const };
+	}
+});
+const nextActionLabel = $derived.by(() => {
+	switch (result.nextAction) {
+		case "run_here":
+			return "Run here";
+		case "switch_module":
+			return "Switch module";
+		default:
+			return "Review plan";
+	}
+});
+const recommendedModule = $derived(
+	getExperienceBuilderModuleDefinition(result.recommendedModuleId),
+);
 </script>
 
 <div class="bench-stack">

@@ -26,11 +26,11 @@ import * as THREE from "three";
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
 import {
-  createLayerGroup,
-  disposeLayerGroup,
-  readTemplateColor,
-  readTemplateNumber,
-  type TemplateState,
+	createLayerGroup,
+	disposeLayerGroup,
+	readTemplateColor,
+	readTemplateNumber,
+	type TemplateState,
 } from "./state";
 
 // Constants
@@ -45,63 +45,63 @@ const ATMOSPHERE_DEFAULT_FOG_NEAR = 120;
  * Builder-visible atmosphere controls owned by this layer.
  */
 export const atmosphereControls: ParameterDef[] = [
-  {
-    default: ATMOSPHERE_DEFAULT_FOG_NEAR,
-    group: "Atmosphere",
-    icon: "CloudFog",
-    id: "atmosphere.fogNear",
-    label: "Fog Near",
-    max: 220,
-    min: 20,
-    step: 5,
-  },
-  {
-    default: ATMOSPHERE_DEFAULT_FOG_FAR,
-    group: "Atmosphere",
-    icon: "CloudFog",
-    id: "atmosphere.fogFar",
-    label: "Fog Far",
-    max: 720,
-    min: 120,
-    step: 10,
-  },
-  {
-    default: ATMOSPHERE_DEFAULT_FOG_COLOR,
-    group: "Atmosphere",
-    icon: "Palette",
-    id: "atmosphere.fogColor",
-    label: "Fog Color",
-    max: 1,
-    min: 0,
-    step: 1,
-    type: "color",
-  },
+	{
+		default: ATMOSPHERE_DEFAULT_FOG_NEAR,
+		group: "Atmosphere",
+		icon: "CloudFog",
+		id: "atmosphere.fogNear",
+		label: "Fog Near",
+		max: 220,
+		min: 20,
+		step: 5,
+	},
+	{
+		default: ATMOSPHERE_DEFAULT_FOG_FAR,
+		group: "Atmosphere",
+		icon: "CloudFog",
+		id: "atmosphere.fogFar",
+		label: "Fog Far",
+		max: 720,
+		min: 120,
+		step: 10,
+	},
+	{
+		default: ATMOSPHERE_DEFAULT_FOG_COLOR,
+		group: "Atmosphere",
+		icon: "Palette",
+		id: "atmosphere.fogColor",
+		label: "Fog Color",
+		max: 1,
+		min: 0,
+		step: 1,
+		type: "color",
+	},
 ];
 
 // Logic
 
 function applyAtmosphereFog(templateState: TemplateState): void {
-  const atmosphereFogNear = readTemplateNumber(
-    templateState,
-    "atmosphere.fogNear",
-    ATMOSPHERE_DEFAULT_FOG_NEAR,
-  );
-  const atmosphereFogFar = readTemplateNumber(
-    templateState,
-    "atmosphere.fogFar",
-    ATMOSPHERE_DEFAULT_FOG_FAR,
-  );
-  const atmosphereFogColor = readTemplateColor(
-    templateState,
-    "atmosphere.fogColor",
-    ATMOSPHERE_DEFAULT_FOG_COLOR,
-  );
+	const atmosphereFogNear = readTemplateNumber(
+		templateState,
+		"atmosphere.fogNear",
+		ATMOSPHERE_DEFAULT_FOG_NEAR,
+	);
+	const atmosphereFogFar = readTemplateNumber(
+		templateState,
+		"atmosphere.fogFar",
+		ATMOSPHERE_DEFAULT_FOG_FAR,
+	);
+	const atmosphereFogColor = readTemplateColor(
+		templateState,
+		"atmosphere.fogColor",
+		ATMOSPHERE_DEFAULT_FOG_COLOR,
+	);
 
-  templateState.scene.fog = new THREE.Fog(
-    atmosphereFogColor,
-    atmosphereFogNear,
-    Math.max(atmosphereFogNear + 1, atmosphereFogFar),
-  );
+	templateState.scene.fog = new THREE.Fog(
+		atmosphereFogColor,
+		atmosphereFogNear,
+		Math.max(atmosphereFogNear + 1, atmosphereFogFar),
+	);
 }
 
 // Public API
@@ -110,30 +110,30 @@ function applyAtmosphereFog(templateState: TemplateState): void {
  * Create the atmosphere layer and initialize the fog state.
  */
 export function createAtmosphereLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
+	setupContext: SetupContext,
+	templateState: TemplateState,
 ): void {
-  createLayerGroup(templateState.atmosphere, "atmosphere", setupContext.scene);
-  applyAtmosphereFog(templateState);
+	createLayerGroup(templateState.atmosphere, "atmosphere", setupContext.scene);
+	applyAtmosphereFog(templateState);
 }
 
 /**
  * Sync the shared scene fog with the current atmosphere control values.
  */
 export function updateAtmosphereLayer(
-  templateState: TemplateState,
-  _tickContext: TickContext,
+	templateState: TemplateState,
+	_tickContext: TickContext,
 ): void {
-  applyAtmosphereFog(templateState);
+	applyAtmosphereFog(templateState);
 }
 
 /**
  * Remove the atmosphere-owned fog state and unregister the layer group.
  */
 export function disposeAtmosphereLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  scene.fog = null;
-  disposeLayerGroup(templateState.atmosphere, scene);
+	scene.fog = null;
+	disposeLayerGroup(templateState.atmosphere, scene);
 }

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { Badge } from "$lib/components/ui/badge";
-	import { Button } from "$lib/components/ui/button";
-	import type { BuilderIntentPlannerFixture } from "$lib/opencode/builder-intent-planner-fixtures";
+import { Badge } from "$lib/components/ui/badge";
+import { Button } from "$lib/components/ui/button";
+import type { BuilderIntentPlannerFixture } from "$lib/opencode/builder-intent-planner-fixtures";
 
-	let {
-		fixtures,
-		onUseFixture,
-	}: {
-		fixtures: BuilderIntentPlannerFixture[];
-		onUseFixture: (fixture: BuilderIntentPlannerFixture) => void;
-	} = $props();
+let {
+	fixtures,
+	onUseFixture,
+}: {
+	fixtures: BuilderIntentPlannerFixture[];
+	onUseFixture: (fixture: BuilderIntentPlannerFixture) => void;
+} = $props();
 </script>
 
 <div class="bench-stack">

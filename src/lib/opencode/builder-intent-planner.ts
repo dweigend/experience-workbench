@@ -1,7 +1,7 @@
 import {
-	getExperienceBuilderModuleDefinition,
 	type ExperienceBuilderModuleDefinition,
 	type ExperienceBuilderModuleId,
+	getExperienceBuilderModuleDefinition,
 } from "$lib/experiences/builder";
 
 export type BuilderIntentPlannerStrategyId = "metadata-first" | "rules-strict";

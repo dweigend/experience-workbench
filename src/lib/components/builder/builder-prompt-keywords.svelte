@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Badge } from "$lib/components/ui/badge";
-  import type { BuilderPromptKeyword } from "./builder.types";
+import { Badge } from "$lib/components/ui/badge";
+import type { BuilderPromptKeyword } from "./builder.types";
 
-  let { keywords }: { keywords: BuilderPromptKeyword[] } = $props();
+let { keywords }: { keywords: BuilderPromptKeyword[] } = $props();
 </script>
 
 <!--

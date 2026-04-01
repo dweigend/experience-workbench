@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ScrollArea } from "bits-ui";
-  import type { BuilderLogEntry } from "./builder.types";
+import { ScrollArea } from "bits-ui";
+import type { BuilderLogEntry } from "./builder.types";
 
-  let { entries }: { entries: BuilderLogEntry[] } = $props();
+let { entries }: { entries: BuilderLogEntry[] } = $props();
 </script>
 
 <!--

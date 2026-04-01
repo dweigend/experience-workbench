@@ -1,8 +1,7 @@
 import type { Config } from "$lib/opencode/index.server";
-
+import type { OpencodeSettings } from "./opencode-settings-store.server";
 import { OPENROUTER_PROVIDER_ID } from "./openrouter-config.server";
 import { getCuratedOpenRouterModels } from "./openrouter-models.server";
-import type { OpencodeSettings } from "./opencode-settings-store.server";
 
 const BASE_RUNTIME_CONFIG = {
 	autoupdate: false,

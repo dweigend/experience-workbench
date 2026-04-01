@@ -22,11 +22,7 @@
 // Imports
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
-import {
-  createLayerGroup,
-  disposeLayerGroup,
-  type TemplateState,
-} from "./state";
+import { createLayerGroup, disposeLayerGroup, type TemplateState } from "./state";
 
 // Controls
 
@@ -43,11 +39,8 @@ export const objectsControls: ParameterDef[] = [];
 /**
  * Create the object layer group.
  */
-export function createObjectsLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
-): void {
-  createLayerGroup(templateState.objects, "objects", setupContext.scene);
+export function createObjectsLayer(setupContext: SetupContext, templateState: TemplateState): void {
+	createLayerGroup(templateState.objects, "objects", setupContext.scene);
 }
 
 /**
@@ -55,21 +48,18 @@ export function createObjectsLayer(
  *
  * The first pass keeps object logic intentionally empty.
  */
-export function updateObjectsLayer(
-  _templateState: TemplateState,
-  _tickContext: TickContext,
-): void {
-  // Next session:
-  // - add object slots and placement rules
-  // - define how objects consume materials without duplicating material logic
+export function updateObjectsLayer(_templateState: TemplateState, _tickContext: TickContext): void {
+	// Next session:
+	// - add object slots and placement rules
+	// - define how objects consume materials without duplicating material logic
 }
 
 /**
  * Dispose the object layer group.
  */
 export function disposeObjectsLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  disposeLayerGroup(templateState.objects, scene);
+	disposeLayerGroup(templateState.objects, scene);
 }

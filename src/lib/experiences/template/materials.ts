@@ -24,18 +24,18 @@
 // Imports
 
 import {
-  applyCheckerGroundMaterial,
-  createCheckerGroundMaterial,
-  updateCheckerGroundMaterial,
+	applyCheckerGroundMaterial,
+	createCheckerGroundMaterial,
+	updateCheckerGroundMaterial,
 } from "$lib/library/runtime/materials/checker-ground";
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
 import {
-  createLayerGroup,
-  disposeLayerGroup,
-  readTemplateColor,
-  readTemplateNumber,
-  type TemplateState,
+	createLayerGroup,
+	disposeLayerGroup,
+	readTemplateColor,
+	readTemplateNumber,
+	type TemplateState,
 } from "./state";
 
 // Constants
@@ -50,60 +50,60 @@ const MATERIALS_DEFAULT_PATTERN_SCALE = 0.08;
  * Builder-visible material controls owned by this layer.
  */
 export const materialsControls: ParameterDef[] = [
-  {
-    default: MATERIALS_DEFAULT_PATTERN_SCALE,
-    group: "Materials",
-    icon: "Grid2X2",
-    id: "materials.groundPatternScale",
-    label: "Ground Pattern Scale",
-    max: 0.2,
-    min: 0.02,
-    step: 0.01,
-  },
-  {
-    default: MATERIALS_DEFAULT_DARK_COLOR,
-    group: "Materials",
-    icon: "Palette",
-    id: "materials.groundDarkColor",
-    label: "Ground Dark Color",
-    max: 1,
-    min: 0,
-    step: 1,
-    type: "color",
-  },
-  {
-    default: MATERIALS_DEFAULT_LIGHT_COLOR,
-    group: "Materials",
-    icon: "Palette",
-    id: "materials.groundLightColor",
-    label: "Ground Light Color",
-    max: 1,
-    min: 0,
-    step: 1,
-    type: "color",
-  },
+	{
+		default: MATERIALS_DEFAULT_PATTERN_SCALE,
+		group: "Materials",
+		icon: "Grid2X2",
+		id: "materials.groundPatternScale",
+		label: "Ground Pattern Scale",
+		max: 0.2,
+		min: 0.02,
+		step: 0.01,
+	},
+	{
+		default: MATERIALS_DEFAULT_DARK_COLOR,
+		group: "Materials",
+		icon: "Palette",
+		id: "materials.groundDarkColor",
+		label: "Ground Dark Color",
+		max: 1,
+		min: 0,
+		step: 1,
+		type: "color",
+	},
+	{
+		default: MATERIALS_DEFAULT_LIGHT_COLOR,
+		group: "Materials",
+		icon: "Palette",
+		id: "materials.groundLightColor",
+		label: "Ground Light Color",
+		max: 1,
+		min: 0,
+		step: 1,
+		type: "color",
+	},
 ];
 
 // Logic
 
 function readMaterialsConfig(templateState: TemplateState) {
-  return {
-    checkerScale: readTemplateNumber(
-      templateState,
-      "materials.groundPatternScale",
-      MATERIALS_DEFAULT_PATTERN_SCALE,
-    ),
-    darkColor: readTemplateColor(
-      templateState,
-      "materials.groundDarkColor",
-      MATERIALS_DEFAULT_DARK_COLOR,
-    ),
-    lightColor: readTemplateColor(
-      templateState,
-      "materials.groundLightColor",
-      MATERIALS_DEFAULT_LIGHT_COLOR,
-    ),
-  };
+	return {
+		checkerScale: readTemplateNumber(
+			templateState,
+			"materials.groundPatternScale",
+			MATERIALS_DEFAULT_PATTERN_SCALE,
+		),
+		darkColor: readTemplateColor(
+			templateState,
+			"materials.groundDarkColor",
+			MATERIALS_DEFAULT_DARK_COLOR,
+		),
+		lightColor: readTemplateColor(
+			templateState,
+			"materials.groundLightColor",
+			MATERIALS_DEFAULT_LIGHT_COLOR,
+		),
+	};
 }
 
 // Public API
@@ -113,59 +113,53 @@ function readMaterialsConfig(templateState: TemplateState) {
  * registered terrain material target.
  */
 export async function createMaterialsLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
+	setupContext: SetupContext,
+	templateState: TemplateState,
 ): Promise<void> {
-  createLayerGroup(templateState.materials, "materials", setupContext.scene);
-  templateState.materials.terrainMaterial = await createCheckerGroundMaterial(
-    setupContext.renderer,
-    readMaterialsConfig(templateState),
-  );
+	createLayerGroup(templateState.materials, "materials", setupContext.scene);
+	templateState.materials.terrainMaterial = await createCheckerGroundMaterial(
+		setupContext.renderer,
+		readMaterialsConfig(templateState),
+	);
 
-  if (
-    templateState.materials.terrainMaterial &&
-    templateState.terrain.materialTarget
-  ) {
-    applyCheckerGroundMaterial(
-      templateState.terrain.materialTarget,
-      templateState.materials.terrainMaterial,
-    );
-  }
+	if (templateState.materials.terrainMaterial && templateState.terrain.materialTarget) {
+		applyCheckerGroundMaterial(
+			templateState.terrain.materialTarget,
+			templateState.materials.terrainMaterial,
+		);
+	}
 }
 
 /**
  * Sync the active material instance with the current material control values.
  */
 export function updateMaterialsLayer(
-  templateState: TemplateState,
-  _tickContext: TickContext,
+	templateState: TemplateState,
+	_tickContext: TickContext,
 ): void {
-  if (
-    !templateState.materials.terrainMaterial ||
-    !templateState.terrain.materialTarget
-  ) {
-    return;
-  }
+	if (!templateState.materials.terrainMaterial || !templateState.terrain.materialTarget) {
+		return;
+	}
 
-  updateCheckerGroundMaterial(
-    templateState.materials.terrainMaterial,
-    readMaterialsConfig(templateState),
-  );
-  applyCheckerGroundMaterial(
-    templateState.terrain.materialTarget,
-    templateState.materials.terrainMaterial,
-  );
+	updateCheckerGroundMaterial(
+		templateState.materials.terrainMaterial,
+		readMaterialsConfig(templateState),
+	);
+	applyCheckerGroundMaterial(
+		templateState.terrain.materialTarget,
+		templateState.materials.terrainMaterial,
+	);
 }
 
 /**
  * Dispose the material resources owned by this layer.
  */
 export function disposeMaterialsLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  templateState.materials.terrainMaterial?.dispose();
+	templateState.materials.terrainMaterial?.dispose();
 
-  delete templateState.materials.terrainMaterial;
-  disposeLayerGroup(templateState.materials, scene);
+	delete templateState.materials.terrainMaterial;
+	disposeLayerGroup(templateState.materials, scene);
 }

@@ -1,25 +1,21 @@
 <script lang="ts">
-  import * as Card from "$lib/components/ui/card";
-  import * as Tabs from "$lib/components/ui/tabs";
-  import type { ActionData, PageData } from "../../../routes/opencode/$types";
-  import OpencodeBuilderTab from "./opencode-builder-tab.svelte";
-  import OpencodeOverviewTab from "./opencode-overview-tab.svelte";
+import * as Card from "$lib/components/ui/card";
+import * as Tabs from "$lib/components/ui/tabs";
+import type { ActionData, PageData } from "../../../routes/opencode/$types";
+import OpencodeBuilderTab from "./opencode-builder-tab.svelte";
+import OpencodeOverviewTab from "./opencode-overview-tab.svelte";
 
-  let { data, form }: { data: PageData; form: ActionData } = $props();
+let { data, form }: { data: PageData; form: ActionData } = $props();
 
-  let activeTab = $state("overview");
+let activeTab = $state("overview");
 
-  const builderDraft = $derived(
-    form?.builderDraft ?? data.dashboard.settings.builder,
-  );
-  const selectedModelId = $derived(
-    form?.selectedModelId ?? data.dashboard.settings.model.modelId,
-  );
+const builderDraft = $derived(form?.builderDraft ?? data.dashboard.settings.builder);
+const selectedModelId = $derived(form?.selectedModelId ?? data.dashboard.settings.model.modelId);
 
-  $effect(() => {
-    const nextTab = form?.activeTab;
-    if (nextTab && nextTab !== activeTab) activeTab = nextTab;
-  });
+$effect(() => {
+	const nextTab = form?.activeTab;
+	if (nextTab && nextTab !== activeTab) activeTab = nextTab;
+});
 </script>
 
 <section class="bench-stack">

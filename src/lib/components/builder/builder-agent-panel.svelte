@@ -1,32 +1,28 @@
 <script lang="ts">
-  import { Tabs } from "bits-ui";
-  import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
-  import CodeXmlIcon from "@lucide/svelte/icons/code-xml";
-  import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
-  import { Button } from "$lib/components/ui/button";
-  import * as Card from "$lib/components/ui/card";
-  import BuilderAgentCodeTab from "./builder-agent-code-tab.svelte";
-  import BuilderAgentControlsTab from "./builder-agent-controls-tab.svelte";
-  import type {
-    BuilderPageData,
-    BuilderPageForm,
-    BuilderPanelTab,
-  } from "./builder.types";
+import { Tabs } from "bits-ui";
+import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
+import CodeXmlIcon from "@lucide/svelte/icons/code-xml";
+import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
+import { Button } from "$lib/components/ui/button";
+import * as Card from "$lib/components/ui/card";
+import BuilderAgentCodeTab from "./builder-agent-code-tab.svelte";
+import BuilderAgentControlsTab from "./builder-agent-controls-tab.svelte";
+import type { BuilderPageData, BuilderPageForm, BuilderPanelTab } from "./builder.types";
 
-  let {
-    data,
-    form,
-    onToggleCollapse,
-  }: {
-    data: BuilderPageData;
-    form: BuilderPageForm | null | undefined;
-    onToggleCollapse: () => void;
-  } = $props();
+let {
+	data,
+	form,
+	onToggleCollapse,
+}: {
+	data: BuilderPageData;
+	form: BuilderPageForm | null | undefined;
+	onToggleCollapse: () => void;
+} = $props();
 
-  let selectedPanelTab = $state<BuilderPanelTab>("controls");
+let selectedPanelTab = $state<BuilderPanelTab>("controls");
 
-  // The page owns the width/layout switch; this component only renders the expanded surface.
-  const collapseButtonLabel = "Collapse builder panel";
+// The page owns the width/layout switch; this component only renders the expanded surface.
+const collapseButtonLabel = "Collapse builder panel";
 </script>
 
 <Card.Root class="bench-builder-panel">

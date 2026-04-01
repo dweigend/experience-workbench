@@ -1,13 +1,13 @@
 <script lang="ts">
-  import BookOpenTextIcon from "@lucide/svelte/icons/book-open-text";
-  import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-  import ExpandIcon from "@lucide/svelte/icons/expand";
-  import WandSparklesIcon from "@lucide/svelte/icons/wand-sparkles";
-  import { Button } from "$lib/components/ui/button";
-  import { Textarea } from "$lib/components/ui/textarea";
-  import * as Tooltip from "$lib/components/ui/tooltip";
+import BookOpenTextIcon from "@lucide/svelte/icons/book-open-text";
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+import ExpandIcon from "@lucide/svelte/icons/expand";
+import WandSparklesIcon from "@lucide/svelte/icons/wand-sparkles";
+import { Button } from "$lib/components/ui/button";
+import { Textarea } from "$lib/components/ui/textarea";
+import * as Tooltip from "$lib/components/ui/tooltip";
 
-  let { value = $bindable("") }: { value?: string } = $props();
+let { value = $bindable("") }: { value?: string } = $props();
 </script>
 
 <!--

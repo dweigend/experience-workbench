@@ -124,10 +124,8 @@ export class FlightPlayer {
 	 * Advance the flight player one frame.
 	 */
 	tick(deltaSeconds: number) {
-		this.currentPitch +=
-			(this.targetPitch - this.currentPitch) * this.lerpAlpha;
-		this.currentRoll +=
-			(this.targetRoll - this.currentRoll) * this.lerpAlpha;
+		this.currentPitch += (this.targetPitch - this.currentPitch) * this.lerpAlpha;
+		this.currentRoll += (this.targetRoll - this.currentRoll) * this.lerpAlpha;
 
 		this.updateVelocity();
 
@@ -151,10 +149,7 @@ export class FlightPlayer {
 	// Logic
 
 	private clampToTerrain() {
-		const terrainHeight = this.getTerrainHeight(
-			this.rig.position.x,
-			this.rig.position.z,
-		);
+		const terrainHeight = this.getTerrainHeight(this.rig.position.x, this.rig.position.z);
 		const minimumHeight = terrainHeight + this.minClearance;
 
 		if (this.rig.position.y < minimumHeight) {

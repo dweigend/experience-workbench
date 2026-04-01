@@ -21,11 +21,7 @@
 // Imports
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
-import {
-  createLayerGroup,
-  disposeLayerGroup,
-  type TemplateState,
-} from "./state";
+import { createLayerGroup, disposeLayerGroup, type TemplateState } from "./state";
 
 // Controls
 
@@ -42,11 +38,8 @@ export const soundsControls: ParameterDef[] = [];
 /**
  * Create the sounds layer group.
  */
-export function createSoundsLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
-): void {
-  createLayerGroup(templateState.sounds, "sounds", setupContext.scene);
+export function createSoundsLayer(setupContext: SetupContext, templateState: TemplateState): void {
+	createLayerGroup(templateState.sounds, "sounds", setupContext.scene);
 }
 
 /**
@@ -54,21 +47,18 @@ export function createSoundsLayer(
  *
  * The first pass keeps sound logic intentionally empty.
  */
-export function updateSoundsLayer(
-  _templateState: TemplateState,
-  _tickContext: TickContext,
-): void {
-  // Next session:
-  // - add listener ownership and sound buses
-  // - define a clear relationship between world events and sound triggers
+export function updateSoundsLayer(_templateState: TemplateState, _tickContext: TickContext): void {
+	// Next session:
+	// - add listener ownership and sound buses
+	// - define a clear relationship between world events and sound triggers
 }
 
 /**
  * Dispose the sounds layer group.
  */
 export function disposeSoundsLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  disposeLayerGroup(templateState.sounds, scene);
+	disposeLayerGroup(templateState.sounds, scene);
 }

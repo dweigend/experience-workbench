@@ -26,10 +26,10 @@ import * as THREE from "three";
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
 import {
-  createLayerGroup,
-  disposeLayerGroup,
-  readTemplateNumber,
-  type TemplateState,
+	createLayerGroup,
+	disposeLayerGroup,
+	readTemplateNumber,
+	type TemplateState,
 } from "./state";
 
 // Constants
@@ -45,26 +45,26 @@ const LIGHTS_DEFAULT_SUN_POSITION = new THREE.Vector3(120, 180, 40);
  * Builder-visible light controls owned by this layer.
  */
 export const lightsControls: ParameterDef[] = [
-  {
-    default: LIGHTS_DEFAULT_AMBIENT_INTENSITY,
-    group: "Lights",
-    icon: "LampDesk",
-    id: "lights.ambientIntensity",
-    label: "Ambient",
-    max: 2,
-    min: 0,
-    step: 0.05,
-  },
-  {
-    default: LIGHTS_DEFAULT_SUN_INTENSITY,
-    group: "Lights",
-    icon: "Sun",
-    id: "lights.sunIntensity",
-    label: "Sun Intensity",
-    max: 3,
-    min: 0,
-    step: 0.1,
-  },
+	{
+		default: LIGHTS_DEFAULT_AMBIENT_INTENSITY,
+		group: "Lights",
+		icon: "LampDesk",
+		id: "lights.ambientIntensity",
+		label: "Ambient",
+		max: 2,
+		min: 0,
+		step: 0.05,
+	},
+	{
+		default: LIGHTS_DEFAULT_SUN_INTENSITY,
+		group: "Lights",
+		icon: "Sun",
+		id: "lights.sunIntensity",
+		label: "Sun Intensity",
+		max: 3,
+		min: 0,
+		step: 0.1,
+	},
 ];
 
 // Public API
@@ -72,74 +72,56 @@ export const lightsControls: ParameterDef[] = [
 /**
  * Create the ambient and sun lights owned by this template instance.
  */
-export function createLightsLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
-): void {
-  const lightsLayerGroup = createLayerGroup(
-    templateState.lights,
-    "lights",
-    setupContext.scene,
-  );
-  const templateAmbientLight = new THREE.AmbientLight(
-    0xffffff,
-    readTemplateNumber(
-      templateState,
-      "lights.ambientIntensity",
-      LIGHTS_DEFAULT_AMBIENT_INTENSITY,
-    ),
-  );
-  const sunLight = new THREE.DirectionalLight(
-    LIGHTS_DEFAULT_SUN_COLOR,
-    readTemplateNumber(
-      templateState,
-      "lights.sunIntensity",
-      LIGHTS_DEFAULT_SUN_INTENSITY,
-    ),
-  );
+export function createLightsLayer(setupContext: SetupContext, templateState: TemplateState): void {
+	const lightsLayerGroup = createLayerGroup(templateState.lights, "lights", setupContext.scene);
+	const templateAmbientLight = new THREE.AmbientLight(
+		0xffffff,
+		readTemplateNumber(templateState, "lights.ambientIntensity", LIGHTS_DEFAULT_AMBIENT_INTENSITY),
+	);
+	const sunLight = new THREE.DirectionalLight(
+		LIGHTS_DEFAULT_SUN_COLOR,
+		readTemplateNumber(templateState, "lights.sunIntensity", LIGHTS_DEFAULT_SUN_INTENSITY),
+	);
 
-  sunLight.castShadow = true;
-  sunLight.position.copy(LIGHTS_DEFAULT_SUN_POSITION);
-  sunLight.shadow.mapSize.set(1024, 1024);
+	sunLight.castShadow = true;
+	sunLight.position.copy(LIGHTS_DEFAULT_SUN_POSITION);
+	sunLight.shadow.mapSize.set(1024, 1024);
 
-  lightsLayerGroup.add(templateAmbientLight);
-  lightsLayerGroup.add(sunLight);
-  templateState.lights.ambientLight = templateAmbientLight;
-  templateState.lights.sunLight = sunLight;
+	lightsLayerGroup.add(templateAmbientLight);
+	lightsLayerGroup.add(sunLight);
+	templateState.lights.ambientLight = templateAmbientLight;
+	templateState.lights.sunLight = sunLight;
 }
 
 /**
  * Sync light intensities with the current runtime control values.
  */
-export function updateLightsLayer(
-  templateState: TemplateState,
-  _tickContext: TickContext,
-): void {
-  if (templateState.lights.ambientLight) {
-    templateState.lights.ambientLight.intensity = readTemplateNumber(
-      templateState,
-      "lights.ambientIntensity",
-      LIGHTS_DEFAULT_AMBIENT_INTENSITY,
-    );
-  }
+export function updateLightsLayer(templateState: TemplateState, _tickContext: TickContext): void {
+	if (templateState.lights.ambientLight) {
+		templateState.lights.ambientLight.intensity = readTemplateNumber(
+			templateState,
+			"lights.ambientIntensity",
+			LIGHTS_DEFAULT_AMBIENT_INTENSITY,
+		);
+	}
 
-  if (templateState.lights.sunLight) {
-    templateState.lights.sunLight.intensity = readTemplateNumber(
-      templateState,
-      "lights.sunIntensity",
-      LIGHTS_DEFAULT_SUN_INTENSITY,
-    );
-  }
+	if (templateState.lights.sunLight) {
+		templateState.lights.sunLight.intensity = readTemplateNumber(
+			templateState,
+			"lights.sunIntensity",
+			LIGHTS_DEFAULT_SUN_INTENSITY,
+		);
+	}
 }
 
 /**
  * Remove the light references owned by this layer and unregister the group.
  */
 export function disposeLightsLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  delete templateState.lights.ambientLight;
-  delete templateState.lights.sunLight;
-  disposeLayerGroup(templateState.lights, scene);
+	delete templateState.lights.ambientLight;
+	delete templateState.lights.sunLight;
+	disposeLayerGroup(templateState.lights, scene);
 }

@@ -1,146 +1,146 @@
 <script lang="ts">
-	import BuilderLabExecutionBanner from "$lib/components/builder-lab/builder-lab-execution-banner.svelte";
-	import BuilderLabFixtureList from "$lib/components/builder-lab/builder-lab-fixture-list.svelte";
-	import BuilderLabPlannerForm from "$lib/components/builder-lab/builder-lab-planner-form.svelte";
-	import BuilderLabResultCard from "$lib/components/builder-lab/builder-lab-result-card.svelte";
-	import { Badge } from "$lib/components/ui/badge";
-	import { Button } from "$lib/components/ui/button";
-	import * as Card from "$lib/components/ui/card";
-	import { Separator } from "$lib/components/ui/separator";
-	import type { BuilderIntentPlannerFixture } from "$lib/opencode/builder-intent-planner-fixtures";
-	import type { PageProps } from "./$types";
+import BuilderLabExecutionBanner from "$lib/components/builder-lab/builder-lab-execution-banner.svelte";
+import BuilderLabFixtureList from "$lib/components/builder-lab/builder-lab-fixture-list.svelte";
+import BuilderLabPlannerForm from "$lib/components/builder-lab/builder-lab-planner-form.svelte";
+import BuilderLabResultCard from "$lib/components/builder-lab/builder-lab-result-card.svelte";
+import { Badge } from "$lib/components/ui/badge";
+import { Button } from "$lib/components/ui/button";
+import * as Card from "$lib/components/ui/card";
+import { Separator } from "$lib/components/ui/separator";
+import type { BuilderIntentPlannerFixture } from "$lib/opencode/builder-intent-planner-fixtures";
+import type { PageProps } from "./$types";
 
-	let { data, form }: PageProps = $props();
+let { data, form }: PageProps = $props();
 
-	function getInitialSelectedExperienceId() {
-		return form?.selectedExperienceId ?? data.selectedExperienceId;
+function getInitialSelectedExperienceId() {
+	return form?.selectedExperienceId ?? data.selectedExperienceId;
+}
+
+function getInitialSelectedModuleId() {
+	return form?.selectedModuleId ?? data.selectedModuleId;
+}
+
+function getInitialSelectedStrategyId() {
+	return form?.selectedStrategyId ?? data.defaultStrategyId;
+}
+
+function getInitialPromptText() {
+	return form?.prompt ?? "";
+}
+
+let selectedExperienceId = $state(getInitialSelectedExperienceId());
+let selectedModuleId = $state(getInitialSelectedModuleId());
+let selectedStrategyId = $state(getInitialSelectedStrategyId());
+let promptText = $state(getInitialPromptText());
+
+const selectedExperience = $derived(
+	data.experiences.find((experience) => experience.id === selectedExperienceId) ?? null,
+);
+const moduleOptions = $derived(selectedExperience?.modules ?? []);
+const selectedModule = $derived(
+	moduleOptions.find((module) => module.id === selectedModuleId) ?? null,
+);
+const builderHref = $derived.by(() => {
+	if (!selectedExperience || !selectedModule) {
+		return "/builder";
 	}
 
-	function getInitialSelectedModuleId() {
-		return form?.selectedModuleId ?? data.selectedModuleId;
+	return `/builder?experience=${selectedExperience.id}&module=${selectedModule.id}`;
+});
+const plannerResult = $derived.by(() => {
+	if (!form?.plannerResult) {
+		return null;
 	}
 
-	function getInitialSelectedStrategyId() {
-		return form?.selectedStrategyId ?? data.defaultStrategyId;
+	if (
+		form.selectedExperienceId !== selectedExperienceId ||
+		form.selectedModuleId !== selectedModuleId ||
+		form.selectedStrategyId !== selectedStrategyId ||
+		form.prompt.trim() !== promptText.trim()
+	) {
+		return null;
 	}
 
-	function getInitialPromptText() {
-		return form?.prompt ?? "";
+	return form.plannerResult;
+});
+const plannerError = $derived.by(() => {
+	if (!form?.plannerError) {
+		return "";
 	}
 
-	let selectedExperienceId = $state(getInitialSelectedExperienceId());
-	let selectedModuleId = $state(getInitialSelectedModuleId());
-	let selectedStrategyId = $state(getInitialSelectedStrategyId());
-	let promptText = $state(getInitialPromptText());
-
-	const selectedExperience = $derived(
-		data.experiences.find((experience) => experience.id === selectedExperienceId) ?? null,
-	);
-	const moduleOptions = $derived(selectedExperience?.modules ?? []);
-	const selectedModule = $derived(
-		moduleOptions.find((module) => module.id === selectedModuleId) ?? null,
-	);
-	const builderHref = $derived.by(() => {
-		if (!selectedExperience || !selectedModule) {
-			return "/builder";
-		}
-
-		return `/builder?experience=${selectedExperience.id}&module=${selectedModule.id}`;
-	});
-	const plannerResult = $derived.by(() => {
-		if (!form?.plannerResult) {
-			return null;
-		}
-
-		if (
-			form.selectedExperienceId !== selectedExperienceId ||
-			form.selectedModuleId !== selectedModuleId ||
-			form.selectedStrategyId !== selectedStrategyId ||
-			form.prompt.trim() !== promptText.trim()
-		) {
-			return null;
-		}
-
-		return form.plannerResult;
-	});
-	const plannerError = $derived.by(() => {
-		if (!form?.plannerError) {
-			return "";
-		}
-
-		if (
-			form.selectedExperienceId !== selectedExperienceId ||
-			form.selectedModuleId !== selectedModuleId ||
-			form.selectedStrategyId !== selectedStrategyId ||
-			form.prompt.trim() !== promptText.trim()
-		) {
-			return "";
-		}
-
-		return form.plannerError;
-	});
-	const builderMessage = $derived.by(() => {
-		if (!form?.builderMessage || !plannerResult) {
-			return "";
-		}
-
-		return form.builderMessage;
-	});
-	const builderError = $derived.by(() => {
-		if (!form?.builderError) {
-			return "";
-		}
-
-		if (
-			form.selectedExperienceId !== selectedExperienceId ||
-			form.selectedModuleId !== selectedModuleId ||
-			form.selectedStrategyId !== selectedStrategyId ||
-			form.prompt.trim() !== promptText.trim()
-		) {
-			return "";
-		}
-
-		return form.builderError;
-	});
-	const executionSummary = $derived.by(() => {
-		if (!form?.executionSummary || !plannerResult) {
-			return null;
-		}
-
-		return form.executionSummary;
-	});
-	const executeDisabledReason = $derived.by(() => {
-		if (!plannerResult) {
-			return "Check the prompt first to decide whether direct execution is allowed.";
-		}
-
-		if (plannerResult.canExecuteDirectly) {
-			return "";
-		}
-
-		if (plannerResult.classification === "local-other") {
-			return "Execution is blocked until the prompt matches the current module.";
-		}
-
-		return "Global requests stay in review mode in the first lab slice.";
-	});
-
-	$effect(() => {
-		if (!selectedExperience) {
-			selectedModuleId = "";
-			return;
-		}
-
-		if (selectedExperience.modules.some((module) => module.id === selectedModuleId)) {
-			return;
-		}
-
-		selectedModuleId = selectedExperience.modules[0]?.id ?? "";
-	});
-
-	function applyFixture(fixture: BuilderIntentPlannerFixture) {
-		promptText = fixture.prompt;
+	if (
+		form.selectedExperienceId !== selectedExperienceId ||
+		form.selectedModuleId !== selectedModuleId ||
+		form.selectedStrategyId !== selectedStrategyId ||
+		form.prompt.trim() !== promptText.trim()
+	) {
+		return "";
 	}
+
+	return form.plannerError;
+});
+const builderMessage = $derived.by(() => {
+	if (!form?.builderMessage || !plannerResult) {
+		return "";
+	}
+
+	return form.builderMessage;
+});
+const builderError = $derived.by(() => {
+	if (!form?.builderError) {
+		return "";
+	}
+
+	if (
+		form.selectedExperienceId !== selectedExperienceId ||
+		form.selectedModuleId !== selectedModuleId ||
+		form.selectedStrategyId !== selectedStrategyId ||
+		form.prompt.trim() !== promptText.trim()
+	) {
+		return "";
+	}
+
+	return form.builderError;
+});
+const executionSummary = $derived.by(() => {
+	if (!form?.executionSummary || !plannerResult) {
+		return null;
+	}
+
+	return form.executionSummary;
+});
+const executeDisabledReason = $derived.by(() => {
+	if (!plannerResult) {
+		return "Check the prompt first to decide whether direct execution is allowed.";
+	}
+
+	if (plannerResult.canExecuteDirectly) {
+		return "";
+	}
+
+	if (plannerResult.classification === "local-other") {
+		return "Execution is blocked until the prompt matches the current module.";
+	}
+
+	return "Global requests stay in review mode in the first lab slice.";
+});
+
+$effect(() => {
+	if (!selectedExperience) {
+		selectedModuleId = "";
+		return;
+	}
+
+	if (selectedExperience.modules.some((module) => module.id === selectedModuleId)) {
+		return;
+	}
+
+	selectedModuleId = selectedExperience.modules[0]?.id ?? "";
+});
+
+function applyFixture(fixture: BuilderIntentPlannerFixture) {
+	promptText = fixture.prompt;
+}
 </script>
 
 <svelte:head>

@@ -22,11 +22,7 @@
 // Imports
 
 import type { ParameterDef, SetupContext, TickContext } from "../types";
-import {
-  createLayerGroup,
-  disposeLayerGroup,
-  type TemplateState,
-} from "./state";
+import { createLayerGroup, disposeLayerGroup, type TemplateState } from "./state";
 
 // Controls
 
@@ -42,11 +38,8 @@ export const effectsControls: ParameterDef[] = [];
 /**
  * Create the effects layer group.
  */
-export function createEffectsLayer(
-  setupContext: SetupContext,
-  templateState: TemplateState,
-): void {
-  createLayerGroup(templateState.effects, "effects", setupContext.scene);
+export function createEffectsLayer(setupContext: SetupContext, templateState: TemplateState): void {
+	createLayerGroup(templateState.effects, "effects", setupContext.scene);
 }
 
 /**
@@ -54,21 +47,18 @@ export function createEffectsLayer(
  *
  * The first pass keeps effect logic intentionally empty.
  */
-export function updateEffectsLayer(
-  _templateState: TemplateState,
-  _tickContext: TickContext,
-): void {
-  // Next session:
-  // - define the split between post-processing and transient world effects
-  // - connect effect toggles and intensity controls
+export function updateEffectsLayer(_templateState: TemplateState, _tickContext: TickContext): void {
+	// Next session:
+	// - define the split between post-processing and transient world effects
+	// - connect effect toggles and intensity controls
 }
 
 /**
  * Dispose the effects layer group.
  */
 export function disposeEffectsLayer(
-  templateState: TemplateState,
-  scene: SetupContext["scene"],
+	templateState: TemplateState,
+	scene: SetupContext["scene"],
 ): void {
-  disposeLayerGroup(templateState.effects, scene);
+	disposeLayerGroup(templateState.effects, scene);
 }

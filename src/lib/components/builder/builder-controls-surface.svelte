@@ -1,9 +1,9 @@
 <script lang="ts">
-  import GripIcon from "@lucide/svelte/icons/grip";
-  import BuilderControlSlider from "./builder-control-slider.svelte";
-  import type { BuilderControlDefinition } from "./builder.types";
+import GripIcon from "@lucide/svelte/icons/grip";
+import BuilderControlSlider from "./builder-control-slider.svelte";
+import type { BuilderControlDefinition } from "./builder.types";
 
-  let { controls }: { controls: BuilderControlDefinition[] } = $props();
+let { controls }: { controls: BuilderControlDefinition[] } = $props();
 </script>
 
 <!--

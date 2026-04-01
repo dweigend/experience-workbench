@@ -1,16 +1,16 @@
 import { fail } from "@sveltejs/kit";
 
 import {
-	getExperienceBuilderModuleDefinition,
 	type ExperienceBuilderModuleId,
+	getExperienceBuilderModuleDefinition,
 } from "$lib/experiences/builder";
 import { listExperienceBuilderWorkspaceOptions } from "$lib/experiences/builder.server";
 import {
+	type BuilderIntentPlannerStrategyId,
 	buildBuilderIntentPlannerToken,
 	isBuilderIntentPlannerStrategyId,
 	listBuilderIntentPlannerStrategies,
 	planBuilderIntent,
-	type BuilderIntentPlannerStrategyId,
 } from "$lib/opencode/builder-intent-planner";
 import { BUILDER_INTENT_PLANNER_FIXTURES } from "$lib/opencode/builder-intent-planner-fixtures";
 import { runBuilderEdit } from "$lib/opencode/builder-v1-run.server";
@@ -162,9 +162,7 @@ export const actions: Actions = {
 		const prompt = String(formData.get("prompt") ?? "");
 		const strategyId = String(formData.get("strategyId") ?? "").trim();
 
-		let resolved:
-			| Awaited<ReturnType<typeof resolvePlannerRequest>>
-			| null = null;
+		let resolved: Awaited<ReturnType<typeof resolvePlannerRequest>> | null = null;
 
 		try {
 			resolved = await resolvePlannerRequest({
@@ -183,7 +181,8 @@ export const actions: Actions = {
 
 			if (!plannerResult.canExecuteDirectly || plannerResult.classification !== "local-current") {
 				return createPlannerError({
-					message: "Direct execution is allowed only when the prompt stays inside the current module.",
+					message:
+						"Direct execution is allowed only when the prompt stays inside the current module.",
 					prompt: resolved.prompt,
 					selectedExperienceId: experienceId,
 					selectedModuleId: resolved.moduleId,
@@ -224,9 +223,8 @@ export const actions: Actions = {
 				selectedExperienceId: experienceId,
 				selectedModuleId: resolved?.moduleId ?? moduleId,
 				selectedStrategyId:
-					resolved?.strategyId ?? (isBuilderIntentPlannerStrategyId(strategyId)
-						? strategyId
-						: "metadata-first"),
+					resolved?.strategyId ??
+					(isBuilderIntentPlannerStrategyId(strategyId) ? strategyId : "metadata-first"),
 			});
 		}
 	},

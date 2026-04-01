@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Badge } from "$lib/components/ui/badge";
-	import type { BuilderLabExecutionSummary } from "./types";
+import { Badge } from "$lib/components/ui/badge";
+import type { BuilderLabExecutionSummary } from "./types";
 
-	let {
-		execution,
-	}: {
-		execution: BuilderLabExecutionSummary;
-	} = $props();
+let {
+	execution,
+}: {
+	execution: BuilderLabExecutionSummary;
+} = $props();
 </script>
 
 <div class="bench-stack">
