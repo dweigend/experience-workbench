@@ -22,7 +22,9 @@
 - Read the docs before implementing.
 - Use `context7` first for library and framework documentation.
 - If `context7` is incomplete, fall back to official docs with web search or Perplexity.
+- For OpenCode research, treat these as the primary sources of truth in this order: `https://opencode.ai/`, `https://opencode.ai/docs/`, and `https://github.com/anomalyco/opencode`.
 - For `@opencode-ai/sdk`, stay close to the official SDK docs: `https://opencode.ai/docs/sdk/`.
+- Do not treat the archived `opencode-ai/opencode` repository as a primary source. Use it only for historical context when something is missing from the current docs or the current `anomalyco/opencode` codebase.
 
 ## UI
 
@@ -79,6 +81,7 @@
 
 ## OpenCode
 
+- OpenCode ground truth for this repo is the current official site, docs, and upstream repository: `https://opencode.ai/`, `https://opencode.ai/docs/`, `https://github.com/anomalyco/opencode`.
 - Keep the implementation close to the documented SDK surface.
 - Use fresh per-request sessions unless persistence is explicitly required.
 - This repo now explicitly requires a persistent local OpenCode runtime per app process for the `/opencode` workspace and provider auth reuse.

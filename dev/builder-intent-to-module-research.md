@@ -1,10 +1,21 @@
 # Builder Intent-to-Module Research
 
+## Status Note
+
+This note captures an earlier planning direction before the current tree-based
+folder-first refactor decisions solidified.
+
+Its core value still holds, but the long-term target should now be read as:
+
+- near term: intent -> module or bounded current ownership
+- long term: intent -> authoring node, then derived folder scope
+
 This note reframes the earlier deep research for the current state of this repository.
 
 ## Why this matters here
 
-The main Builder gap is not raw editing quality. The harder problem is mapping a creative request to the correct Builder module before any edit starts.
+The main Builder gap is not raw editing quality. The harder problem is mapping a
+creative request to the correct ownership scope before any edit starts.
 
 That problem shows up clearly in the current issue sequence:
 
@@ -12,7 +23,7 @@ That problem shows up clearly in the current issue sequence:
 - `#11` asks for bounded multi-file execution after planning exists
 - `#9` asks for stronger runtime-aware validation after execution becomes broader
 
-In this repository, the first safe step is not a bigger Builder UI. It is a separate planner lab that lets us test ownership mapping without destabilizing the existing single-file Builder flow.
+In this repository, the first safe step is not a bigger Builder UI. It is a separate planner lab that lets us test ownership mapping without destabilizing the existing bounded Builder flow.
 
 ## What the repo already gives us
 
@@ -66,7 +77,7 @@ The lab should let us:
 The planner output should stay compact:
 
 - `classification`: `local-current`, `local-other`, or `global`
-- `recommendedModuleId`
+- `recommendedNodeId` or `recommendedModuleId` during transition
 - `candidateModuleIds`
 - `nextAction`
 - short rationale

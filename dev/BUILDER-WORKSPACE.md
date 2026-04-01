@@ -1,5 +1,13 @@
 # Builder Workspace
 
+## Status Note
+
+This document describes the current builder MVP boundary.
+
+It remains useful as a reference for the existing system, but the next refactor
+is expected to replace the flat module rail with a folder-first authoring tree
+and to move the preview runtime onto a WebGPU-only path.
+
 This document is the current reference for the builder workspace, preview boundary, and the MVP OpenCode edit flow.
 
 ## Scope
