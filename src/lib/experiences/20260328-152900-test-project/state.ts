@@ -109,7 +109,7 @@ export function createTemplateState(input: {
  * Merge all layer-local control arrays into the manifest parameter list.
  */
 export function collectLayerControls(layerControls: readonly ParameterDef[][]): ParameterDef[] {
-	return layerControls.flatMap((controls) => controls);
+	return layerControls.flat();
 }
 
 /**

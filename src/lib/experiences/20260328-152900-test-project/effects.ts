@@ -153,15 +153,18 @@ export function createEffectsLayer(setupContext: SetupContext, templateState: Te
 	renderer.render = (s: import("three").Scene, c: import("three").Camera) => {
 		const enabled = readTemplateBoolean(templateState, "effects.crt", false) && crtPass.enabled;
 		if (enabled) {
-			crtEffect.uniforms.get("time")!.value = performance.now() / 1000;
-			crtEffect.uniforms.get("intensity")!.value = readTemplateNumber(
-				templateState,
-				"effects.crtIntensity",
-				0.5,
-			);
+			const timeUniform = crtEffect.uniforms.get("time");
+			const intensityUniform = crtEffect.uniforms.get("intensity");
+			if (!timeUniform || !intensityUniform) {
+				effectsState.originalRender?.(s, c);
+				return;
+			}
+
+			timeUniform.value = performance.now() / 1000;
+			intensityUniform.value = readTemplateNumber(templateState, "effects.crtIntensity", 0.5);
 			composer.render();
 		} else {
-			effectsState.originalRender!(s, c);
+			effectsState.originalRender?.(s, c);
 		}
 	};
 

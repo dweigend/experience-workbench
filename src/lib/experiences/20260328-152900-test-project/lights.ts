@@ -43,7 +43,6 @@ const LIGHTS_DEFAULT_SUN_POSITION = new THREE.Vector3(120, 180, 40);
 const THUNDER_STROBE_MIN_INTENSITY = 0;
 const THUNDER_STROBE_MAX_INTENSITY = 100;
 const THUNDER_FLASH_DURATION_MS = 150;
-const THUNDER_FLASH_COOLDOWN_MS = 50;
 
 // Controls
 
@@ -159,7 +158,7 @@ export function triggerThunderFlash(
 	durationMs: number = THUNDER_FLASH_DURATION_MS,
 ): void {
 	const thunderStrobe = getExtendedLights(templateState).thunderStrobe;
-	if (!thunderStrobe || !thunderStrobe.strobeLight) return;
+	if (!thunderStrobe?.strobeLight) return;
 
 	const now = Date.now();
 	if (thunderStrobe.isFlashing && thunderStrobe.flashEndTime > now) return;
@@ -190,7 +189,7 @@ export function updateLightsLayer(templateState: TemplateState, _tickContext: Ti
 	}
 
 	const thunderStrobe = getExtendedLights(templateState).thunderStrobe;
-	if (!thunderStrobe || !thunderStrobe.strobeLight) return;
+	if (!thunderStrobe?.strobeLight) return;
 
 	const now = Date.now();
 
